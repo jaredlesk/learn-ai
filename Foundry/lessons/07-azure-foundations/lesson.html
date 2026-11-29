@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en" data-lesson-id="07" data-lesson-hours="10">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 07 · Azure Foundations · Foundry Foundations</title>
+<meta name="description" content="Learn Azure as a hierarchy of scopes: tenant, subscription, resource group, and resource. Provision a tagged sandbox with Bicep, prove it with what-if, budget it, inspect it, and delete it.">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body class="phase-3">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand__mark" aria-hidden="true">F</span>
+      <span>Foundry Foundations</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="../../index.html#pathway">Pathway</a>
+      <a href="../../index.html#schedule">Schedule</a>
+      <a href="../../index.html#lessons">Lessons</a>
+      <a href="../../index.html#setup">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="lesson-shell">
+
+  <header class="lesson-hero phase-3">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="../../index.html">Curriculum</a> <span>/</span>
+        <span>Phase 3 · Azure &amp; Foundry</span> <span>/</span>
+        <span>Lesson 07</span>
+      </div>
+      <div class="lesson-hero__meta">
+        <span class="phase-tag">Phase 3 · Azure &amp; Foundry</span>
+        <span class="pill">10 hours</span>
+        <span class="status-chip" data-lesson-chip>Not started</span>
+      </div>
+      <h1>Azure Foundations</h1>
+      <p class="lede">Azure is a hierarchy of scopes. Every resource you create has an owner, a region, a cost, and a lifecycle. Decide all four before the first deployment, then prove the last one by deleting the sandbox.</p>
+      <div class="lesson-hero__facts">
+        <div><span>Project</span><strong>azure-sandbox</strong></div>
+        <div><span>Prerequisites</span><strong>Lessons 01–06</strong></div>
+        <div><span>Stack</span><strong>Azure CLI · Bicep · Azure for Students</strong></div>
+        <div><span>You will ship</span><strong>A disposable lab and its map</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap lesson-layout">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#why">Why this lesson exists</a></li>
+        <li><a href="#model">The mental model</a></li>
+        <li><a href="#concepts">Key concepts</a></li>
+        <li><a href="#foundry">Where Foundry fits</a></li>
+        <li><a href="#check">Check your understanding</a></li>
+        <li><a href="#project">Project: azure-sandbox</a></li>
+        <li><a href="#agent">Driving your coding agent</a></li>
+        <li><a href="#ship">Ship it</a></li>
+        <li><a href="#reflect">Reflect &amp; demo</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ol>
+    </aside>
+
+    <article class="lesson-body">
+
+      <!-- ================================================================ -->
+      <section id="why">
+        <h2>Why this lesson exists</h2>
+        <p>Cloud bills and security incidents rarely start with a sophisticated attack. They start with a resource someone created in a hurry: no owner tag, no expiry date, a public endpoint left on, and a subscription nobody was watching. By the time anyone notices, the resource is load-bearing, the person who created it has left, and the only record is a credit card charge.</p>
+        <p>Azure is not a bag of services. It is a hierarchy of scopes. A tenant holds identities, a subscription holds billing and quotas, a resource group holds lifecycle, and a resource is the thing you actually run. Every resource also has a region, a cost, and an owner. This lesson gives you the vocabulary and the habits to decide those four properties before creation instead of discovering them on the invoice.</p>
+        <p>You will use a student subscription to build a small storage sandbox from Bicep, inspect the proposed change before applying it, set two budget alerts, and then delete the resource group and verify that it is gone. The deletion is the point. A sandbox you cannot prove is disposable is not a sandbox.</p>
+        <div class="callout callout--why">
+          <span class="callout__label">The one idea</span>
+          <p><strong>A resource group is an ownership and lifecycle boundary.</strong> Create resources in a group you can name, tag for its owner and expiry, deploy from a reviewed template, and delete as one operation. If you cannot say who owns it and when it dies, you are not ready to create it.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="model">
+        <h2>The mental model: scopes, planes, and a lifecycle</h2>
+
+        <h3>Four nested scopes</h3>
+        <p>A <strong>tenant</strong> is the identity boundary. It holds users, groups, and service principals, and it is what Microsoft Entra ID authenticates against. A <strong>subscription</strong> is the billing and quota boundary; a tenant can contain several subscriptions, and a subscription belongs to one tenant. A <strong>resource group</strong> is a lifecycle boundary: resources deployed together can be inspected, tagged, and deleted together. A <strong>resource</strong> is one instance of a service, such as a storage account or a Foundry account.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Scope</th><th>What it decides</th><th>Typical question</th><th>Deleting it</th></tr></thead>
+            <tbody>
+              <tr><td class="table-strong">Tenant</td><td>Identity: who exists and who can sign in</td><td>“Which organization owns this account?”</td><td>Not an everyday operation</td></tr>
+              <tr><td class="table-strong">Subscription</td><td>Billing, quotas, and the top-level access boundary</td><td>“Who pays, and how much capacity is available?”</td><td>Cancels the billing relationship</td></tr>
+              <tr><td class="table-strong">Resource group</td><td>Lifecycle and grouping; deployment target</td><td>“What belongs together, and when do we remove it?”</td><td>Deletes every contained resource</td></tr>
+              <tr><td class="table-strong">Resource</td><td>One service instance, its region, SKU, and configuration</td><td>“What does this thing do, and what does it cost?”</td><td>Removes that instance</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="diagram">
+          <div class="flow">
+            <div class="flow__node"><strong>Tenant</strong>identities</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>Subscription</strong>billing + quota</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--tool"><strong>Resource group</strong>lifecycle + tags</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--data"><strong>Resource</strong>region + SKU</div>
+          </div>
+          <figcaption>Scopes contain each other. Access can be assigned at any level and inherited downward; deletion at an upper level removes what is below it.</figcaption>
+        </figure>
+
+        <p>Two details surprise people. A resource group has a location, but that location stores the group’s metadata; resources inside it can live in different regions. And a resource belongs to exactly one resource group: moving it is a deliberate operation, not a configuration flag you set in two places. When you delete a resource group, Azure deletes the resources inside it. That is efficient cleanup and an unrecoverable mistake, depending on whether the group was designed for it.</p>
+
+        <h3>Region is a decision, not a default</h3>
+        <p><strong>Region</strong> affects latency, data residency, service availability, and price. Not every service, SKU, or model version is available in every region. Picking a region because a tutorial used it is how you discover at deployment time that your chosen model or capacity is unavailable. Record the region in the resource name, the tag, and the template default so a reader can see it without opening the portal.</p>
+
+        <h3>Resource providers</h3>
+        <p>Each service family is delivered by a <strong>resource provider</strong>, such as <code>Microsoft.Storage</code> for storage or <code>Microsoft.CognitiveServices</code> for Foundry. A subscription must have a provider registered before resources of that type can be created. Many deployments register the provider for you, but a missing registration is a common first error and is not a bug in your template.</p>
+
+        <h3>Control plane and data plane</h3>
+        <p>The <strong>control plane</strong> is how you create, configure, and delete resources. In Azure, that is Azure Resource Manager. The <strong>data plane</strong> is how you use the resource: upload a blob, invoke a deployed model, read a secret. They are different endpoints with different permissions. Being able to see a storage account in the portal does not mean you can read its blobs. Being able to manage a Foundry resource does not automatically mean you can call a model inside it. Lesson 08 turns this distinction into role assignments.</p>
+
+        <h3>Portal, CLI, and infrastructure as code</h3>
+        <p>The portal is good for learning, inspecting, and one-off checks. The Azure CLI is good for repeatable commands and for reading state into a script. Neither is a source of truth. <strong>Infrastructure as code</strong> is: a reviewed file that describes the desired resources, checked into the repository next to the application.</p>
+        <p>Bicep is Azure’s declarative language for this. You describe resources and their properties; Azure Resource Manager works out the calls. ARM is the underlying deployment engine, and Bicep compiles to an ARM template. Deployments are <strong>idempotent</strong>: applying the same template to the same state proposes the same changes rather than creating duplicates. Idempotency covers creation and updates; removing a resource from the template does not delete it by itself. Deletion stays an explicit decision.</p>
+        <p><strong>What-if</strong> is the dry run. It compares the template with current state and shows what would be created, modified, or deleted. Review it before every deployment, and commit the output as evidence. Some values are only known at deployment time, so treat what-if as a strong preview rather than a guarantee.</p>
+
+        <h3>Tags, names, and quotas</h3>
+        <p><strong>Tags</strong> are key-value metadata for ownership, purpose, cost allocation, and expiry. They are not an access-control boundary, and they are not automatically inherited from a resource group to its resources; verify what is applied. A naming convention such as <code>&lt;workload&gt;-&lt;env&gt;-&lt;region&gt;-&lt;instance&gt;</code> makes resources sortable and searchable, but some names, including storage accounts, must be globally unique and follow stricter character rules. Never put a secret or a personal identifier in a name.</p>
+        <p>A <strong>quota</strong> is a limit on capacity for a subscription, often per region: cores, deployments, or storage. Quota errors are capacity or policy problems, not code defects. Check the limit before you assume a deployment failure is your template.</p>
+
+        <h3>A budget is a notification</h3>
+        <p>A <strong>budget</strong> in Azure Cost Management is an alert threshold, not a hard cap. You set an amount and alert conditions; Azure notifies you when actual or forecast spending crosses them. It does not stop resources. A $5 alert on a $100 student credit is an early warning system, not a circuit breaker. Pair it with tags, a cost view filtered by resource group, and a deletion habit.</p>
+
+        <h3>Delete as a first-class operation</h3>
+        <p>Design the deletion before the creation. Put the expiry date in a tag, keep every lab resource inside one group, and write the command that removes the group. After deletion, verify with <code>az group exists</code>; a successful command is not proof. The same discipline applies to Foundry later: a project you cannot delete cleanly is a project you did not understand.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="concepts">
+        <h2>Key concepts</h2>
+        <dl class="concept-grid">
+          <div class="concept">
+            <dt>Tenant</dt>
+            <dd>The identity boundary managed by Microsoft Entra ID. It contains users, groups, and service principals.</dd>
+          </div>
+          <div class="concept">
+            <dt>Subscription</dt>
+            <dd>The billing, quota, and top-level access boundary. A tenant can contain several subscriptions.</dd>
+          </div>
+          <div class="concept">
+            <dt>Resource group</dt>
+            <dd>A lifecycle boundary and deployment target. Deleting it deletes every resource inside it.</dd>
+          </div>
+          <div class="concept">
+            <dt>Region</dt>
+            <dd>The geographic location of a resource. It affects latency, residency, availability, and price.</dd>
+          </div>
+          <div class="concept">
+            <dt>Resource provider</dt>
+            <dd>The service family that implements a resource type, such as <code>Microsoft.Storage</code>. It must be registered in the subscription.</dd>
+          </div>
+          <div class="concept">
+            <dt>Control plane and data plane</dt>
+            <dd>The management path (create and configure) versus the usage path (read data, call a model). Permissions differ.</dd>
+          </div>
+          <div class="concept">
+            <dt>Infrastructure as code</dt>
+            <dd>A reviewed, versioned file describing desired resources. Bicep is Azure’s declarative language; ARM is the deployment engine.</dd>
+          </div>
+          <div class="concept">
+            <dt>Tag</dt>
+            <dd>Key-value metadata for owner, purpose, cost, and expiry. Useful for governance, not a security boundary.</dd>
+          </div>
+          <div class="concept">
+            <dt>Quota and budget</dt>
+            <dd>A quota limits capacity; a budget sends alerts about spending. Neither is a hard stop by itself.</dd>
+          </div>
+          <div class="concept">
+            <dt>What-if and idempotency</dt>
+            <dd>What-if previews a deployment. Idempotency means repeating it converges on the same state instead of duplicating resources.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="foundry">
+        <h2>Where this fits in Microsoft Foundry</h2>
+        <p>A Foundry resource is an ordinary Azure resource. Its type is <code>Microsoft.CognitiveServices/accounts</code> with kind <code>AIServices</code>, and projects are created inside it. That means the tenant, subscription, resource group, region, tags, budget, and deletion rules in this lesson apply directly. Lesson 09 provisions the resource and a project with the same CLI you are learning here.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Foundry concept</th><th>Azure concept</th><th>Decided by</th></tr></thead>
+            <tbody>
+              <tr><td class="table-strong">Foundry resource</td><td><code>Microsoft.CognitiveServices/accounts</code>, kind <code>AIServices</code></td><td>Subscription + resource group + region</td></tr>
+              <tr><td class="table-strong">Project</td><td>A child project under the Foundry resource</td><td>Resource configuration + access scope</td></tr>
+              <tr><td class="table-strong">Model deployment</td><td>A named deployment inside the resource</td><td>Model, version, SKU, and capacity</td></tr>
+              <tr><td class="table-strong">Access</td><td>Microsoft Entra ID + Azure RBAC</td><td>Role + scope + assignment</td></tr>
+              <tr><td class="table-strong">Spend</td><td>Azure subscription billing</td><td>Region, SKU, usage, and budget alerts</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Read the <a href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview">Azure Resource Manager overview</a> and the <a href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview">Bicep overview</a> before the project. The <a href="https://learn.microsoft.com/en-us/azure/cost-management-billing/">Cost Management overview</a> explains budgets and cost analysis, and the <a href="https://learn.microsoft.com/en-us/azure/role-based-access-control/overview">RBAC overview</a> is the prerequisite for Lesson 08.</p>
+
+        <div class="callout callout--foundry">
+          <span class="callout__label">Foundry pathway · platform layer</span>
+          <p><strong>Steps 1–3 of the Foundry pathway assume an Azure subscription.</strong> You cannot make a Foundry model call, choose a deployment, or assign a role without the hierarchy in this lesson. The sandbox you build here is the same subscription and resource group that Lesson 09 uses.</p>
+        </div>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Reality check</span>
+          <p>Service availability, quotas, student-offer terms, and prices change. The Azure for Students offer described here is $100 of credit for 12 months for verified full-time students aged 18 or older, with no credit card required; confirm the current terms on the <a href="https://azure.microsoft.com/free/students/">offer page</a>. Check the portal for current pricing rather than trusting a number in a tutorial.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="check">
+        <h2>Check your understanding</h2>
+        <p>Answer these before you build. If you cannot answer one, reread the section rather than asking an agent for the answer.</p>
+        <div class="quiz">
+          <details>
+            <summary>1. Which scope decides billing and quota, and which scope decides lifecycle?</summary>
+            <p>The subscription decides billing and quota. The resource group decides lifecycle: resources deployed together can be deleted together, and deleting the group removes everything inside it.</p>
+          </details>
+          <details>
+            <summary>2. A resource group is created in East US. Must every resource inside it be in East US?</summary>
+            <p>No. The resource group’s location stores its metadata. Resources inside can be deployed to different regions. The region of each resource is a separate decision that affects latency, availability, residency, and price.</p>
+          </details>
+          <details>
+            <summary>3. Give one control-plane action and one data-plane action for a storage account.</summary>
+            <p>Creating or changing the storage account is control plane. Uploading or reading a blob is data plane. A role can allow management without allowing data access, which is why the distinction matters for least privilege.</p>
+          </details>
+          <details>
+            <summary>4. Does a $5 budget stop spending at $5? What does it actually do?</summary>
+            <p>No. A budget is a notification threshold. It alerts you when actual or forecast cost crosses the amount; it does not disable or delete resources. Pair it with tags, cost analysis, and cleanup.</p>
+          </details>
+          <details>
+            <summary>5. Why is deletion part of the design, and how do you verify it worked?</summary>
+            <p>Because every resource has a cost and a lifecycle, and abandoned resources become unowned risk. Design the group so it can be deleted as one unit, then verify with <code>az group exists</code> rather than trusting the delete command’s exit status.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="project">
+        <h2>Project: <code>azure-sandbox</code></h2>
+
+        <h3>Scenario</h3>
+        <p>You have a student subscription and a limited credit. Your manager wants evidence that you can create a small Azure environment, explain its cost and owner, and remove it without leaving anything behind. The deliverable is the proof that the account was planned, reviewed, tagged, budgeted, inspected, and deleted.</p>
+
+        <h3>Step 1: activate the student offer</h3>
+        <p>Activate the offer at the <a href="https://azure.microsoft.com/free/students/">Azure for Students page</a>: $100 of credit for 12 months, no credit card, for verified full-time students aged 18 or older. Sign in with a personal Microsoft account and verify with your school email. Do not use a shared lab account you do not control; you need to own the subscription for the rest of Phase 3.</p>
+
+        <h3>Step 2: sign in and select the subscription</h3>
+        <pre><code>az login
+az account show
+az account set --subscription &lt;id&gt;</code></pre>
+        <p>Run <code>az account show</code> after the switch and record the subscription name and ID in your README. If you have more than one subscription, the set command is what makes every later command target the right one. Check the output, not your memory.</p>
+
+        <h3>Step 3: create the resource group with tags</h3>
+        <pre><code>az group create \
+  --name rg-foundry-lab-dev \
+  --location eastus \
+  --tags owner="your-name" purpose="foundry-lab" expiry="2026-12-31"</code></pre>
+        <p>Use your own owner value and an expiry that matches your course plan. The group contains everything in this lesson and the Foundry resource in Lesson 09, so deletion stays one reviewed operation.</p>
+
+        <h3>Step 4: write the Bicep template, then what-if</h3>
+        <p>Create <code>infra/storage.bicep</code>. The template must set three secure defaults: HTTPS-only traffic, minimum TLS 1.2, and public blob access disabled. A local redundant SKU is enough for a lab. The <code>uniqueString</code> default derives a deterministic storage name from the resource group; storage names must be globally unique, so handle a collision by changing the seed.</p>
+        <pre><code>param location string = resourceGroup().location
+param storageName string = 'st${uniqueString(resourceGroup().id)}'
+
+resource storage 'Microsoft.Storage/storageAccounts@2023-01-01' = {
+  name: storageName
+  location: location
+  sku: {
+    name: 'Standard_LRS'
+  }
+  kind: 'StorageV2'
+  properties: {
+    supportsHttpsTrafficOnly: true
+    minimumTlsVersion: 'TLS1_2'
+    allowBlobPublicAccess: false
+  }
+}</code></pre>
+        <p>Check the current API version and property names in the Bicep template reference before deploying; the version above may be superseded. Preview the change and save the output:</p>
+        <pre><code>az deployment group what-if \
+  --resource-group rg-foundry-lab-dev \
+  --template-file infra/storage.bicep</code></pre>
+        <p>Read the output line by line: one storage account created, no unrelated changes. If the preview shows an unintended deletion or modification, stop. Commit the what-if output under <code>docs/</code> before you deploy.</p>
+        <pre><code>az deployment group create \
+  --resource-group rg-foundry-lab-dev \
+  --template-file infra/storage.bicep</code></pre>
+
+        <h3>Step 5: set two budget alerts</h3>
+        <p>In the portal, open <strong>Cost Management + Billing → Budgets</strong> and create two budgets scoped to the subscription or resource group: $5 and $10. Alert on actual or forecast cost crossing each amount. State in your README that these are notifications, not hard caps; resources continue to run after an alert fires.</p>
+
+        <h3>Step 6: inspect the environment</h3>
+        <pre><code>az resource list --resource-group rg-foundry-lab-dev --output table
+az group show --name rg-foundry-lab-dev --output json</code></pre>
+        <p>Confirm the account exists, the tags are present, and the location matches your intent. In Cost analysis, filter by resource group. A new lab may show little cost yet; the point is knowing which filter answers “what does this group cost?”</p>
+
+        <h3>Step 7: delete and verify</h3>
+        <pre><code>az group delete --name rg-foundry-lab-dev --yes
+az group exists --name rg-foundry-lab-dev</code></pre>
+        <p>The second command must report <code>false</code>. If it reports <code>true</code>, the deletion is still in progress or targeted the wrong subscription. Do not record the cleanup as complete until the check agrees.</p>
+
+        <h3>Step 8: map Foundry onto Azure</h3>
+        <p>Write <code>docs/azure-map.md</code> mapping the Foundry resource, project, and model deployment to the scopes and resource types from this lesson. Include a tenant-to-resource diagram and one sentence for each decision: owner, region, cost, lifecycle. This is the bridge to Lesson 09.</p>
+
+        <h3>Deliverable layout</h3>
+        <pre><code>project/
+├── README.md
+├── infra/
+│   ├── storage.bicep
+│   └── dev.bicepparam      # Should
+├── docs/
+│   ├── azure-map.md
+│   ├── what-if.txt
+│   └── runbook.md
+└── .gitignore</code></pre>
+
+        <h3>Requirements</h3>
+        <div class="req">
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A Bicep template with secure defaults.</strong><p>HTTPS only, minimum TLS 1.2, public blob access disabled. The template deploys without manual portal edits and uses a deterministic name strategy.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>What-if evidence before deployment.</strong><p>Run <code>az deployment group what-if</code> first and commit the output. Your README explains one line of the preview and what a surprising change would have meant.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Tags and an expiry.</strong><p>The resource group carries owner, purpose, and expiry tags. The README names the owner and the date the group should be deleted.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Two budget alerts.</strong><p>One at $5 and one at $10, with the portal path and the fact that budgets are notifications, not hard caps, documented in the README.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Cleanup with verification.</strong><p>Delete the resource group and record the <code>az group exists</code> result. A screenshot or command transcript is acceptable evidence.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>No secrets in the repository.</strong><p>No keys, connection strings, or account credentials in Bicep, parameter files, documentation, or shell history committed to the repo. The storage account is created without shared-key material you record.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>A parameter file for dev and prod.</strong><p>Move environment-specific values into a parameter file so the same template can target two environments. Keep the secure defaults in the template, not in the parameter file.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>A naming convention.</strong><p>Document the pattern, its length and character constraints, and how the storage account’s globally unique name is produced.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>A cost estimate table.</strong><p>List each resource, its SKU, its billing unit, and an estimate marked with the date and source. Say “check current pricing” where the number may change.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>A second environment from the same template.</strong><p>Deploy <code>rg-foundry-lab-prod</code> from the same Bicep file with different parameters, then delete both. Demonstrate that the secure defaults are identical.</p></div>
+          </div>
+        </div>
+
+        <h3>Milestones</h3>
+        <ul class="timeline">
+          <li><span class="timeline__time">1:00</span><strong>Account and CLI.</strong> Activate Azure for Students, sign in, select the subscription, and record the subscription ID and region.</li>
+          <li><span class="timeline__time">1:00</span><strong>Scopes and naming.</strong> Draw the tenant-to-resource hierarchy and write the naming and tagging convention before creating anything.</li>
+          <li><span class="timeline__time">2:30</span><strong>Bicep.</strong> Write the storage template, lint it, and explain every property. Check the secure defaults against the template reference.</li>
+          <li><span class="timeline__time">1:15</span><strong>What-if and deploy.</strong> Run what-if, review every line, commit the output, deploy, and confirm the resource.</li>
+          <li><span class="timeline__time">1:15</span><strong>Budgets and cost.</strong> Create the $5 and $10 alerts, inspect Cost analysis, and write the cost estimate.</li>
+          <li><span class="timeline__time">1:15</span><strong>Inspect.</strong> Use <code>az resource list</code> and <code>az group show</code>; verify tags, region, and resource properties.</li>
+          <li><span class="timeline__time">1:00</span><strong>Map and clean up.</strong> Write <code>docs/azure-map.md</code>, delete the group, and verify with <code>az group exists</code>.</li>
+          <li><span class="timeline__time">0:45</span><strong>Runbook.</strong> Write the create, verify, and delete sequence so another student can repeat it without reading your mind.</li>
+        </ul>
+
+        <h3>Acceptance criteria</h3>
+        <ul class="checklist">
+          <li><code>az account show</code> points at the student subscription you intended to use.</li>
+          <li><code>rg-foundry-lab-dev</code> exists with owner, purpose, and expiry tags.</li>
+          <li>The Bicep template sets HTTPS-only, TLS 1.2 minimum, and public blob access disabled.</li>
+          <li>The committed what-if output predicts the storage account and no unrelated deletions.</li>
+          <li>The deployment succeeds and <code>az resource list</code> shows the storage account.</li>
+          <li>Two budget alerts exist at $5 and $10, and the README says they are notifications, not caps.</li>
+          <li>The cost estimate states its assumptions and source date.</li>
+          <li>The resource group is deleted and <code>az group exists</code> returns <code>false</code>.</li>
+          <li><code>docs/azure-map.md</code> maps Foundry resource, project, and model deployment to Azure scopes and includes a diagram.</li>
+          <li>No secret or credential appears in the repository.</li>
+        </ul>
+
+        <h3>Proof it works</h3>
+        <pre><code>$ az group show --name rg-foundry-lab-dev --query "{name:name, location:location, tags:tags}" --output json
+{
+  "location": "eastus",
+  "name": "rg-foundry-lab-dev",
+  "tags": {
+    "expiry": "2026-12-31",
+    "owner": "your-name",
+    "purpose": "foundry-lab"
+  }
+}
+
+$ az group delete --name rg-foundry-lab-dev --yes
+$ az group exists --name rg-foundry-lab-dev
+false</code></pre>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Before you deploy</span>
+          <p><strong>Read the what-if output aloud.</strong> A template that creates the right resource can still modify something you did not intend. The preview is cheap; a surprise deletion in a shared subscription is not. If the output is longer than you can explain, stop and investigate.</p>
+        </div>
+
+        <h3>If you get stuck</h3>
+        <ul>
+          <li><strong>Authorization or provider errors.</strong> Confirm the selected subscription with <code>az account show</code> and check whether the resource provider is registered. A quota or registration error is not a template syntax error.</li>
+          <li><strong>What-if says nothing will change.</strong> You may be previewing a different resource group, subscription, or parameter set than you think. Check the command and the current state before changing the template.</li>
+          <li><strong>Student sign-in fails.</strong> Use a personal Microsoft account and verify with the school email. If your school account blocks the offer, that is an identity issue, not an Azure CLI issue.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="agent">
+        <h2>Driving your coding agent</h2>
+        <p>Infrastructure is where an agent’s confident mistake becomes a real resource with a real bill. Use the agent to explain, review, and draft. Keep deployment authority, subscription selection, and deletion in your hands.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Before you prompt</span>
+          <p><strong>Never let an agent run a deployment or delete command without showing you the exact command and the target subscription first.</strong> A read-only review is the default. If a prompt says “do not deploy,” treat any command that changes Azure state as a failure of the instruction.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Plan</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Read my notes for the azure-sandbox project. Generate a Bicep template for one storage account with HTTPS-only traffic, minimum TLS 1.2, and public blob access disabled. Explain every resource, parameter, and property in a table. Do not run any Azure command that changes state; the only command you may propose is az deployment group what-if, and I will run it.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It separates generation from execution and makes the dry run the only allowed action, so the agent cannot create a resource while you are still reviewing.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Check every property against the Bicep template reference, then run what-if yourself and compare its output with the explanation.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Explain</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Map the Foundry concepts “resource”, “project”, and “model deployment” onto Azure resource types and scopes. For each, name the scope that owns its lifecycle, the scope that decides billing, and the region decision. Use docs/azure-map.md and the linked Microsoft Learn pages. If a mapping is uncertain, mark it as uncertain instead of guessing.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It forces the abstract product names onto the concrete Azure hierarchy you will be tested on, and the uncertainty rule prevents invented resource types.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Open the linked docs and confirm the resource type and child-resource relationship before you repeat the mapping in an interview.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Review my naming and tagging convention for rg-foundry-lab-dev and the storage account. Check for globally unique name requirements, length and character limits, environment ambiguity, and missing owner or expiry metadata. Classify each finding as bug, risk, or style. Do not edit files; end with the three changes you would make first.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> A taxonomy produces actionable findings, and the global-uniqueness check is the kind of constraint a local template review misses.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Confirm each constraint in the Azure naming rules documentation rather than accepting the agent’s assertion.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Test</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Audit infra/storage.bicep for cost and security risk. For each finding, give the property or line, the failure scenario, the severity, and the smallest fix. Then write tests/test_bicep_defaults.py that asserts the three secure defaults, and show it failing against a temporary copy with public blob access enabled, then passing against the real file. Do not deploy, do not edit infra/storage.bicep, and do not weaken the test.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It pairs a risk review with an executable regression check and requires evidence that the test can fail, which is the difference between a test and a decoration.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Flip one property in a temporary copy yourself and watch the test fail; then reproduce one finding and check the what-if change.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Document</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Write docs/runbook.md for creating, inspecting, and deleting rg-foundry-lab-dev. Use only commands that exist in my README and the lesson. Include the expected result of each command, the verification step after deletion, and a rollback note for a failed deployment. Do not invent flags; mark any command you are unsure about as a question for me.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> The runbook is the operational artifact a teammate uses at 2 a.m.; the “do not invent flags” rule keeps it executable.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Run every command in the runbook against a fresh resource group, including the deletion check.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Explain</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Using this deployment, explain the difference between the control plane and the data plane. Quote the specific command in my runbook that is control plane, name one data-plane action I did not perform, and explain which permission could allow one but not the other. Tie each claim to a command or a line in docs/azure-map.md.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> The distinction is easy to recite and hard to apply; anchoring it to your own commands makes it usable in a review.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Explain the same distinction for a Foundry resource and a model call without looking at the answer.</p>
+        </div>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Type this yourself</span>
+          <p>Write the Bicep template and the cleanup runbook yourself. The template is the artifact a reviewer will read, and the runbook is the proof that you can remove what you created. Use the agent to challenge both, not to author them unseen.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="ship">
+        <h2>Ship it</h2>
+        <ul class="checklist">
+          <li>Repository named <code>azure-sandbox</code> with <code>infra/</code>, <code>docs/</code>, and a README.</li>
+          <li>At least six commits that show the template, the what-if evidence, the deployment, and the cleanup as separate steps.</li>
+          <li>README with the subscription ID, region, owner, expiry, cost assumptions, and the budget-alert statement.</li>
+          <li><code>docs/azure-map.md</code> with the Foundry mapping and a scope diagram.</li>
+          <li><code>docs/runbook.md</code> with create, inspect, delete, and verify commands plus expected outputs.</li>
+          <li>No secrets, credentials, or personal identifiers in the repository; check the diff before the final commit.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="reflect">
+        <h2>Reflect &amp; demo</h2>
+        <h3>Write these down</h3>
+        <ol>
+          <li>Which scope would you use to give a teammate access to this lab, and why is that scope better than the subscription?</li>
+          <li>What did the what-if output tell you that the template alone did not? Name one line you checked carefully.</li>
+          <li>If the resource group deletion had failed halfway, what would you inspect first, and what evidence would prove the environment was clean?</li>
+        </ol>
+
+        <h3>Your 90-second demo</h3>
+        <p>Show the scope diagram, one tag line from <code>az group show</code>, the secure properties in the Bicep file, and the <code>false</code> from <code>az group exists</code>. Explain the budget as a notification, not a cap. Do not read the README; point to the evidence.</p>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Interview connection</span>
+          <p><strong>“Explain Azure resource groups and subscriptions” is a screening question.</strong> The strong answer names the hierarchy, the billing and lifecycle boundaries, the region nuance, and one concrete failure that tags and deletion prevent. You have a deployment to point to.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="resources">
+        <h2>Resources</h2>
+        <ul class="resource-list">
+          <li><a href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview">Azure Resource Manager overview</a><span>Microsoft Learn · 12 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview">What is Bicep?</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/cost-management-billing/">Cost Management overview</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/role-based-access-control/overview">Azure RBAC overview</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://azure.microsoft.com/free/students/">Azure for Students</a><span>Microsoft · offer page</span></li>
+        </ul>
+      </section>
+
+      <div data-status-mount></div>
+
+      <nav class="lesson-nav" aria-label="Lesson navigation">
+        <a class="lesson-nav__link" href="../06-tool-calling-and-agent-loop/lesson.html">
+          <span>Previous lesson</span>
+          <strong>06 · Tools &amp; the Agent Loop</strong>
+        </a>
+        <a class="lesson-nav__link lesson-nav__link--next" href="../08-identity-security-cost/lesson.html">
+          <span>Next lesson</span>
+          <strong>08 · Identity, Security &amp; Cost</strong>
+        </a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <span>Foundry Foundations · Lesson 07 of 15</span>
+    <span><a href="../../index.html">Curriculum home</a> · <a href="../../index.html#progress">Progress</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/progress.js"></script>
+<script>
+  FoundryProgress.mountLesson({
+    id: '07',
+    title: 'Azure Foundations',
+    hours: 10
+  });
+</script>
+</body>
+</html>

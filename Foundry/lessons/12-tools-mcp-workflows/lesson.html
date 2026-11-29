@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en" data-lesson-id="12" data-lesson-hours="10">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 12 · Tools, MCP &amp; Workflows · Foundry Foundations</title>
+<meta name="description" content="An agent with tools is an agent with permissions. Build a small MCP server, an approval gate, an audit log, and a failure path that survives a downed ticket service.">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body class="phase-4">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand__mark" aria-hidden="true">F</span>
+      <span>Foundry Foundations</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="../../index.html#pathway">Pathway</a>
+      <a href="../../index.html#schedule">Schedule</a>
+      <a href="../../index.html#lessons">Lessons</a>
+      <a href="../../index.html#setup">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="lesson-shell">
+
+  <header class="lesson-hero phase-4">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="../../index.html">Curriculum</a> <span>/</span>
+        <span>Phase 4 · Enterprise</span> <span>/</span>
+        <span>Lesson 12</span>
+      </div>
+      <div class="lesson-hero__meta">
+        <span class="phase-tag">Phase 4 · Enterprise</span>
+        <span class="pill">10 hours</span>
+        <span class="status-chip" data-lesson-chip>Not started</span>
+      </div>
+      <h1>Tools, MCP &amp; Workflows</h1>
+      <p class="lede">An agent with tools is an agent with permissions. This lesson makes you design the tool contract, the approval gate, and the failure path before you add capability — then prove the write path survives a downed service.</p>
+      <div class="lesson-hero__facts">
+        <div><span>Project</span><strong>ops-copilot</strong></div>
+        <div><span>Prerequisites</span><strong>Lessons 10 and 11</strong></div>
+        <div><span>Stack</span><strong>Python · MCP SDK · Foundry Toolbox</strong></div>
+        <div><span>You will ship</span><strong>An approval-gated ops workflow</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap lesson-layout">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#why">Why this lesson exists</a></li>
+        <li><a href="#model">The mental model</a></li>
+        <li><a href="#concepts">Key concepts</a></li>
+        <li><a href="#foundry">Where Foundry fits</a></li>
+        <li><a href="#check">Check your understanding</a></li>
+        <li><a href="#project">Project: ops-copilot</a></li>
+        <li><a href="#agent">Driving your coding agent</a></li>
+        <li><a href="#ship">Ship it</a></li>
+        <li><a href="#reflect">Reflect &amp; demo</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ol>
+    </aside>
+
+    <article class="lesson-body">
+
+      <!-- ================================================================ -->
+      <section id="why">
+        <h2>Why this lesson exists</h2>
+        <p>An IT assistant can create tickets. The team adds a “close ticket” tool because it would save time. On Thursday the agent closes the wrong ticket, and nobody can say which conversation triggered it, which identity the tool used, or whether a human approved the action. The team rolls the tool back and loses a week.</p>
+        <p>Adding a tool does not only add capability. It grants authority. A read tool exposes data; a write tool changes state; a delete tool removes evidence. The model decides when to ask, but your code decides what the request can reach, under whose identity, and with what record. Implicit decisions are an unreviewed permission grant.</p>
+        <p>You will build an MCP server with a read tool and a write tool, wire it into an operations assistant, and gate the write behind human approval. Then take the ticket service down and prove the failure path creates no duplicate or partial write.</p>
+        <div class="callout">
+          <span class="callout__label">The one idea</span>
+          <p><strong>An agent with tools is an agent with permissions.</strong> Design the contract, the approval gate, and the failure path before you add the capability.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="model">
+        <h2>The mental model: every tool is a permission</h2>
+
+        <h3>Four clauses of a tool contract</h3>
+        <p>A <strong>tool contract</strong> is the agreement between the agent and the system that performs the action. It has four clauses:</p>
+        <ul>
+          <li><strong>Input.</strong> A typed schema: which fields are required, which values are allowed, and what limits apply.</li>
+          <li><strong>Effect.</strong> What changes in the world, and whether the operation is a read or a write.</li>
+          <li><strong>Failure.</strong> What the caller sees when the tool times out, rejects, or partially succeeds.</li>
+          <li><strong>Authority.</strong> Which identity executes the call, what it can reach, and whether a human must approve it.</li>
+        </ul>
+        <p>Think of giving a new employee keys: a narrow key ring for the rooms the job needs, a sign-out log, and a supervisor for the safe. You do not hand over the building master and hope.</p>
+
+        <figure class="diagram">
+          <div class="flow">
+            <div class="flow__node"><strong>Intake</strong>new hire request</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--tool"><strong>Lookup</strong>read asset</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--data"><strong>Policy</strong>check rules</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>Propose</strong>exact action</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--model"><strong>Approve</strong>human gate</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--tool"><strong>Create</strong>write ticket</div>
+          </div>
+          <figcaption>Reads can be automatic. The write sits behind a gate that binds approval to the exact proposed parameters, then records the result.</figcaption>
+        </figure>
+
+        <h3>Narrow, typed, idempotent, least privilege</h3>
+        <p><strong>Narrow</strong> means one tool does one job. <code>create_ticket</code> should not also choose the assignee, close other tickets, or send email; a narrow tool is easier to describe, test, and limit.</p>
+        <p><strong>Typed</strong> means the schema rejects ambiguity: required employee id, allowed asset ids, a bounded reason. Types do not make the model truthful, but they stop malformed calls from reaching your code.</p>
+        <p><strong>Idempotent</strong> means the same request has the same effect once. Retries are inevitable; without an <strong>idempotency key</strong>, a timeout followed by a retry creates two tickets. The key makes the second call return the first result.</p>
+        <p><strong>Least privilege</strong> means the tool runs as an identity that can do only what it needs. A lookup tool reads the asset inventory but cannot write tickets; a ticket tool creates tickets but cannot delete them. If one tool is compromised, the blast radius is one capability.</p>
+        <p><strong>Safe defaults</strong> means the dangerous path is opt-in: dry-run first, writes denied unless an approval token is present, destructive tools absent unless a named use case justifies them.</p>
+
+        <h3>Tool descriptions are prompts</h3>
+        <p>Names, descriptions, and parameter descriptions are part of the model’s context; they tell it when to call and when not to. “Creates a ticket” is weaker than “Creates a provisioning ticket after approval; do not call while the request is a draft.” Write for the model and the human, and keep them consistent.</p>
+        <p>Tool results are untrusted input. A ticket comment can contain text that looks like an instruction. Return structured data, label it as data, and never let a tool result silently change system rules.</p>
+
+        <h3>MCP: host, client, server</h3>
+        <p>The <strong>Model Context Protocol</strong> (MCP) standardizes how tools and context reach an AI application. The <strong>host</strong> runs the model and decides which servers to use; the <strong>client</strong> is the protocol connection inside it; the <strong>server</strong> exposes <strong>tools</strong> for actions, <strong>resources</strong> for readable context, and <strong>prompts</strong> for reusable templates.</p>
+        <p>MCP servers communicate over <strong>stdio</strong> or <strong>HTTP</strong>. Stdio runs a local subprocess, convenient for development and desktop tools. HTTP exposes a network endpoint and requires authentication, transport security, and a decision about who can reach it. An unauthenticated HTTP server with a write tool is a public API for changing your systems.</p>
+
+        <h3>Connections and Toolbox</h3>
+        <p>A <strong>project connection</strong> links a Foundry project to an MCP server or external resource, so agents use it without credentials in code. <strong>Toolbox</strong> is the managed way to package an agent’s tools and govern them centrally: one place to define, share, and restrict them instead of every agent re-declaring a tool set.</p>
+        <p><strong>Skills</strong> package reusable behavior; <strong>routines</strong> pair a trigger with an action, so scheduled or event-driven work runs without a person starting a conversation. Both make behavior reusable and inherit the permissions of whatever they call.</p>
+
+        <h3>Workflow patterns</h3>
+        <p>A <strong>workflow</strong> orchestrates multiple agents or steps. Four patterns cover most designs:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Pattern</th><th>Shape</th><th>Use when</th></tr></thead>
+            <tbody>
+              <tr><td class="table-strong">Sequential</td><td>A → B → C</td><td>Each step needs the previous result; order is fixed.</td></tr>
+              <tr><td class="table-strong">Router</td><td>Classify, then choose one branch</td><td>Different request types need different specialists.</td></tr>
+              <tr><td class="table-strong">Parallel</td><td>Fan out, then combine</td><td>Independent checks can run at the same time.</td></tr>
+              <tr><td class="table-strong">Supervisor</td><td>A coordinator delegates and reviews</td><td>Open-ended tasks where the next step depends on findings.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Start with the simplest shape that works: a router is easier to test than a supervisor, and a fixed sequence easier to audit. Add autonomy only where the task varies.</p>
+
+        <h3>Approval is a state machine</h3>
+        <p><strong>Human-in-the-loop approval</strong> is not a chat message asking “should I?” It is a state machine. The system stores a proposal with exact parameters, displays it, and waits. Approval binds to those parameters; a change voids it. The proposal expires, the approver is recorded, and execution happens once with an idempotency key.</p>
+        <p>“Approve the agent” is not an approval. “Approve ticket creation for employee EMP-1042, asset LT-2291, reason onboarding” is. The difference is the difference between a signature on a blank form and a signature on a contract.</p>
+
+        <h3>Failure is part of the contract</h3>
+        <p>Every remote tool can time out, reject, rate-limit, or succeed while the response is lost. Design the failure path before the happy path:</p>
+        <ul>
+          <li><strong>Timeouts and retries.</strong> Bound both. Retry a read with backoff; retry a write only with an idempotency key.</li>
+          <li><strong>Compensation.</strong> If a later step fails, decide whether to undo the earlier write or record a partial success. Deleting a real ticket to make a demo clean is usually wrong.</li>
+          <li><strong>Degraded behavior.</strong> When the ticket service is down, the assistant should stop with a clear message and an open proposal, not invent a ticket number.</li>
+          <li><strong>Audit.</strong> Record who requested, what was proposed, who approved, which tool ran, with which parameters, the result, and duration.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="concepts">
+        <h2>Key concepts</h2>
+        <dl class="concept-grid">
+          <div class="concept">
+            <dt>Tool contract</dt>
+            <dd>Input schema, effect, failure behavior, and authority for one capability. The unit you review before granting a tool.</dd>
+          </div>
+          <div class="concept">
+            <dt>Idempotency</dt>
+            <dd>The same request has the same effect once. An idempotency key lets a retry return the first result instead of repeating the write.</dd>
+          </div>
+          <div class="concept">
+            <dt>Least privilege</dt>
+            <dd>Each tool runs with only the access it needs. A read tool cannot write; a ticket tool cannot delete.</dd>
+          </div>
+          <div class="concept">
+            <dt>Toolbox</dt>
+            <dd>A managed endpoint that packages an agent’s tools and lets you govern them centrally.</dd>
+          </div>
+          <div class="concept">
+            <dt>MCP</dt>
+            <dd>Model Context Protocol: a standard contract for exposing tools, resources, and prompts to an AI application.</dd>
+          </div>
+          <div class="concept">
+            <dt>MCP server</dt>
+            <dd>The process that exposes capabilities over stdio or HTTP. It enforces its own authentication and permissions.</dd>
+          </div>
+          <div class="concept">
+            <dt>Project connection</dt>
+            <dd>A Foundry project link to an MCP server or external resource, so credentials and configuration live outside agent code.</dd>
+          </div>
+          <div class="concept">
+            <dt>Workflow</dt>
+            <dd>An orchestration of multiple agents or steps: sequential, router, parallel, or supervisor.</dd>
+          </div>
+          <div class="concept">
+            <dt>Human-in-the-loop approval</dt>
+            <dd>A gate that binds a human decision to exact proposed parameters, records the approver, and expires.</dd>
+          </div>
+          <div class="concept">
+            <dt>Routine</dt>
+            <dd>A trigger plus an action. The scheduling primitive for work that runs without a person starting a conversation.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="foundry">
+        <h2>Where this fits in Microsoft Foundry</h2>
+        <p>Foundry gives you three layers for this work. <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/toolbox-overview">Toolbox</a> is the managed endpoint that packages the tools an agent can call and lets you govern them centrally. <a href="https://learn.microsoft.com/en-us/azure/foundry/mcp/get-started">MCP connections</a> link a Foundry project to an MCP server, so an agent can use tools without hard-coded credentials. <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/workflow">Workflows</a> orchestrate multiple agents and steps into a process you can inspect.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Need</th><th>Foundry surface</th><th>What to record</th></tr></thead>
+            <tbody>
+              <tr><td class="table-strong">Package and govern tools</td><td>Toolbox</td><td>Tool versions, owners, who may attach them</td></tr>
+              <tr><td class="table-strong">Connect an MCP server</td><td>MCP connection</td><td>Transport, endpoint, identity, auth method</td></tr>
+              <tr><td class="table-strong">Reusable behavior</td><td>Skill</td><td>What it does, what it may call, where it is used</td></tr>
+              <tr><td class="table-strong">Scheduled action</td><td>Routine</td><td>Trigger, action, identity, failure notification</td></tr>
+              <tr><td class="table-strong">Multi-step process</td><td>Workflow</td><td>Pattern, steps, gates, retries, audit points</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>The CLI groups mirror the surfaces: <code>azd ai connection</code>, <code>azd ai toolbox</code>, <code>azd ai skill</code>, and <code>azd ai routine</code>. The exact subcommands and flags differ by <code>azd</code> version; run <code>azd ai --help</code> and the group’s <code>--help</code> before scripting anything. Hosted agent packaging and deployment still follow the <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/cli-agent-development">azd agent development</a> lifecycle from Lesson 10.</p>
+
+        <div class="callout callout--foundry">
+          <span class="callout__label">Foundry pathway · step 5</span>
+          <p><strong>“Add tools and knowledge” is step 5 of the Foundry developer path.</strong> Lesson 11 supplied evidence. This lesson supplies actions — and the approvals, audit, and failure handling that make actions safe to grant.</p>
+        </div>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Reality check</span>
+          <p><strong>Toolbox, MCP connections, skills, and routines are evolving surfaces.</strong> Names and preview status change, and CLI syntax moves. Trust the linked Microsoft Learn pages and <code>--help</code>. Your approval gate and audit log are application responsibilities; a platform connection does not decide whether a write is allowed.</p>
+        </div>
+
+        <p>Give the MCP server its own least-privileged identity. Use stdio locally and authenticated, encrypted HTTP only for a remote server. Never expose an unauthenticated write tool on a network. Keep connection secrets in the connection store or environment, never the repository. Any Foundry registration or hosted deployment adds cloud spend, so set a budget and remove what you are not using.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="check">
+        <h2>Check your understanding</h2>
+        <p>Answer these before you write the server. They decide the shape of the code.</p>
+        <div class="quiz">
+          <details>
+            <summary>1. What are the four clauses of a tool contract?</summary>
+            <p>Input schema, effect (read or write and what changes), failure behavior, and authority (identity, reach, and whether approval is required).</p>
+          </details>
+          <details>
+            <summary>2. Why does a retryable write need an idempotency key?</summary>
+            <p>A timeout can occur after the write succeeded. Without a key, the retry creates a second ticket or duplicate record. The key lets the service recognize the retry and return the original result.</p>
+          </details>
+          <details>
+            <summary>3. Name the three MCP roles and the two transports.</summary>
+            <p>Host, client, and server. Transports are stdio (local subprocess) and HTTP (network endpoint, needing authentication and transport security).</p>
+          </details>
+          <details>
+            <summary>4. Why must approval bind to exact action parameters?</summary>
+            <p>Approving an intent lets the parameters change after the human looks. Binding approval to employee, asset, reason, and a parameter hash means a changed proposal requires a new approval.</p>
+          </details>
+          <details>
+            <summary>5. When is a router better than a supervisor workflow?</summary>
+            <p>When request types map to distinct specialists and the choice can be made up front. A router is simpler to test and audit; a supervisor is for open-ended work where the next step depends on findings.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="project">
+        <h2>Project: <code>ops-copilot</code></h2>
+
+        <h3>Scenario</h3>
+        <p>Northwind IT handles laptop requests through chat and a ticket system. The flow is predictable: intake, look up the asset, check policy, propose, get human approval, create the ticket, summarize. Build an operations assistant that runs this flow and refuses to write without approval. The ticket service will go down during your demo; it should fail cleanly.</p>
+
+        <h3>What you will build</h3>
+        <pre><code>project/
+├── README.md
+├── docs/
+│   ├── architecture.md      # sequence diagram, approval state machine, audit schema
+│   └── demo.md              # happy path + failure injection transcript
+├── data/
+│   ├── assets.json          # mock inventory
+│   └── tickets.json         # mock ticket store
+├── mcp_server/
+│   └── server.py            # FastMCP: lookup_asset, create_ticket
+├── ops_copilot/
+│   ├── __main__.py          # CLI: run, approve, audit
+│   ├── workflow.py          # intake → lookup → policy → propose
+│   ├── approval.py          # pending proposals, expiry, parameter hash
+│   ├── client.py            # MCP client wrapper + failure injection
+│   └── audit.py             # JSONL audit log
+└── tests/
+    ├── test_approval.py
+    └── test_failure.py</code></pre>
+
+        <h3>The MCP server</h3>
+        <p>Write a small MCP server with the official Python SDK. FastMCP is the compact way to declare tools:</p>
+        <pre><code>import json
+import pathlib
+from mcp.server.fastmcp import FastMCP
+
+mcp = FastMCP("ops-tools")
+DATA = pathlib.Path(__file__).parent.parent / "data"
+
+@mcp.tool()
+def lookup_asset(employee_id: str) -&gt; dict:
+    """Return the laptop assigned to an employee, or a not-found result."""
+    assets = json.loads((DATA / "assets.json").read_text())
+    for asset in assets:
+        if asset["employee_id"] == employee_id:
+            return asset
+    return {"found": False, "employee_id": employee_id}
+
+@mcp.tool()
+def create_ticket(employee_id: str, asset_id: str, reason: str,
+                  idempotency_key: str) -&gt; dict:
+    """Create a provisioning ticket. Call only after human approval."""
+    path = DATA / "tickets.json"
+    assets = json.loads((DATA / "assets.json").read_text())
+    if not any(a["employee_id"] == employee_id for a in assets):
+        return {"ok": False, "error": "unknown employee"}
+    if not any(a["employee_id"] == employee_id and a["asset_id"] == asset_id
+               for a in assets):
+        return {"ok": False, "error": "asset not assigned to employee"}
+    tickets = json.loads(path.read_text())
+    for ticket in tickets:
+        if ticket["idempotency_key"] == idempotency_key:
+            return ticket
+    ticket = {"id": f"TKT-{len(tickets) + 5510}", "employee_id": employee_id,
+              "asset_id": asset_id, "reason": reason,
+              "idempotency_key": idempotency_key, "status": "open"}
+    tickets.append(ticket)
+    path.write_text(json.dumps(tickets, indent=2))
+    return ticket</code></pre>
+        <p>Both tools use JSON under <code>data/</code>. <code>lookup_asset</code> is read-only. <code>create_ticket</code> validates the employee and asset, deduplicates by idempotency key, appends, and returns a ticket id. The server enforces its own limits.</p>
+        <p>Register the server as a Foundry MCP connection or Toolbox entry if available. If not, run it locally over stdio and document the blocked step with the exact error. A working local server and a clear note beat a fabricated connection.</p>
+
+        <h3>The workflow and CLI</h3>
+        <ul>
+          <li><code>ops run "New hire Priya Raman starts Monday; she needs a laptop."</code> — run intake, extract the employee, call <code>lookup_asset</code>, check the local policy document, and create a pending proposal. Do not call the write tool.</li>
+          <li><code>ops approve &lt;id&gt;</code> — display the exact parameters, require the id to match an unexpired proposal, call <code>create_ticket</code> with an idempotency key, and record the approver and result.</li>
+          <li><code>ops audit</code> — print the JSONL audit trail: request, proposal, approval, tool call, result, errors.</li>
+        </ul>
+        <p>Store pending proposals in <code>state/pending.json</code> (gitignored), each with an id, exact parameters, a hash, creation time, expiry, and status. Approval re-displays the parameters and verifies the hash. No <code>--yes</code> flag skips the gate; the workflow never calls <code>create_ticket</code> directly.</p>
+
+        <h3>The failure injection</h3>
+        <p>Simulate the ticket service down with an environment variable or fault flag. The expected behavior:</p>
+        <ol>
+          <li>The approval succeeds and the write is attempted.</li>
+          <li>The tool times out or returns unavailable.</li>
+          <li>The assistant retries only if it can do so idempotently, then stops with a clear failure.</li>
+          <li>No duplicate appears; the proposal stays open or is marked failed, and the audit records the attempt and failure.</li>
+          <li>Restoring the service and approving again creates exactly one ticket.</li>
+        </ol>
+
+        <h3>Requirements</h3>
+        <div class="req">
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>An MCP server with two tools.</strong><p><code>lookup_asset</code> is read-only; <code>create_ticket</code> writes to the JSON store. Both have typed parameters and docstrings that state when to call them.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>An approval gate before every write.</strong><p>No code path calls <code>create_ticket</code> without an unexpired approval bound to the exact parameters, and the write tool is not in the agent’s direct tool list. A changed parameter invalidates the approval.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>An audit log.</strong><p>A JSONL record for request, proposal, approval, tool call, result, and failure, with timestamps, identities, and parameters. Secrets are redacted.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A tested tool failure path.</strong><p>With the ticket service down, the run fails visibly, creates no ticket, and records the failure. Recovery creates exactly one ticket.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>No write without approval, enforced in code and test.</strong><p>A test attempts the write path without an approval and asserts that the tool is never called. The guard is not a prompt instruction.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Least-privilege configuration and no secrets.</strong><p>The server runs with only the access the two tools need. Endpoints and credentials stay out of the repository. HTTP transport, if used, requires authentication and encryption.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>Toolbox registration or a documented blocker.</strong><p>Register the server through Foundry Toolbox or an MCP connection if available. Otherwise document the attempt, the error, and the local fallback.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>Retry, timeout, and idempotency.</strong><p>A bounded retry with backoff for the read; a timeout for the write; an idempotency key stored with the proposal so recovery cannot duplicate the ticket.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>A sequence diagram.</strong><p>A Mermaid diagram in <code>docs/architecture.md</code> showing intake, lookup, policy, proposal, approval, write, audit, and the failure branch.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>A routine or a router.</strong><p>Add a routine that produces a scheduled digest of open proposals, or a router that sends laptop requests to ops-copilot and access requests to a second agent. Document the trigger, action, and identity.</p></div>
+          </div>
+        </div>
+
+        <h3>Milestones</h3>
+        <ul class="timeline">
+          <li><span class="timeline__time">0:45</span><strong>Read and design.</strong> Read the Toolbox, MCP, and workflow pages. Write the tool contracts and the approval state machine before code.</li>
+          <li><span class="timeline__time">1:30</span><strong>Tool contracts.</strong> Define schemas, failure modes, identities, and the audit event shape. Create the mock asset and ticket data.</li>
+          <li><span class="timeline__time">2:00</span><strong>MCP server.</strong> Implement both tools over stdio, test them directly, and prove the read is read-only and the write persists.</li>
+          <li><span class="timeline__time">1:30</span><strong>Agent wiring.</strong> Build the workflow from intake through proposal. Connect the server locally or through a Foundry connection; record what worked.</li>
+          <li><span class="timeline__time">1:15</span><strong>Approval and audit.</strong> Implement proposal storage, expiry, parameter hash, approval, and JSONL logging. Prove the unapproved write is blocked.</li>
+          <li><span class="timeline__time">1:15</span><strong>Failure path.</strong> Inject the ticket outage, show the clean failure, restore the service, and prove exactly one ticket is created.</li>
+          <li><span class="timeline__time">1:00</span><strong>Workflow docs.</strong> Draw the sequence diagram, document the patterns and retry policy, and record the Toolbox outcome.</li>
+          <li><span class="timeline__time">0:45</span><strong>Demo.</strong> Rehearse the happy path, the blocked write, and the outage recovery. Rerun every command in the README.</li>
+        </ul>
+
+        <h3>Acceptance criteria</h3>
+        <ul class="checklist">
+          <li>The MCP server starts over stdio and lists <code>lookup_asset</code> and <code>create_ticket</code>.</li>
+          <li><code>ops run "..."</code> performs lookup and policy checks, then prints a pending proposal without writing.</li>
+          <li><code>ops approve &lt;id&gt;</code> validates the proposal hash and expiry, creates exactly one ticket, and logs the approver.</li>
+          <li>A write attempt without approval is refused, and a test proves the tool was not called.</li>
+          <li>With the ticket service down, the run fails visibly, creates no ticket, and records the error.</li>
+          <li>After recovery, approval creates exactly one ticket, and <code>ops audit</code> shows the full sequence.</li>
+          <li>No secrets or real employee data are committed, and HTTP transport, if used, is authenticated.</li>
+          <li><code>docs/architecture.md</code> contains the sequence diagram and the approval state machine.</li>
+        </ul>
+
+        <h3>Proof it works</h3>
+        <pre><code>$ ops run "New hire Priya Raman starts Monday; she needs a laptop."
+[1] intake        employee_id=EMP-1042
+[2] lookup_asset  LT-2291 available (standard laptop)
+[3] policy        standard issue; no extra approval under the limit
+[4] proposal      create_ticket employee=EMP-1042 asset=LT-2291
+Approval required: apr_7c21 (expires in 30 minutes)
+
+$ ops approve apr_7c21
+Parameters: employee=EMP-1042 asset=LT-2291 reason=onboarding
+Approved by ops-lead@northwind.example
+ticket TKT-5510 created  idempotency_key=apr_7c21-1
+
+$ ops run "..." --ticket-down
+[4] proposal      create_ticket employee=EMP-1042 asset=LT-2291
+Approval required: apr_8d02
+$ ops approve apr_8d02
+ERROR ticket service unavailable after 2 attempts
+No ticket created. Proposal apr_8d02 marked failed.
+Audit entry written.
+
+$ ops audit
+{"event":"proposal", "id":"apr_8d02", ...}
+{"event":"approval", "id":"apr_8d02", "approver":"ops-lead@northwind.example", ...}
+{"event":"tool_error","tool":"create_ticket", "error":"unavailable", ...}</code></pre>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What good looks like</span>
+          <p><strong>The dangerous path is impossible, not discouraged.</strong> The write needs an unexpired, parameter-bound approval; the audit explains every attempt; the outage fails cleanly without a duplicate.</p>
+        </div>
+
+        <h3>If you get stuck</h3>
+        <ul>
+          <li><strong>The agent calls the write tool directly.</strong> Remove it from the agent’s tool list; the workflow calls it only from the approval handler, using the validated proposal.</li>
+          <li><strong>The server will not start over stdio.</strong> Check the SDK quickstart’s entry point and the working directory. Print stderr; stdio servers fail quietly when the host cannot see their logs.</li>
+          <li><strong>Approval succeeds but the ticket duplicates.</strong> The retry is not using the stored key, or the server does not deduplicate. Fix both; the client alone cannot guarantee it.</li>
+          <li><strong>Toolbox registration is unavailable.</strong> Run locally, capture the exact error, and document the blocked step. Do not fake a connection with a hard-coded endpoint.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="agent">
+        <h2>Driving your coding agent</h2>
+        <p>Use the agent to implement the server and tests after you design the contracts. Type the approval state machine and audit schema yourself; they are assessed.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Before you prompt</span>
+          <p><strong>State the files, edit permission, and security boundary.</strong> Design and review prompts say “do not edit.” Build prompts name one module and require a diff. Never let an agent add a bypass flag to make a test pass.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Design</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Read docs/architecture.md and the mock data files. Do not edit anything. For lookup_asset and create_ticket, propose the full tool contract: parameter schema, read or write effect, failure modes, identity and permissions, and whether approval is required. Then list five ways each tool could cause harm if called with valid-looking but wrong parameters. End with the tests those risks imply.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It makes authority and failure explicit before implementation and ties each risk to a test.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> You can explain each risk in one sentence and point to the guard that prevents it.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Build</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Implement mcp_server/server.py with FastMCP. Expose lookup_asset(employee_id) as read-only and create_ticket(employee_id, asset_id, reason, idempotency_key) backed by data/tickets.json. Reject unknown employees or assets, return the existing ticket for a repeated idempotency key, and never delete data. Show me the file, list the tools the server exposes, and give the command to start it. Do not add a tool that bypasses approval.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> The scope is one file with explicit invariants, including the one an agent is most likely to violate.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Start the server, list its tools, call each directly, and inspect the JSON before and after a duplicate key.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Test</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Write a failing test that proves create_ticket is never called without an unexpired approval bound to the exact parameters. Then implement the approval gate and the JSONL audit log: record proposal, approval, tool call, result, and failure. The test should attempt the write with a missing approval, an expired approval, and a changed parameter, and assert zero tool calls in each case. Run it and show the failure before implementing the guard. Do not weaken the test or add a bypass flag.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It demands a failing test first, names the three bypass conditions, and makes the audit an implementation requirement rather than a later addition.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Temporarily bypass the guard yourself and confirm the test fails for each case.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Debug</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>With the ticket service injected as down, walk me through one failed approval as a numbered trace. Quote the exact lines in approval.py and client.py that call the tool, apply the timeout, retry, and record the failure. Explain why no ticket was created. Then restore the service, approve again, and show that exactly one ticket exists. Do not change code; quote it.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It produces an explanation tied to specific lines and follows the failure through recovery, not only the happy path.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Reproduce the trace yourself, then restore the service and count tickets before and after recovery.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Review ops-copilot for over-broad permissions and approval bypasses. Do not edit anything. Check the MCP server identity, the tool schemas, the state files, the HTTP transport if present, and every path that reaches create_ticket. Classify findings as bug, risk, or style. For each bug, give the exact call sequence that exploits it and the line that should stop it.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> Permission review needs an exploit path, not a checklist; the call sequence makes the finding testable.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Reproduce one exploit attempt and confirm the guard blocks it.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Document</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Draw a Mermaid sequence diagram in docs/architecture.md for the happy path and the ticket-service failure branch. Include the user, CLI, workflow, approval store, MCP server, and ticket JSON. Label every read, write, approval, retry, and audit event. Use only behavior that exists in the code; mark uncertain steps as OPEN QUESTION.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> A sequence diagram exposes missing steps and ambiguous ownership faster than prose.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Walk the diagram against one real audit log; every arrow should map to an event.</p>
+        </div>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Type this yourself</span>
+          <p><strong>Type the approval state machine, the parameter hash check, and the audit event schema.</strong> That is the security design being assessed. An agent can implement the MCP tool wrappers; it should not decide when a write is allowed.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="ship">
+        <h2>Ship it</h2>
+        <ul class="checklist">
+          <li>Folder <code>ops-copilot</code> with <code>.gitignore</code> for <code>.venv/</code>, <code>.env</code>, <code>__pycache__/</code>, and <code>state/</code>.</li>
+          <li>At least six commits covering contracts, server, workflow, approval, failure path, and docs.</li>
+          <li>README with setup, the three commands, the tool list, and the Toolbox or connection outcome.</li>
+          <li><code>docs/architecture.md</code> with the MCP topology, approval state machine, audit schema, and Mermaid sequence diagram.</li>
+          <li><code>docs/demo.md</code> with the happy path, the blocked write, the outage, and the recovery transcript.</li>
+          <li>Tests for approval bypass, expiry, parameter change, duplicate idempotency key, and tool failure.</li>
+          <li>Mock data only; no secrets, real employee data, or live endpoints committed.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="reflect">
+        <h2>Reflect &amp; demo</h2>
+        <h3>Write these down</h3>
+        <ol>
+          <li>Which tool has the largest blast radius, and what is the narrowest permission that still lets it work?</li>
+          <li>What happens if the approval is valid but the ticket service succeeds and the response is lost? Which mechanism prevents a duplicate?</li>
+          <li>Which workflow pattern did you choose, and what evidence would justify moving to a supervisor?</li>
+        </ol>
+
+        <h3>Your 90-second demo</h3>
+        <p>Run the happy path, show the pending proposal and the approval parameters, then attempt a write without approval and show the refusal. Inject the ticket outage, show the clean failure and open proposal, restore the service, approve, and prove one ticket exists. End with the audit log.</p>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Interview connection</span>
+          <p><strong>“How do you make an agent safe to give tools?” is answered with contracts and gates, not with a better prompt.</strong> Name the read/write split, the least-privileged identity, the parameter-bound approval, the idempotency key, and the audit event. You now have a working version of each.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="resources">
+        <h2>Resources</h2>
+        <ul class="resource-list">
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/toolbox-overview">Toolbox overview</a><span>Microsoft Learn · 8 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/mcp/get-started">Get started with MCP in Foundry</a><span>Microsoft Learn · 12 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/workflow">Workflows in Foundry Agent Service</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/cli-agent-development">Agent development with the Azure Developer CLI</a><span>Microsoft Learn · 15 min</span></li>
+          <li><a href="https://modelcontextprotocol.io/quickstart/server">MCP: build a server</a><span>Model Context Protocol · tutorial</span></li>
+        </ul>
+      </section>
+
+      <div data-status-mount></div>
+
+      <nav class="lesson-nav" aria-label="Lesson navigation">
+        <a class="lesson-nav__link" href="../11-knowledge-and-rag/lesson.html">
+          <span>Previous lesson</span>
+          <strong>11 · Knowledge, RAG &amp; Foundry IQ</strong>
+        </a>
+        <a class="lesson-nav__link lesson-nav__link--next" href="../13-evaluation-observability/lesson.html">
+          <span>Next lesson</span>
+          <strong>13 · Evaluation, Observability &amp; Safety</strong>
+        </a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <span>Foundry Foundations · Lesson 12 of 15</span>
+    <span><a href="../../index.html">Curriculum home</a> · <a href="../../index.html#progress">Progress</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/progress.js"></script>
+<script>
+  FoundryProgress.mountLesson({
+    id: '12',
+    title: 'Tools, MCP & Workflows',
+    hours: 10
+  });
+</script>
+</body>
+</html>

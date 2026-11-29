@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en" data-lesson-id="03" data-lesson-hours="7">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 03 · Git, GitHub &amp; Directing a Coding Agent · Foundry Foundations</title>
+<meta name="description" content="Set up a monorepo and a repeatable workflow for directing a coding agent: plan, smallest change, diff review, test, commit, and revert.">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body class="phase-1">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand__mark" aria-hidden="true">F</span>
+      <span>Foundry Foundations</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="../../index.html#pathway">Pathway</a>
+      <a href="../../index.html#schedule">Schedule</a>
+      <a href="../../index.html#lessons">Lessons</a>
+      <a href="../../index.html#setup">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="lesson-shell">
+
+  <header class="lesson-hero phase-1">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="../../index.html">Curriculum</a> <span>/</span>
+        <span>Phase 1 · Foundations</span> <span>/</span>
+        <span>Lesson 03</span>
+      </div>
+      <div class="lesson-hero__meta">
+        <span class="phase-tag">Phase 1 · Foundations</span>
+        <span class="pill">7 hours</span>
+        <span class="status-chip" data-lesson-chip>Not started</span>
+      </div>
+      <h1>Git, GitHub &amp; Directing a Coding Agent</h1>
+      <p class="lede">An agent is a fast collaborator with no memory and no accountability. Git is how you keep both. This lesson builds the repository and the review loop you will use for every project after it.</p>
+      <div class="lesson-hero__facts">
+        <div><span>Project</span><strong>foundry-lab</strong></div>
+        <div><span>Prerequisites</span><strong>Lessons 01 and 02</strong></div>
+        <div><span>Stack</span><strong>Git, GitHub, a coding agent</strong></div>
+        <div><span>You will ship</span><strong>A reviewed monorepo with history</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap lesson-layout">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#why">Why this lesson exists</a></li>
+        <li><a href="#model">The mental model</a></li>
+        <li><a href="#concepts">Key concepts</a></li>
+        <li><a href="#foundry">Where Foundry fits</a></li>
+        <li><a href="#check">Check your understanding</a></li>
+        <li><a href="#project">Project: foundry-lab</a></li>
+        <li><a href="#agent">Driving your coding agent</a></li>
+        <li><a href="#ship">Ship it</a></li>
+        <li><a href="#reflect">Reflect &amp; demo</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ol>
+    </aside>
+
+    <article class="lesson-body">
+
+      <!-- ================================================================ -->
+      <section id="why">
+        <h2>Why this lesson exists</h2>
+        <p>A coding agent can produce a working change in seconds and a convincing explanation of why it works in seconds more. That speed is useful only if you can answer three questions afterward: what changed, why, and how would I undo it? Without version control and a review habit, the answer is a shrug and a lost afternoon.</p>
+        <p>The failure mode this lesson prevents is the <strong>edit avalanche</strong>: the agent touches twelve files, you approve because the summary sounds right, nothing is committed, and the next request builds on a state nobody can reconstruct. A second failure is quieter: a credential lands in a commit and survives the file’s deletion.</p>
+        <div class="callout callout--tip">
+          <span class="callout__label">The one idea</span>
+          <p><strong>Git is the agent’s memory and your accountability.</strong> A commit is a checkpoint you can inspect, compare, and reverse. The agent has neither memory nor responsibility; the repository supplies both.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="model">
+        <h2>The mental model: a fast collaborator with no memory</h2>
+
+        <h3>The workflow loop</h3>
+        <p>Every agent-assisted change should follow the same six steps: <strong>plan</strong> the change, request the <strong>smallest change</strong> that satisfies it, <strong>run</strong> the result, <strong>inspect the diff</strong>, <strong>test</strong> the behavior, and <strong>commit</strong> the verified state. Skip the diff and you are trusting a summary. Skip the test and you are trusting a claim. Skip the commit and you have no checkpoint to return to.</p>
+
+        <figure class="diagram">
+          <div class="flow">
+            <div class="flow__node"><strong>1 · Plan</strong>scope and files</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>2 · Change</strong>smallest edit</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--tool"><strong>3 · Run</strong>real command</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>4 · Diff</strong>read every hunk</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>5 · Test</strong>evidence, not opinion</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--data"><strong>6 · Commit</strong>one logical state</div>
+          </div>
+          <figcaption>The loop is small on purpose. A failed step sends you back one step, not back to a blank prompt.</figcaption>
+        </figure>
+
+        <h3>Plan mode is a contract you can read</h3>
+        <p>Most coding agents offer a <strong>plan mode</strong> or an equivalent “propose before editing” behavior. Use it. Ask for the files to be touched, the approach, the test that will prove the change, and what is explicitly out of scope. A plan is not a guarantee; it is a cheap place to catch a wrong assumption before it becomes a diff. Approving a plan and then reviewing the diff are two different checks, and you need both.</p>
+
+        <h3>Context files are instructions, not enforcement</h3>
+        <p>An <strong>AGENTS.md</strong> or <strong>CLAUDE.md</strong> file at the repository root tells an agent how this project works: setup commands, test commands, style rules, files it must not touch, and the definition of done. Write short, testable rules. “Run <code>python -m pytest</code> before proposing a commit” is useful. “Write clean code” is not. The agent may ignore or misread a context file, so the file lowers the frequency of mistakes; it does not remove your review.</p>
+
+        <h3>“Looks good” is not verification</h3>
+        <p>A diff is a claim about behavior. Verification is separate evidence: the command ran, the test failed before the change and passed after, the output matches the contract, the error path produced the documented message. An agent saying “this should work” is a hypothesis. You are the one who runs it.</p>
+
+        <h3>How to reject a change</h3>
+        <p>Rejection is a normal step, not a confrontation. Name the file and line, state the behavior you expected, and ask for the smallest revision. If the change is uncommitted and wrong, discard it with <code>git restore</code>. If it is committed and wrong, reverse it with <code>git revert</code> so the history records both the mistake and the correction. If the whole direction is wrong, close the branch and start from the last good commit. Never “fix forward” through a change you do not understand.</p>
+
+        <h3>Git in one paragraph, then the commands</h3>
+        <p>A <strong>repository</strong> is a folder plus a hidden history. The <strong>working tree</strong> is what you see on disk; the <strong>staging area</strong> is the set of changes you have marked for the next commit. A <strong>commit</strong> records a snapshot and a message. A <strong>branch</strong> is a movable name pointing at a line of commits, so a feature can evolve without disturbing <code>main</code>. A <strong>diff</strong> shows the difference between two states. Merging combines histories; a pull request is a review conversation wrapped around a proposed merge.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Command</th><th>What it does</th><th>When you use it</th></tr></thead>
+            <tbody>
+              <tr><td><code>git init</code></td><td>Creates a repository in the current folder</td><td>Once per project</td></tr>
+              <tr><td><code>git status</code></td><td>Shows untracked, modified, and staged files</td><td>Before every add and commit</td></tr>
+              <tr><td><code>git add &lt;path&gt;</code></td><td>Stages changes for the next commit</td><td>When a logical unit is ready</td></tr>
+              <tr><td><code>git commit -m "..."</code></td><td>Records the staged snapshot with a message</td><td>After the diff and tests pass</td></tr>
+              <tr><td><code>git diff</code></td><td>Shows unstaged changes; <code>--staged</code> shows staged changes</td><td>During review, before commit</td></tr>
+              <tr><td><code>git branch</code></td><td>Lists branches; <code>git branch &lt;name&gt;</code> creates one</td><td>Before isolated work</td></tr>
+              <tr><td><code>git switch &lt;name&gt;</code></td><td>Moves to a branch; <code>-c</code> creates and switches</td><td>Starting or changing work</td></tr>
+              <tr><td><code>git merge &lt;branch&gt;</code></td><td>Combines a branch into the current one</td><td>After review and tests</td></tr>
+              <tr><td><code>git log --oneline</code></td><td>Lists commits, newest first</td><td>Reconstructing history</td></tr>
+              <tr><td><code>git restore &lt;path&gt;</code></td><td>Discards working-tree changes; <code>--staged</code> unstages</td><td>Rejecting uncommitted work</td></tr>
+              <tr><td><code>git revert &lt;commit&gt;</code></td><td>Creates a new commit that reverses an earlier one</td><td>Undoing a shared commit</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>.gitignore and secret hygiene</h3>
+        <p><strong>.gitignore</strong> lists patterns Git should treat as untracked: virtual environments, caches, local configuration, generated traces. It applies only to files Git is not already tracking. If a file is already tracked, add it to .gitignore and remove it from the index with <code>git rm --cached &lt;path&gt;</code>; deleting it from disk is not enough, and committing the deletion does not erase it from history.</p>
+        <p>If a secret reaches a commit, <strong>rotate it first</strong>. Deleting the file, amending the commit, or rewriting history does not un-leak it: clones, forks, caches, and CI logs may retain it. Rotate, then remove it from the tree and index, then rewrite history only with coordination. Never paste keys into a prompt or context file; treat every transcript as stored.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="concepts">
+        <h2>Key concepts</h2>
+        <dl class="concept-grid">
+          <div class="concept">
+            <dt>Repository</dt>
+            <dd>A project folder plus its version history, stored in the hidden <code>.git</code> directory.</dd>
+          </div>
+          <div class="concept">
+            <dt>Working tree and staging area</dt>
+            <dd>The files on disk versus the index of changes marked for the next commit.</dd>
+          </div>
+          <div class="concept">
+            <dt>Commit and message</dt>
+            <dd>A snapshot with a unique identifier plus a short explanation of why the change exists.</dd>
+          </div>
+          <div class="concept">
+            <dt>Diff</dt>
+            <dd>The line-level difference between two states. The diff, not the summary, is what you review.</dd>
+          </div>
+          <div class="concept">
+            <dt>Branch</dt>
+            <dd>A movable name pointing at a line of commits, used to isolate work from <code>main</code>.</dd>
+          </div>
+          <div class="concept">
+            <dt>Pull request</dt>
+            <dd>A proposed merge with a review conversation, checks, and an explicit decision to accept or reject.</dd>
+          </div>
+          <div class="concept">
+            <dt>.gitignore</dt>
+            <dd>Patterns for files Git should not track. It is not retroactive for files already committed.</dd>
+          </div>
+          <div class="concept">
+            <dt>Code review</dt>
+            <dd>Checking a change against intent, tests, failure behavior, and risk before accepting it.</dd>
+          </div>
+          <div class="concept">
+            <dt>Context file</dt>
+            <dd><code>AGENTS.md</code> or <code>CLAUDE.md</code>: repository conventions an agent should follow. Instructions, not enforcement.</dd>
+          </div>
+          <div class="concept">
+            <dt>Secret hygiene</dt>
+            <dd>Keeping credentials out of Git and prompts; rotating immediately when one is exposed.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="foundry">
+        <h2>Where this fits in Microsoft Foundry</h2>
+        <p>Microsoft positions coding agents and MCP as part of the Foundry developer surface. The <a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/develop/use-microsoft-foundry-skill">Foundry Skill</a> packages Foundry workflows so an agent can work with projects, models, and deployments using current guidance instead of memorized commands. You will apply it in Lesson 09, after Azure exists.</p>
+        <p>This lesson installs the tooling and verifies the agent can see it. Foundry operations will fail until Lesson 09 because there is no project endpoint or credential yet. That failure is expected; do not create a subscription to make it go away.</p>
+        <div class="callout callout--foundry">
+          <span class="callout__label">Install now, operate later</span>
+          <pre><code># Claude Code
+/plugin install azure@claude-plugins-official
+
+# Copilot CLI
+/plugin marketplace add microsoft/azure-skills
+/plugin install azure@azure-skills
+
+# Skill-only install
+npx skills add https://github.com/microsoft/azure-skills --skill microsoft-foundry</code></pre>
+          <p>These are commands for the agent’s own interface, not the shell. Confirm the install with the agent’s plugin or skill listing, and check the Foundry Skill page for the current package names.</p>
+        </div>
+        <div class="callout callout--warn">
+          <span class="callout__label">Reality check</span>
+          <p><strong>Plugin marketplaces, skill packages, and slash commands change.</strong> The commands above match the documentation at authoring time. If one fails, read the current Foundry Skill page and the agent’s plugin help rather than guessing a variation.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="check">
+        <h2>Check your understanding</h2>
+        <p>Answer these before the project.</p>
+        <div class="quiz">
+          <details>
+            <summary>1. Why does Git separate staging from committing?</summary>
+            <p>Staging lets you choose the exact changes that belong in one logical commit. You can review a coherent unit while other edits remain in the working tree, which makes history easier to read and revert.</p>
+          </details>
+          <details>
+            <summary>2. What does a commit record that the working tree does not?</summary>
+            <p>A commit records an immutable snapshot of the staged state plus a message and parent history. The working tree can keep changing; the commit remains a checkpoint you can compare against or return to.</p>
+          </details>
+          <details>
+            <summary>3. The agent says the tests pass. What must you do before accepting the change?</summary>
+            <p>Run the tests yourself, read the diff, and confirm the test actually exercises the change. A report from the agent is a claim; your run and the diff are evidence.</p>
+          </details>
+          <details>
+            <summary>4. A secret was committed. What is the first action?</summary>
+            <p>Rotate the credential. Removing the file or rewriting the commit does not undo exposure. After rotation, remove it from the working tree and index, then decide whether history rewriting is warranted and coordinated.</p>
+          </details>
+          <details>
+            <summary>5. Why do feature work on a branch instead of committing directly to <code>main</code>?</summary>
+            <p>The branch isolates an incomplete change, makes review a comparison against <code>main</code>, and lets you abandon or revert the work without disturbing a known-good state. <code>main</code> stays the line you can ship.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="project">
+        <h2>Project: <code>foundry-lab</code></h2>
+
+        <h3>Scenario</h3>
+        <p>A new collaborator — human or agent — should enter one repository, understand the layout, run either project, and see why each change was made. Build that repository and use it to practice the full agent workflow.</p>
+
+        <h3>What you will build</h3>
+        <pre><code>foundry-lab/
+├── README.md
+├── .gitignore
+├── AGENTS.md
+├── docs/
+│   ├── agent-workflow.md
+│   └── decisions.md
+└── projects/
+    ├── loop-lab/
+    └── docpipe/</code></pre>
+        <p>Each project keeps its own README, tests, and venv. The root README explains the layout and commands. The root .gitignore covers <code>.venv/</code>, <code>__pycache__/</code>, <code>.env</code>, and generated output. <code>AGENTS.md</code> holds five rules.</p>
+
+        <h3>Requirements</h3>
+        <div class="req">
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A working monorepo.</strong><p>Move both projects under <code>projects/</code> (copy them in, or use <code>git mv</code> once tracked), update their commands, and confirm both test suites pass.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>At least ten meaningful commits.</strong><p>Each commit is one logical change with a message that explains why. The log should read as a history a stranger can follow.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Ignore and secret rules.</strong><p>Commit <code>.gitignore</code> before any environment exists. Verify a fake <code>.env</code> is untracked. No credential, token, or connection string appears in any commit.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>AGENTS.md with five rules.</strong><p>Cover setup, test command, style, forbidden actions, and review. Rules must be checkable — a command or a path, not an adjective.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Branch, review, and merge.</strong><p>Create <code>feature/docpipe-json</code>, add JSON output to <code>docpipe</code>, and open a pull request. Without a remote, use a local branch diff and written review. Ask the agent to review, classify three findings, decide each, then merge.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>One deliberate bad change and a revert.</strong><p>Commit a small, clearly wrong change on a branch, observe the failure, and reverse it with <code>git revert</code>. History shows both mistake and correction.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Workflow documentation.</strong><p>Record the six-step loop, what goes in a plan request, how you review a diff, and how you reject or revert. Include one real finding and its decision.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>Conventional commit prefixes.</strong><p>Use <code>feat</code>, <code>fix</code>, <code>docs</code>, <code>test</code>, <code>refactor</code>, and <code>chore</code> consistently. Add <code>docs/decisions.md</code> with three decisions and trade-offs.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>Remote collaboration.</strong><p>Push to GitHub, open a draft pull request, and note the branch protection you would enable for <code>main</code> and why.</p></div>
+          </div>
+        </div>
+
+        <h3>Milestones</h3>
+        <ul class="timeline">
+          <li><span class="timeline__time">0:45</span><strong>Git basics.</strong> Initialize the repo, make three commits, branch, change a file, diff it, and merge. Practice <code>status</code>, <code>log</code>, and <code>restore</code>.</li>
+          <li><span class="timeline__time">1:00</span><strong>Reorganize the monorepo.</strong> Move both projects under <code>projects/</code>, update paths, and run both test suites.</li>
+          <li><span class="timeline__time">1:30</span><strong>Build a readable history.</strong> Create ten commits, each one logical change, with messages that state the why.</li>
+          <li><span class="timeline__time">1:15</span><strong>Branch and pull request.</strong> Add JSON output on <code>feature/docpipe-json</code> and write a test plan in the PR.</li>
+          <li><span class="timeline__time">1:00</span><strong>Agent review and revert.</strong> Ask for a review, classify three findings, make the deliberate bad change, and revert it.</li>
+          <li><span class="timeline__time">1:00</span><strong>Context and workflow docs.</strong> Write <code>AGENTS.md</code> with five checkable rules and <code>docs/agent-workflow.md</code> with one finding and decision.</li>
+          <li><span class="timeline__time">0:30</span><strong>Install the Foundry Skill.</strong> Install it for your agent, confirm it in the listing, and record the verification. Foundry operations fail until Lesson 09.</li>
+        </ul>
+
+        <h3>Acceptance criteria</h3>
+        <ul class="checklist">
+          <li><code>git log --oneline</code> shows at least ten coherent commits.</li>
+          <li>Both projects’ tests pass from their project folders.</li>
+          <li><code>git status</code> is clean; a fake <code>.env</code> stays untracked.</li>
+          <li><code>git diff main...feature/docpipe-json</code> shows the JSON feature and nothing unrelated.</li>
+          <li>The review log lists three findings with accept, reject, or defer decisions.</li>
+          <li>The revert commit exists and explains what was undone and why.</li>
+          <li><code>AGENTS.md</code> has five numbered, checkable rules.</li>
+          <li>The Foundry Skill is installed and visible; no Azure resource was created.</li>
+        </ul>
+
+        <h3>Proof it works</h3>
+        <pre><code>$ git log --oneline --graph
+* 9f2c1ab (HEAD -&gt; main) revert: undo hardcoded docs path
+* 3b7e0d1 chore: hardcode docs path for testing
+* 1c4a8f2 merge: feature/docpipe-json
+* 7d9e5b0 feat: add JSON output to docpipe report
+...
+
+$ git diff main...feature/docpipe-json --stat
+ projects/docpipe/docpipe/report.py      | 24 +++++++++++++++---
+ projects/docpipe/tests/test_report.py   | 18 ++++++++++++++
+ 2 files changed, 39 insertions(+), 3 deletions(-)
+
+$ git status --short
+(no output)</code></pre>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What good looks like</span>
+          <p><strong>Small commits, honest messages, a reviewed branch.</strong> A stranger can read the log, open one commit, understand the why, and run the tests. The revert is visible, and no secret entered the repository.</p>
+        </div>
+
+        <h3>If you get stuck</h3>
+        <ul>
+          <li><strong>The move broke imports.</strong> Run each project from its own folder. Fix the test or command, not the history.</li>
+          <li><strong>You committed to <code>main</code> by mistake.</strong> Before pushing, create a branch at the commit and reset <code>main</code> to the previous commit. If already pushed, revert instead of rewriting shared history.</li>
+          <li><strong>The PR has unrelated changes.</strong> Diff against <code>main</code>, split the work, and commit the unrelated files separately.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="agent">
+        <h2>Driving your coding agent</h2>
+        <p>Direct the agent with scope, evidence, and a decision. The prompts below assume the agent can read the repository; say which files are in scope and whether it may edit. Review every diff before accepting it.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Type this yourself</span>
+          <p><strong>Run every Git command and write every commit message yourself.</strong> The agent may propose a message or explain a diff, but the staging decision, the commit boundary, and the merge are the skills being assessed. An agent that commits for you hides the moment you are supposed to understand.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Review the staged diff in foundry-lab as a senior engineer. Read every hunk. Classify each finding as bug, risk, or style. For each bug, give a concrete input that triggers it. Check that the tests actually exercise the change. Do not edit any files. End with the three findings you would block the merge on.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It defines the review unit, taxonomy, and blocking criteria. “Do not edit” keeps the judgment with you.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Reproduce one finding before accepting the review.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Plan</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Here is my working-tree diff. Propose the smallest commit that forms one logical change. List the files and hunks to include, the files to leave for a later commit, and a commit message that explains why. Do not run git add or git commit. Do not edit files.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> Commit boundaries are design decisions. A split before staging prevents a grab-bag commit.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Confirm <code>git diff --staged</code> contains only the proposed unit.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Explain</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Explain commit 7d9e5b0 like a maintainer onboarding a new contributor. Quote the exact lines that changed, state the problem before the change, and describe the behavior after it. Name one risk the commit introduces and the test that covers it. Do not summarize the whole repository.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> A commit-level explanation tied to lines builds the history-reading skill review and incidents require.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Open the commit and confirm every quoted line and the stated risk.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Scan the tracked files and the last 20 commits in this repository for secrets: API keys, tokens, connection strings, private keys, and .env contents. Report file, line, and a redacted fragment. Do not print full secret values and do not edit anything. State clearly what your scan cannot prove.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It bounds the scope, demands redaction, and asks the agent to state its limits. A scan is a filter, not a guarantee.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Inspect each location; rotate anything real before cleaning history.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Document</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Draft AGENTS.md for foundry-lab from these conventions: each project runs its own tests with python -m pytest from its folder; runtime code must not add third-party dependencies; do not edit files under examples/; run git status before proposing a commit; every change needs a diff review. Turn them into five numbered, checkable rules. Do not invent conventions I did not list.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It converts known conventions into a context file without invented policy.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each rule names a command, path, or observable action.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Test</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Plan the feature/docpipe-json branch in three steps. Then write one failing test for the new JSON output before any implementation: it must call the CLI with --format json and assert the parsed output has schema_version and a files list. Run the test, show the failure, and stop. Do not create the branch or implement the feature.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> The test locks the contract, the plan scopes the branch, and the failing run proves the test is real.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> The failure is about missing behavior, not a broken import.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="ship">
+        <h2>Ship it</h2>
+        <ul class="checklist">
+          <li>Repository <code>foundry-lab</code> with both projects under <code>projects/</code> and tests passing.</li>
+          <li>Root README, <code>.gitignore</code>, <code>AGENTS.md</code>, <code>docs/agent-workflow.md</code>, and <code>docs/decisions.md</code>.</li>
+          <li>Ten or more commits, a merged feature branch, a review log with three decisions, and one revert commit.</li>
+          <li>No secrets in tracked files; <code>git status</code> clean; a fake <code>.env</code> stays ignored.</li>
+          <li>Foundry Skill installed and verified, with a note that Foundry operations wait for Lesson 09.</li>
+          <li>A README note: which prompts you used and what you wrote yourself.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="reflect">
+        <h2>Reflect &amp; demo</h2>
+        <h3>Write these down</h3>
+        <ol>
+          <li>If you could keep one commit from this project, which, and what makes it the best checkpoint?</li>
+          <li>Where did you accept an agent change without running the evidence yourself? What did it cost?</li>
+          <li>Which rule belongs in <code>AGENTS.md</code>, and which in the README? Who is each for?</li>
+        </ol>
+
+        <h3>Your 90-second demo</h3>
+        <p>Show <code>git log --oneline --graph</code>, open one commit, and read the diff. Show the branch diff against <code>main</code>, one review finding, and the revert commit. End with the Foundry Skill listing. Do not read the README aloud.</p>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Interview connection</span>
+          <p><strong>“How do you use AI coding agents safely?” is now a standard interview question.</strong> Answer with the loop: plan, smallest change, run, inspect the diff, test, commit. Then give one rejection and one revert you actually performed. That is more convincing than any opinion about agent quality.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="resources">
+        <h2>Resources</h2>
+        <ul class="resource-list">
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/develop/use-microsoft-foundry-skill">Use the Microsoft Foundry Skill</a><span>Microsoft Learn · 8 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/develop/install-cli-sdk">Set up your Foundry developer environment</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://git-scm.com/book/en/v2">Pro Git</a><span>git-scm.com · book</span></li>
+          <li><a href="https://docs.github.com/en/get-started/start-your-journey/git-and-github-learning-resources">Git and GitHub learning resources</a><span>GitHub Docs · collection</span></li>
+          <li><a href="https://code.visualstudio.com/docs/sourcecontrol/overview">Source control in VS Code</a><span>VS Code Docs · overview</span></li>
+        </ul>
+      </section>
+
+      <div data-status-mount></div>
+
+      <nav class="lesson-nav" aria-label="Lesson navigation">
+        <a class="lesson-nav__link" href="../02-python-for-ai/lesson.html">
+          <span>Previous lesson</span>
+          <strong>02 · Python for AI Builders</strong>
+        </a>
+        <a class="lesson-nav__link lesson-nav__link--next" href="../04-first-model-call/lesson.html">
+          <span>Next lesson</span>
+          <strong>04 · Your First Model Call</strong>
+        </a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <span>Foundry Foundations · Lesson 03 of 15</span>
+    <span><a href="../../index.html">Curriculum home</a> · <a href="../../index.html#progress">Progress</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/progress.js"></script>
+<script>
+  FoundryProgress.mountLesson({
+    id: '03',
+    title: 'Git, GitHub & Directing a Coding Agent',
+    hours: 7
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foundry Foundations — a 150-hour applied AI curriculum</title>
+<meta name="description" content="A 12-week, 150-hour build-first curriculum that takes a college student from zero Azure and limited programming experience to CLI-driven AI solutions on Microsoft Foundry.">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">F</span>
+      <span>Foundry Foundations</span>
+      <span class="brand__sub">150-hour curriculum</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="#outcomes">Outcomes</a>
+      <a href="#pathway">Pathway</a>
+      <a href="#progress">Progress</a>
+      <a href="#schedule">Schedule</a>
+      <a href="#lessons">Lessons</a>
+      <a href="#setup">Setup</a>
+    </nav>
+    <span class="topbar__progress"><strong data-topbar-progress>0 / 15</strong> done</span>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- =====================================================================
+       Hero
+       ===================================================================== -->
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div>
+        <p class="eyebrow">Summer 2027 internship preparation · 12 weeks · 150 hours</p>
+        <h1>From zero to Foundry.</h1>
+        <p class="lede">A build-first curriculum for a college student with no Azure account and limited programming experience. Fifteen lessons, five progressive projects, and one enterprise capstone — ending with command-line AI tools you can demo and defend in an interview.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="lessons/01-mental-model/lesson.html" data-start-link><span data-start-label>Start Lesson 01</span> →</a>
+          <a class="btn" href="#schedule">See the 12-week plan</a>
+        </div>
+        <p class="hero__note">No Azure required for the first four weeks. You activate Azure for Students in Week 5, when you have something worth deploying.</p>
+      </div>
+      <div class="hero__figure">
+        <span class="hero__figure-value">150</span>
+        <span class="hero__figure-label">hours of heads-down, hands-on work</span>
+        <div class="hero__facts">
+          <span><b>15</b> lessons</span>
+          <span><b>5</b> phases</span>
+          <span><b>6</b> portfolio builds</span>
+          <span><b>12</b> weeks</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       Outcomes
+       ===================================================================== -->
+  <section class="section" id="outcomes">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">The destination</p>
+        <h2>What you will be able to do</h2>
+        <p>These are the seven outcomes the program is designed around, plus the portfolio that proves them. Each one is demonstrated in code, not just described on a slide.</p>
+      </div>
+
+      <div class="outcome-grid">
+        <article class="outcome">
+          <span class="outcome__num">01</span>
+          <h3>Explain how AI applications work</h3>
+          <p>Models, context, agents, tools, knowledge retrieval, APIs, and orchestration — as one system, not a list of products.</p>
+          <span class="outcome__lessons">Lessons 01 · 04 · 06 · 10</span>
+        </article>
+        <article class="outcome">
+          <span class="outcome__num">02</span>
+          <h3>Write and modify Python with agents</h3>
+          <p>Read, change, test, and debug small applications — using a coding agent as an accelerator, not a replacement for understanding.</p>
+          <span class="outcome__lessons">Lessons 02 · 03 · 14</span>
+        </article>
+        <article class="outcome">
+          <span class="outcome__num">03</span>
+          <h3>Navigate and provision Azure</h3>
+          <p>Subscriptions, resource groups, regions, RBAC, managed identity, budgets, and infrastructure as code.</p>
+          <span class="outcome__lessons">Lessons 07 · 08 · 09</span>
+        </article>
+        <article class="outcome">
+          <span class="outcome__num">04</span>
+          <h3>Operate Microsoft Foundry</h3>
+          <p>Create projects, choose and deploy models, build agents, connect tools and knowledge, and manage versions.</p>
+          <span class="outcome__lessons">Lessons 09 · 10 · 11 · 12</span>
+        </article>
+        <article class="outcome">
+          <span class="outcome__num">05</span>
+          <h3>Build CLI-driven enterprise solutions</h3>
+          <p>Turn a messy business workflow into a tested command-line tool with clear inputs, outputs, and failure behavior.</p>
+          <span class="outcome__lessons">Lessons 04 · 06 · 12 · 15</span>
+        </article>
+        <article class="outcome">
+          <span class="outcome__num">06</span>
+          <h3>Test, evaluate, and troubleshoot</h3>
+          <p>Golden datasets, evaluators, traces, red-team probes, regression gates, and a security and cost model you can defend.</p>
+          <span class="outcome__lessons">Lessons 08 · 13 · 14</span>
+        </article>
+        <article class="outcome">
+          <span class="outcome__num">07</span>
+          <h3>Explain and demo your architecture</h3>
+          <p>Draw the system, justify the trade-offs, walk through a failure, and answer “why not something simpler?”</p>
+          <span class="outcome__lessons">Lessons 14 · 15</span>
+        </article>
+        <article class="outcome outcome--wide">
+          <span class="outcome__num">08</span>
+          <h3>Graduate with evidence</h3>
+          <p>Six documented builds, architecture diagrams, evaluation scorecards, cost notes, and a capstone demo script.</p>
+          <span class="outcome__lessons">Portfolio section below</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       Progress dashboard
+       ===================================================================== -->
+  <section class="section" id="progress">
+    <div class="wrap">
+      <div class="section-head section-head--row">
+        <div>
+          <p class="eyebrow">Your progress</p>
+          <h2>Where you are</h2>
+          <p>Each lesson page records its own status. This dashboard reads those records and derives the totals — nothing here is hard-coded.</p>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat">
+          <span class="stat__label">Lessons complete</span>
+          <span class="stat__value" data-stat="lessons">0 / 15</span>
+          <span class="stat__sub" data-stat="lessons-sub">15 lessons to go</span>
+        </div>
+        <div class="stat">
+          <span class="stat__label">Hours completed</span>
+          <span class="stat__value" data-stat="hours">0 h</span>
+          <span class="stat__sub" data-stat="hours-sub">of 150 hands-on hours</span>
+        </div>
+        <div class="stat">
+          <span class="stat__label">Program progress</span>
+          <span class="stat__value" data-stat="percent">0%</span>
+          <span class="stat__sub" data-stat="percent-sub">of the 150-hour program</span>
+        </div>
+        <div class="stat">
+          <span class="stat__label">Up next</span>
+          <span class="stat__value" data-stat="next">L01</span>
+          <span class="stat__sub" data-stat="next-sub">How AI Applications Actually Work</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head">
+          <h3>Overall progress</h3>
+          <span data-overall-label>0 of 150 hours · 0 of 15 lessons</span>
+        </div>
+        <div class="meter meter--lg" role="img" aria-label="Overall curriculum progress">
+          <span class="meter__fill" data-overall-meter></span>
+        </div>
+
+        <div class="phase-meters">
+          <div class="phase-meter phase-1" data-dash-phase="1">
+            <div class="phase-meter__top">
+              <span class="phase-meter__name">Phase 1 · Foundations</span>
+              <span class="phase-meter__value" data-dash-label>0 of 3 lessons · 0 of 23 h</span>
+            </div>
+            <div class="meter meter--phase"><span class="meter__fill" data-dash-meter></span></div>
+          </div>
+          <div class="phase-meter phase-2" data-dash-phase="2">
+            <div class="phase-meter__top">
+              <span class="phase-meter__name">Phase 2 · First systems</span>
+              <span class="phase-meter__value" data-dash-label>0 of 3 lessons · 0 of 27 h</span>
+            </div>
+            <div class="meter meter--phase"><span class="meter__fill" data-dash-meter></span></div>
+          </div>
+          <div class="phase-meter phase-3" data-dash-phase="3">
+            <div class="phase-meter__top">
+              <span class="phase-meter__name">Phase 3 · Azure &amp; Foundry</span>
+              <span class="phase-meter__value" data-dash-label>0 of 4 lessons · 0 of 38 h</span>
+            </div>
+            <div class="meter meter--phase"><span class="meter__fill" data-dash-meter></span></div>
+          </div>
+          <div class="phase-meter phase-4" data-dash-phase="4">
+            <div class="phase-meter__top">
+              <span class="phase-meter__name">Phase 4 · Enterprise</span>
+              <span class="phase-meter__value" data-dash-label>0 of 3 lessons · 0 of 30 h</span>
+            </div>
+            <div class="meter meter--phase"><span class="meter__fill" data-dash-meter></span></div>
+          </div>
+          <div class="phase-meter phase-5" data-dash-phase="5">
+            <div class="phase-meter__top">
+              <span class="phase-meter__name">Phase 5 · Ship</span>
+              <span class="phase-meter__value" data-dash-label>0 of 2 lessons · 0 of 32 h</span>
+            </div>
+            <div class="meter meter--phase"><span class="meter__fill" data-dash-meter></span></div>
+          </div>
+        </div>
+
+        <p class="panel__note">Progress is saved in this browser, keyed by lesson. Export it before switching machines or clearing site data.</p>
+      </div>
+
+      <div class="continue-bar">
+        <p><strong>Up next:</strong> <span data-continue-title>Lesson 01 — How AI Applications Actually Work</span></p>
+        <a class="btn btn--primary btn--sm" href="lessons/01-mental-model/lesson.html" data-continue>
+          <span data-continue-label>Continue with Lesson 01: How AI Applications Actually Work</span> →
+        </a>
+      </div>
+
+      <div class="progress-actions">
+        <button class="btn btn--sm" type="button" data-export-progress>Export progress</button>
+        <label class="btn btn--sm">Import progress<input type="file" accept="application/json,.json" data-import-progress hidden></label>
+        <button class="btn btn--sm" type="button" data-reset-progress>Reset progress</button>
+        <a class="btn btn--sm btn--ghost" href="#setup">How saving works</a>
+      </div>
+
+      <div class="callout callout--warn" data-file-warning hidden>
+        <span class="callout__label">Opened from disk</span>
+        <p><strong>Some browsers isolate saved data per file when you open HTML directly.</strong> Progress may not carry from a lesson page to this overview. For reliable tracking, run <code>python3 -m http.server 8000</code> in this folder and open <code>http://localhost:8000</code>.</p>
+      </div>
+
+      <div class="callout callout--danger" data-storage-warning hidden>
+        <span class="callout__label">Storage unavailable</span>
+        <p><strong>This browser blocked local storage.</strong> You can still read every lesson, but completion will not persist. Try another browser or the local server instructions in <a href="#setup">Setup</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       Pathway
+       ===================================================================== -->
+  <section class="section" id="pathway">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Microsoft Learn, translated into practice</p>
+        <h2>The Foundry pathway, woven through the plan</h2>
+        <p>Microsoft's <a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">Microsoft Foundry overview</a> recommends a five-step path for new developers. This curriculum follows that order, but spends the first four weeks building the mental model and Python habits that make the steps stick. The product names below are the current Foundry names as of late 2026.</p>
+      </div>
+
+      <div class="pathway-grid">
+        <article class="pathway-step">
+          <span class="pathway-step__num">Step 1</span>
+          <h3>Make your first model call</h3>
+          <p>A prompt in, a response out. Learn tokens, context, latency, and cost before adding anything.</p>
+          <div class="pathway-step__lessons"><a href="lessons/04-first-model-call/lesson.html">L04</a><a href="lessons/09-foundry-orientation/lesson.html">L09</a></div>
+        </article>
+        <article class="pathway-step">
+          <span class="pathway-step__num">Step 2</span>
+          <h3>Set up your developer environment</h3>
+          <p>Python, Git, VS Code, the Azure CLI, <code>azd</code>, and a coding agent that can inspect its own work.</p>
+          <div class="pathway-step__lessons"><a href="lessons/02-python-for-ai/lesson.html">L02</a><a href="lessons/03-git-and-agentic-coding/lesson.html">L03</a><a href="lessons/09-foundry-orientation/lesson.html">L09</a></div>
+        </article>
+        <article class="pathway-step">
+          <span class="pathway-step__num">Step 3</span>
+          <h3>Choose a model</h3>
+          <p>Compare capability, context, latency, and price; then deploy it and pin a version.</p>
+          <div class="pathway-step__lessons"><a href="lessons/05-prompt-engineering/lesson.html">L05</a><a href="lessons/09-foundry-orientation/lesson.html">L09</a></div>
+        </article>
+        <article class="pathway-step">
+          <span class="pathway-step__num">Step 4</span>
+          <h3>Build your first agent</h3>
+          <p>First by hand, so you can see every step; then with Foundry Agent Service, so you can see what it manages for you.</p>
+          <div class="pathway-step__lessons"><a href="lessons/06-tool-calling-and-agent-loop/lesson.html">L06</a><a href="lessons/10-foundry-agents/lesson.html">L10</a></div>
+        </article>
+        <article class="pathway-step">
+          <span class="pathway-step__num">Step 5</span>
+          <h3>Add tools and knowledge</h3>
+          <p>Toolbox, MCP, Foundry IQ knowledge bases, workflows, and the permission model that keeps it enterprise-safe.</p>
+          <div class="pathway-step__lessons"><a href="lessons/11-knowledge-and-rag/lesson.html">L11</a><a href="lessons/12-tools-mcp-workflows/lesson.html">L12</a></div>
+        </article>
+      </div>
+
+      <h3 style="margin-top:2.4rem">Developer surfaces you will actually use</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Surface</th><th>Best for</th><th>Where it appears</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="table-strong">Foundry portal</td><td>Exploring models, prototyping prompts, creating prompt agents</td><td>Lessons 09 and 10</td></tr>
+            <tr><td class="table-strong">Foundry SDKs (Python)</td><td>Building applications with <code>azure-ai-projects</code> 2.x and the OpenAI client</td><td>Lessons 09–14</td></tr>
+            <tr><td class="table-strong">Azure Developer CLI (<code>azd</code>)</td><td>Scaffolding, running, evaluating, and deploying hosted agents</td><td>Lessons 10 and 14</td></tr>
+            <tr><td class="table-strong">Visual Studio Code</td><td>Editing, debugging, and the Foundry extension</td><td>Lessons 03 and 09</td></tr>
+            <tr><td class="table-strong">Coding agents and MCP</td><td>Driving Foundry with the Foundry Skill and MCP servers</td><td>Lessons 03, 09, and 12</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin-top:2rem">Enterprise capabilities, covered by lesson</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Capability</th><th>What you do with it</th><th>Depth</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="table-strong">Foundry Models</td><td>Browse the catalog, deploy a model, pin a version, compare cost</td><td>Lesson 09 · hands-on</td></tr>
+            <tr><td class="table-strong">Prompt agents</td><td>Create, version, converse with, and roll back an agent</td><td>Lesson 10 · hands-on</td></tr>
+            <tr><td class="table-strong">Hosted agents</td><td>Scaffold, run locally, deploy with <code>azd</code>, invoke</td><td>Lessons 10 &amp; 14 · hands-on</td></tr>
+            <tr><td class="table-strong">Toolbox</td><td>Package and govern the tools an agent can call</td><td>Lesson 12 · hands-on</td></tr>
+            <tr><td class="table-strong">Foundry IQ</td><td>Knowledge bases, agentic retrieval, citations, permission-aware answers</td><td>Lesson 11 · hands-on</td></tr>
+            <tr><td class="table-strong">Workflows &amp; routines</td><td>Multi-step orchestration, approval gates, scheduled runs</td><td>Lesson 12 · hands-on</td></tr>
+            <tr><td class="table-strong">Evaluations</td><td>Datasets, evaluators, scorecards, regression thresholds</td><td>Lesson 13 · hands-on</td></tr>
+            <tr><td class="table-strong">Observability</td><td>Traces, latency, token and tool-failure analysis</td><td>Lesson 13 · hands-on</td></tr>
+            <tr><td class="table-strong">Guardrails &amp; red teaming</td><td>Content filters, prompt-injection probes, adversarial tests</td><td>Lessons 08 &amp; 13 · hands-on</td></tr>
+            <tr><td class="table-strong">Control plane &amp; RBAC</td><td>Foundry roles, project identity, least privilege, budgets</td><td>Lessons 08 &amp; 09 · hands-on</td></tr>
+            <tr><td class="table-strong">Fine-tuning</td><td>Understand when prompting and retrieval are not enough</td><td>Lesson 09 · concept</td></tr>
+            <tr><td class="table-strong">Memory (preview)</td><td>Persistent recall across sessions</td><td>Lesson 10 · concept</td></tr>
+            <tr><td class="table-strong">Voice agents</td><td>Real-time spoken experiences via Voice Live</td><td>Lesson 10 · concept</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout--foundry" style="margin-top:1.5rem">
+        <span class="callout__label">Reality check</span>
+        <p><strong>Foundry changes quickly.</strong> Names, SDK versions, and preview status can move between the day this curriculum was written and the day you run a command. Every lesson links to the current Microsoft Learn page. When a command fails, check the linked page and run the command with <code>--help</code> before assuming you did something wrong.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       Philosophy
+       ===================================================================== -->
+  <section class="section" id="philosophy">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">How to learn this</p>
+        <h2>Three principles, one rule</h2>
+        <p>The program is organized around three principles. The rule that holds them together: if you cannot explain a line of code or a design decision, you do not own it yet.</p>
+      </div>
+
+      <div class="outcome-grid">
+        <article class="outcome">
+          <span class="outcome__num">Principle 1</span>
+          <h3>Mental model before product</h3>
+          <p>Understand what an AI solution is made of before learning which Azure button to click or which SDK to import. Products change; the loop does not.</p>
+        </article>
+        <article class="outcome">
+          <span class="outcome__num">Principle 2</span>
+          <h3>Build continuously</h3>
+          <p>About 70% of the time is spent building, testing, debugging, and demoing. Microsoft Learn is a reference and a map, not the main activity.</p>
+        </article>
+        <article class="outcome">
+          <span class="outcome__num">Principle 3</span>
+          <h3>Agentic coding from day one</h3>
+          <p>Use a coding agent to plan, write, test, and explain. But you inspect the diff, run the tests, and can account for every change.</p>
+        </article>
+      </div>
+
+      <div class="split-figure" style="margin-top:1.5rem">
+        <div class="segbar" role="img" aria-label="Time split: 70 percent building and debugging, 20 percent reading and studying, 10 percent documenting and demoing">
+          <span style="width:70%"></span>
+          <span style="width:20%"></span>
+          <span style="width:10%"></span>
+        </div>
+        <div class="split-legend">
+          <span><i style="background:var(--accent)"></i><b>70%</b> build, test, debug</span>
+          <span><i style="background:var(--good)"></i><b>20%</b> read, compare, reason</span>
+          <span><i style="background:var(--warn)"></i><b>10%</b> document, diagram, demo</span>
+        </div>
+      </div>
+
+      <div class="callout callout--tip" style="margin-top:1.5rem">
+        <span class="callout__label">The agent contract</span>
+        <p><strong>Delegate the typing, not the judgment.</strong> Before you accept agent-written code, ask: What did you assume that I did not tell you? What would break this? Show me the smallest test that proves it works. Then read the diff and run the test yourself. Every lesson includes prompts designed to make this habit automatic.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       Schedule
+       ===================================================================== -->
+  <section class="section" id="schedule">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">The 12-week plan</p>
+        <h2>150 hours, week by week</h2>
+        <p>Twelve weeks at roughly 12.5 hours per week. Lessons can overlap across a week boundary; the hours column is the total for that week, not a daily quota. If a week slips, protect the project milestone and trim the stretch goals — do not skip the build.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Week</th><th>Focus</th><th>Lessons</th><th class="table-num">Hours</th><th>Milestone you can see</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="table-num">1</td><td>Mental model + Python start</td><td>L01, L02</td><td class="table-num">10</td><td><code>loop-lab</code> runs three scenarios and prints a trace</td></tr>
+            <tr><td class="table-num">2</td><td>Python, Git, agent workflow</td><td>L02, L03</td><td class="table-num">13</td><td><code>docpipe</code> is tested; the monorepo has a reviewed pull request</td></tr>
+            <tr><td class="table-num">3</td><td>First model call + prompting</td><td>L04, L05</td><td class="table-num">12</td><td><code>brief</code> summarizes a real document; the cost math is written down</td></tr>
+            <tr><td class="table-num">4</td><td>Prompt quality + agent loop</td><td>L05, L06</td><td class="table-num">15</td><td><code>triage</code> beats its baseline; <code>toolbot</code> shows two tool calls in one trace</td></tr>
+            <tr><td class="table-num">5</td><td>Azure foundations</td><td>L07, L08</td><td class="table-num">13</td><td>A sandbox resource group, budget alert, and reviewed Bicep what-if</td></tr>
+            <tr><td class="table-num">6</td><td>Security + Foundry setup</td><td>L08, L09</td><td class="table-num">12</td><td>Key Vault demo works; a Foundry project has a deployed model</td></tr>
+            <tr><td class="table-num">7</td><td>Foundry agents</td><td>L09, L10</td><td class="table-num">13</td><td><code>brief</code> runs against Foundry; <code>support-agent</code> chats with versions</td></tr>
+            <tr><td class="table-num">8</td><td>Knowledge + retrieval</td><td>L11, L12</td><td class="table-num">13</td><td><code>kb</code> answers ten questions with citations</td></tr>
+            <tr><td class="table-num">9</td><td>Tools + workflows</td><td>L12, L13</td><td class="table-num">12</td><td><code>ops-copilot</code> completes a request through an approval gate</td></tr>
+            <tr><td class="table-num">10</td><td>Evaluation</td><td>L13, L14</td><td class="table-num">12</td><td><code>quality-gate</code> fails below threshold and passes above it</td></tr>
+            <tr><td class="table-num">11</td><td>Production engineering</td><td>L14, L15</td><td class="table-num">12</td><td>CI is green; a hosted agent passes a smoke test; capstone started</td></tr>
+            <tr><td class="table-num">12</td><td>Capstone + interview</td><td>L15</td><td class="table-num">13</td><td>A 10-minute demo and a whiteboard defense of the architecture</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout--warn" style="margin-top:1.2rem">
+        <span class="callout__label">If you fall behind</span>
+        <p><strong>Cut scope, not learning.</strong> Drop the stretch requirements, reduce the document corpus to ten files, or reuse the previous project’s CLI shell. Do not skip the evaluation lesson or the capstone — they are where the portfolio becomes credible.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       Lessons
+       ===================================================================== -->
+  <section class="section" id="lessons">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">The curriculum</p>
+        <h2>Fifteen lessons, five phases</h2>
+        <p>Every lesson has a short article, a mental model, a project brief, and prompt cards for directing a coding agent. The project folder is yours to build in. Mark the lesson complete at the bottom of its page.</p>
+      </div>
+
+      <!-- Phase 1 -->
+      <section class="phase-block phase-1" data-phase-section="1" aria-labelledby="phase-1-title">
+        <div class="phase-block__head">
+          <div>
+            <div class="phase-block__title">
+              <span class="phase-tag">Phase 1 · 23 hours</span>
+              <h3 id="phase-1-title">Foundations, without Azure</h3>
+            </div>
+            <p class="phase-block__desc">Build the mental model and the programming habits first. Everything in this phase runs on your laptop with no cloud account and no paid API.</p>
+          </div>
+          <div class="phase-block__side">
+            <div class="meter meter--phase"><span class="meter__fill" data-phase-meter></span></div>
+            <span class="phase-meter__value" data-phase-label>0 of 3 lessons · 0 of 23 h</span>
+          </div>
+        </div>
+
+        <div class="cards">
+          <article class="lesson-card" data-lesson-id="01" data-hours="7" data-phase="1" data-complete="false">
+            <div class="lesson-card__top">
+              <span class="lesson-card__num">L01</span>
+              <span class="pill">7 h</span>
+              <span data-lesson-status><span class="status-chip">Not started</span></span>
+            </div>
+            <h3><a href="lessons/01-mental-model/lesson.html">How AI Applications Actually Work</a></h3>
+            <p>What a model is, what an agent loop is, and where memory, tools, and retrieval fit. Build the loop by hand before any API.</p>
+            <div class="lesson-card__project"><span>Project</span><code>loop-lab</code></div>
+          </article>
+
+          <article class="lesson-card" data-lesson-id="02" data-hours="9" data-phase="1" data-complete="false">
+            <div class="lesson-card__top">
+              <span class="lesson-card__num">L02</span>
+              <span class="pill">9 h</span>
+              <span data-lesson-status><span class="status-chip">Not started</span></span>
+            </div>
+            <h3><a href="lessons/02-python-for-ai/lesson.html">Python for AI Builders</a></h3>
+            <p>The Python you actually need: functions, files, JSON, errors, environments, and tests — learned by building a document pipeline.</p>
+            <div class="lesson-card__project"><span>Project</span><code>docpipe</code></div>
+          </article>
+
+          <article class="lesson-card" data-lesson-id="03" data-hours="7" data-phase="1" data-complete="false">
+            <div class="lesson-card__top">
+              <span class="lesson-card__num">L03</span>
+              <span class="pill">7 h</span>
+              <span data-lesson-status><span class="status-chip">Not started</span></span>
+            </div>
+            <h3><a href="lessons/03-git-and-agentic-coding/lesson.html">Git, GitHub &amp; Directing a Coding Agent</a></h3>
+            <p>Plan, inspect, test, commit. Set up your repo and a repeatable workflow for using an agent without losing understanding.</p>
+            <div class="lesson-card__project"><span>Project</span><code>foundry-lab</code></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Phase 2 -->
+      <section class="phase-block phase-2" data-phase-section="2" aria-labelledby="phase-2-title">
+        <div class="phase-block__head">
+          <div>
+            <div class="phase-block__title">
+              <span class="phase-tag">Phase 2 · 27 hours</span>
+              <h3 id="phase-2-title">First AI systems, still local</h3>
+            </div>
+            <p class="phase-block__desc">Use a local model through an OpenAI-compatible API. The call shape is the same one Foundry uses, so the code ports later with a small, deliberate diff.</p>
+          </div>
+          <div class="phase-block__side">
+            <div class="meter meter--phase"><span class="meter__fill" data-phase-meter></span></div>
+            <span class="phase-meter__value" data-phase-label>0 of 3 lessons · 0 of 27 h</span>
+          </div>
+        </div>
+
+        <div class="cards">
+          <article class="lesson-card" data-lesson-id="04" data-hours="9" data-phase="2" data-complete="false">
+            <div class="lesson-card__top">
+              <span class="lesson-card__num">L04</span>
+              <span class="pill">9 h</span>
+              <span data-lesson-status><span class="status-chip">Not started</span></span>
+            </div>
+            <h3><a href="lessons/04-first-model-call/lesson.html">Your First Model Call</a></h3>
+            <p>Tokens, context, streaming, latency, and cost — using a local model through an OpenAI-compatible endpoint.</p>
+            <div class="lesson-card__project"><span>Project</span><code>brief</code></div>
+          </article>
+
+          <article class="lesson-card" data-lesson-id="05" data-hours="9" data-phase="2" data-complete="false">
+            <div class="lesson-card__top">
+              <span class="lesson-card__num">L05</span>
+              <span class="pill">9 h</span>
+              <span data-lesson-status><span class="status-chip">Not started</span></span>
+            </div>
+            <h3><a href="lessons/05-prompt-engineering/lesson.html">Prompting as Engineering</a></h3>
+            <p>Turn prompts into artifacts: schemas, few-shot examples, versioning, and a measured accuracy baseline.</p>
+            <div class="lesson-card__project"><span>Project</span><code>triage</code></div>
+          </article>
+
+          <article class="lesson-card" data-lesson-id="06" data-hours="9" data-phase="2" data-complete="false">
+            <div class="lesson-card__top">
+              <span class="lesson-card__num">L06</span>
+              <span class="pill">9 h</span>
+              <span data-lesson-status><span class="status-chip">Not started</span></span>
+            </div>
+            <h3><a href="lessons/06-tool-calling-and-agent-loop/lesson.html">Tools &amp; the Agent Loop</a></h3>
+            <p>Implement tool calling yourself. Sandboxed tools, traces, stopping conditions, and the failure modes that matter.</p>
+            <div class="lesson-card__project"><span>Project</span><code>toolbot</code></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Phase 3 -->
+      <section class="phase-block phase-3" data-phase-section="3" aria-labelledby="phase-3-title">
+        <div class="phase-block__head">
+          <div>
+            <div class="phase-block__title">
+              <span class="phase-tag">Phase 3 · 38 hours</span>
+              <h3 id="phase-3-title">Azure and Microsoft Foundry</h3>
+            </div>
+            <p class="phase-block__desc">Activate Azure for Students in Week 5. Provision a safe sandbox, learn identity and cost, then stand up a Foundry project and move your CLI onto it.</p>
+          </div>
+          <div class="phase-block__side">
+            <div class="meter meter--phase"><span class="meter__fill" data-phase-meter></span></div>
+            <span class="phase-meter__value" data-phase-label>0 of 4 lessons · 0 of 38 h</span>
+          </div>
+        </div>
+
+        <div class="cards">
+          <article class="lesson-card" data-lesson-id="07" data-hours="10" data-phase="3" data-complete="false">
+            <div class="lesson-card__top">
+              <span class="lesson-card__num">L07</span>
+              <span class="pill">10 h</span>
+              <span data-lesson-status><span class="status-chip">Not started</span></span>
+            </div>
+            <h3><a href="lessons/07-azure-foundations/lesson.html">Azure Foundations</a></h3>
+            <p>Subscriptions, resource groups, regions, RBAC, Bicep, and budgets. Provision a sandbox and learn to tear it down.</p>
+            <div class="lesson-card__project"><span>Project</span><code>azure-sandbox</code></div>
+          </article>
+
+          <article class="lesson-card" data-lesson-id="08" data-hours="8" data-phase="3" data-complete="false">
+            <div class="lesson-card__top">
+              <span class="lesson-card__num">L08</span>
+              <span class="pill">8 h</span>
+              <span data-lesson-status><span class="status-chip">Not started</span></span>
+            </div>
+            <h3><a href="lessons/08-identity-security-cost/lesson.html">Identity, Security &amp; Cost</a></h3>
+            <p>Managed identity, Key Vault, least privilege, secret hygiene, and the real cost levers behind an AI workload.</p>
+            <div class="lesson-card__project"><span>Project</span><code>vaultcheck</code></div>
+          </article>
+
+          <article class="lesson-card" data-lesson-id="09" data-hours="10" data-phase="3" data-complete="false">
+            <div class="lesson-card__top">
+              <span class="lesson-card__num">L09</span>
+              <span class="pill">10 h</span>
+              <span data-lesson-status><span class="status-chip">Not started</span></span>
+            </div>
+            <h3><a href="lessons/09-foundry-orientation/lesson.html">Microsoft Foundry Orientation</a></h3>
+            <p>Provision Foundry, deploy a model, assign the right role, and port your CLI from a local endpoint to a project endpoint.</p>
+            <div class="lesson-card__project"><span>Project</span><code>foundry-port</code></div>
+          </article>
+
+          <article class="lesson-card" data-lesson-id="10" data-hours="10" data-phase="3" data-complete="false">
+            <div class="lesson-card__top">
+              <span class="lesson-card__num">L10</span>
+              <span class="pill">10 h</span>
+              <span data-lesson-status><span class="status-chip">Not started</span></span>
+            </div>
+            <h3><a href="lessons/10-foundry-agents/lesson.html">Agents in Foundry</a></h3>
+            <p>Create prompt agents with versions and conversations, then scaffold and deploy a hosted agent with <code>azd ai</code>.</p>
+            <div class="lesson-card__project"><span>Project</span><code>support-agent</code></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Phase 4 -->
+      <section class="phase-block phase-4" data-phase-section="4" aria-labelledby="phase-4-title">
+        <div class="phase-block__head">
+          <div>
+            <div class="phase-block__title">
+              <span class="phase-tag">Phase 4 · 30 hours</span>
+              <h3 id="phase-4-title">Enterprise patterns</h3>
+            </div>
+            <p class="phase-block__desc">This is the part customers actually pay for: grounded answers, governed tools, multi-step workflows, evaluation, traces, and a defensible cost and safety story.</p>
+          </div>
+          <div class="phase-block__side">
+            <div class="meter meter--phase"><span class="meter__fill" data-phase-meter></span></div>
+            <span class="phase-meter__value" data-phase-label>0 of 3 lessons · 0 of 30 h</span>
+          </div>
+        </div>
+
+        <div class="cards">
+          <article class="lesson-card" data-lesson-id="11" data-hours="10" data-phase="4" data-complete="false">
+            <div class="lesson-card__top">
+              <span class="lesson-card__num">L11</span>
+              <span class="pill">10 h</span>
+              <span data-lesson-status><span class="status-chip">Not started</span></span>
+            </div>
+            <h3><a href="lessons/11-knowledge-and-rag/lesson.html">Knowledge, RAG &amp; Foundry IQ</a></h3>
+            <p>Ground answers in enterprise documents: knowledge bases, agentic retrieval, citations, and groundedness checks.</p>
+            <div class="lesson-card__project"><span>Project</span><code>kb</code></div>
+          </article>
+
+          <article class="lesson-card" data-lesson-id="12" data-hours="10" data-phase="4" data-complete="false">
+            <div class="lesson-card__top">
+              <span class="lesson-card__num">L12</span>
+              <span class="pill">10 h</span>
+              <span data-lesson-status><span class="status-chip">Not started</span></span>
+            </div>
+            <h3><a href="lessons/12-tools-mcp-workflows/lesson.html">Tools, MCP &amp; Workflows</a></h3>
+            <p>Give agents actions: Toolbox, a small MCP server, approval gates, and a multi-step workflow that survives failure.</p>
+            <div class="lesson-card__project"><span>Project</span><code>ops-copilot</code></div>
+          </article>
+
+          <article class="lesson-card" data-lesson-id="13" data-hours="10" data-phase="4" data-complete="false">
+            <div class="lesson-card__top">
+              <span class="lesson-card__num">L13</span>
+              <span class="pill">10 h</span>
+              <span data-lesson-status><span class="status-chip">Not started</span></span>
+            </div>
+            <h3><a href="lessons/13-evaluation-observability/lesson.html">Evaluation, Observability &amp; Safety</a></h3>
+            <p>Golden datasets, code and LLM-judge evaluators, traces, red-team probes, and a scorecard that fails the build.</p>
+            <div class="lesson-card__project"><span>Project</span><code>quality-gate</code></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Phase 5 -->
+      <section class="phase-block phase-5" data-phase-section="5" aria-labelledby="phase-5-title">
+        <div class="phase-block__head">
+          <div>
+            <div class="phase-block__title">
+              <span class="phase-tag">Phase 5 · 32 hours</span>
+              <h3 id="phase-5-title">Ship and prove it</h3>
+            </div>
+            <p class="phase-block__desc">Package the work, put it behind CI, deploy a hosted agent, and run one enterprise scenario end to end. Finish with an architecture defense you can give in an interview.</p>
+          </div>
+          <div class="phase-block__side">
+            <div class="meter meter--phase"><span class="meter__fill" data-phase-meter></span></div>
+            <span class="phase-meter__value" data-phase-label>0 of 2 lessons · 0 of 32 h</span>
+          </div>
+        </div>
+
+        <div class="cards">
+          <article class="lesson-card" data-lesson-id="14" data-hours="12" data-phase="5" data-complete="false">
+            <div class="lesson-card__top">
+              <span class="lesson-card__num">L14</span>
+              <span class="pill">12 h</span>
+              <span data-lesson-status><span class="status-chip">Not started</span></span>
+            </div>
+            <h3><a href="lessons/14-production-engineering/lesson.html">Production Engineering &amp; CI/CD</a></h3>
+            <p>Package, test, and ship: CI, mocked integration tests, <code>azd</code> deployment, a runbook, and a smoke test.</p>
+            <div class="lesson-card__project"><span>Project</span><code>shipkit</code></div>
+          </article>
+
+          <article class="lesson-card" data-lesson-id="15" data-hours="20" data-phase="5" data-complete="false">
+            <div class="lesson-card__top">
+              <span class="lesson-card__num">L15</span>
+              <span class="pill">20 h</span>
+              <span data-lesson-status><span class="status-chip">Not started</span></span>
+            </div>
+            <h3><a href="lessons/15-capstone/lesson.html">Enterprise Capstone</a></h3>
+            <p>One enterprise problem end to end: agent, knowledge, tools, evaluation, security, cost, architecture, and a 10-minute demo.</p>
+            <div class="lesson-card__project"><span>Project</span><code>claims-copilot</code></div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       Portfolio
+       ===================================================================== -->
+  <section class="section" id="portfolio">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">What you walk away with</p>
+        <h2>Five projects and one capstone</h2>
+        <p>Fifteen lessons produce many exercises. Six of them are portfolio builds: each needs a README, a diagram, a working demo command, and evidence of testing. One well-organized monorepo is acceptable; six separate repositories is also fine. What matters is that a stranger can run it and understand it.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Portfolio build</th><th>Built in</th><th>What it proves</th><th>Evidence to include</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="table-strong"><code>loop-lab</code></td><td>L01–L03</td><td>You understand the agent loop and have clean Python and Git habits.</td><td>Trace output, tests, commit history, agent workflow notes</td></tr>
+            <tr><td class="table-strong"><code>brief</code> + <code>triage</code></td><td>L04–L05</td><td>You can call a model, control output shape, and measure quality.</td><td>Cost math, schema, golden set, accuracy report</td></tr>
+            <tr><td class="table-strong"><code>toolbot</code></td><td>L06</td><td>You can implement tool calling, guard side effects, and debug a loop.</td><td>Trace viewer, threat model, failure-case tests</td></tr>
+            <tr><td class="table-strong"><code>support-agent</code> + <code>kb</code></td><td>L09–L11</td><td>You can build Foundry agents and ground answers with citations.</td><td>Agent versions, architecture diagram, groundedness results</td></tr>
+            <tr><td class="table-strong"><code>quality-gate</code></td><td>L13–L14</td><td>You can evaluate, observe, secure, and ship an AI application.</td><td>Scorecards, traces, CI run, red-team report, runbook</td></tr>
+            <tr><td class="table-strong"><code>claims-copilot</code></td><td>L15</td><td>You can own an enterprise problem from brief to demo.</td><td>Architecture, ADRs, cost model, eval report, demo script</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout--foundry" style="margin-top:1.2rem">
+        <span class="callout__label">The capstone in one paragraph</span>
+        <p><strong>Contoso Insurance receives about 400 claims a day as emails and PDFs.</strong> You will build a CLI that triages each claim, checks coverage against a large policy library with citations, flags missing documents, and drafts a customer response — but refuses to send anything without human approval. Then you evaluate it, trace it, cost it, threat-model it, and defend the architecture in a ten-minute demo. That is the shape of the work enterprise customers actually ask for.</p>
+      </div>
+
+      <div class="callout callout--tip" style="margin-top:1.2rem">
+        <span class="callout__label">The interview test</span>
+        <p><strong>Every portfolio README should answer four questions:</strong> What business problem does this solve? What did you build, and what did you deliberately not build? How do you know it works? What would you change with another month? If you can answer those without notes, you are ready to demo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       Setup
+       ===================================================================== -->
+  <section class="section" id="setup">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Before Lesson 01</p>
+        <h2>Setup, accounts, and cost guardrails</h2>
+        <p>You do not need Azure to start. You do need Python, Git, a coding agent, and a way to run a small local model. Set up the first four now; activate Azure in Week 5.</p>
+      </div>
+
+      <div class="outcome-grid">
+        <article class="outcome">
+          <span class="outcome__num">Accounts</span>
+          <h3>GitHub + a coding agent</h3>
+          <p>A GitHub account and the GitHub Student Developer Pack if you are eligible. Install GitHub Copilot, Claude Code, or another agentic coding tool in VS Code or your terminal.</p>
+          <span class="outcome__lessons"><a href="https://education.github.com/pack">education.github.com/pack</a></span>
+        </article>
+        <article class="outcome">
+          <span class="outcome__num">Azure · Week 5</span>
+          <h3>Azure for Students</h3>
+          <p>$100 of credit for 12 months, no credit card, for verified full-time students 18+. Sign in with a personal Microsoft account and verify with your school email.</p>
+          <span class="outcome__lessons"><a href="https://azure.microsoft.com/free/students/">azure.microsoft.com/free/students</a></span>
+        </article>
+        <article class="outcome">
+          <span class="outcome__num">Hardware</span>
+          <h3>8 GB minimum, 16 GB comfortable</h3>
+          <p>A small 3–4B parameter model runs on most modern laptops. If yours cannot, start Azure early and use a small Foundry deployment for Lessons 04–06 — typically a few dollars of credit.</p>
+          <span class="outcome__lessons">~10 GB free disk for local models</span>
+        </article>
+        <article class="outcome">
+          <span class="outcome__num">Cost</span>
+          <h3>Budget alerts are not hard caps</h3>
+          <p>Create $5 and $10 budget alerts, prefer small models, cap output tokens, and delete the sandbox resource group when a phase ends. Check spend weekly; do not assume a budget stops charges.</p>
+          <span class="outcome__lessons">Lesson 07 builds the guardrails</span>
+        </article>
+      </div>
+
+      <h3 style="margin-top:2rem">Software checklist</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tool</th><th>Why</th><th>Check it</th></tr></thead>
+          <tbody>
+            <tr><td class="table-strong">Python 3.10+</td><td>Every project. Use a virtual environment per project.</td><td><code>python3 --version</code></td></tr>
+            <tr><td class="table-strong">Git</td><td>Commits, branches, pull requests, portfolio history.</td><td><code>git --version</code></td></tr>
+            <tr><td class="table-strong">VS Code</td><td>Editor, Python extension, integrated terminal.</td><td>Open the curriculum folder</td></tr>
+            <tr><td class="table-strong">Ollama</td><td>Local model server with an OpenAI-compatible API.</td><td><code>ollama --version</code></td></tr>
+            <tr><td class="table-strong">Azure CLI 2.80+</td><td>Provisioning, RBAC, model deployments, cost checks.</td><td><code>az version</code></td></tr>
+            <tr><td class="table-strong">Azure Developer CLI</td><td><code>azd</code> workflows for hosted agents and deployment.</td><td><code>azd version</code></td></tr>
+            <tr><td class="table-strong">Foundry Skill</td><td>Gives your coding agent Foundry-specific workflows and MCP tools.</td><td>Install in Lesson 03</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout--foundry" style="margin-top:1.2rem">
+        <span class="callout__label">Recommended install path</span>
+        <p><strong>On macOS, the Foundry DevPack installs the CLI tooling and coding-agent integrations in one step:</strong> <code>brew install --cask microsoft/foundry/devpack &amp;&amp; foundry-devpack install</code>. If you prefer to install tools separately, Lesson 09 walks through the Azure CLI and <code>azd</code> setup. Either path is fine; the lessons assume you can run <code>az</code> and <code>azd</code>.</p>
+      </div>
+
+      <h3 style="margin-top:2rem">How progress saving works</h3>
+      <ol>
+        <li><strong>Read the lesson in your browser.</strong> Each lesson lives in its own folder with a <code>project/</code> subfolder for your build.</li>
+        <li><strong>Build the project in <code>project/</code>.</strong> Run it, test it, and write the short reflection at the end of the lesson.</li>
+        <li><strong>Tick “I completed this lesson” at the bottom of the lesson page.</strong> That page writes its own status.</li>
+        <li><strong>Come back to this page.</strong> The dashboard reads every lesson status and derives the totals. Nothing is stored in a central file.</li>
+      </ol>
+      <p class="small muted">Progress is stored in your browser’s local storage, which is per browser and per origin. Export progress before switching browsers or machines. For the most reliable experience, serve the folder locally:</p>
+      <pre><code>cd /Users/jaredlesk/Documents/Dev/Learn/Foundry
+python3 -m http.server 8000
+# then open http://localhost:8000</code></pre>
+      <p class="small muted">The dashboard needs JavaScript. If your browser blocks local storage, lessons remain readable but completion will not persist.</p>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       Interview
+       ===================================================================== -->
+  <section class="section" id="interview">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">The real final exam</p>
+        <h2>Interview questions, mapped to evidence</h2>
+        <p>You will not be asked to recite product names. You will be asked to reason. Each question below has a project you can point to and a system you can draw.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Question</th><th>Use this evidence</th><th>The point you make</th></tr></thead>
+          <tbody>
+            <tr><td>“Walk me through how an AI agent works.”</td><td><code>loop-lab</code>, <code>toolbot</code></td><td>Context → model → tool call → result → loop, with stopping conditions and traces.</td></tr>
+            <tr><td>“How do you stop an LLM from making things up?”</td><td><code>kb</code></td><td>Grounding with retrieval, citations, groundedness evaluation — not just a better prompt.</td></tr>
+            <tr><td>“How do you know your AI feature is good?”</td><td><code>quality-gate</code></td><td>A golden set, code-based checks, an LLM judge, a threshold, and a regression gate.</td></tr>
+            <tr><td>“How would you secure and cost-control this?”</td><td><code>vaultcheck</code>, <code>shipkit</code></td><td>Managed identity, least privilege, no secrets in code, budgets, token caps, model choice.</td></tr>
+            <tr><td>“Design an enterprise assistant for us.”</td><td><code>claims-copilot</code></td><td>Business problem, constraints, architecture, failure modes, evaluation, rollout.</td></tr>
+            <tr><td>“Tell me about a bug you fixed.”</td><td>Any debug log</td><td>A specific symptom, the trace that located it, the fix, and the test that prevents it.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <span>Foundry Foundations · a 150-hour applied AI curriculum for Summer 2027 preparation.</span>
+    <span>Built around the <a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">Microsoft Foundry pathway</a>. Product details verified November 2026; re-check Microsoft Learn before provisioning.</span>
+  </div>
+</footer>
+
+<script src="assets/progress.js"></script>
+</body>
+</html>

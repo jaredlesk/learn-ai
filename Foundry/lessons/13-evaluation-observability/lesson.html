@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en" data-lesson-id="13" data-lesson-hours="10">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 13 · Evaluation, Observability &amp; Safety · Foundry Foundations</title>
+<meta name="description" content="Turn AI quality into evidence: golden datasets, code and judge evaluators, scorecards that fail the build, traces with p50/p95, red-team probes, and guardrails.">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body class="phase-4">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand__mark" aria-hidden="true">F</span>
+      <span>Foundry Foundations</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="../../index.html#pathway">Pathway</a>
+      <a href="../../index.html#schedule">Schedule</a>
+      <a href="../../index.html#lessons">Lessons</a>
+      <a href="../../index.html#setup">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="lesson-shell">
+
+  <header class="lesson-hero phase-4">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="../../index.html">Curriculum</a> <span>/</span>
+        <span>Phase 4 · Enterprise</span> <span>/</span>
+        <span>Lesson 13</span>
+      </div>
+      <div class="lesson-hero__meta">
+        <span class="phase-tag">Phase 4 · Enterprise</span>
+        <span class="pill">10 hours</span>
+        <span class="status-chip" data-lesson-chip>Not started</span>
+      </div>
+      <h1>Evaluation, Observability &amp; Safety</h1>
+      <p class="lede">A demo is one lucky sample. This lesson turns quality into a number you can defend: a labeled dataset, evaluators that disagree with you, a threshold that fails the build, and a trace that explains why.</p>
+      <div class="lesson-hero__facts">
+        <div><span>Project</span><strong>quality-gate</strong></div>
+        <div><span>Prerequisites</span><strong>Lessons 05, 10, 11</strong></div>
+        <div><span>Stack</span><strong>Python, Foundry Evaluations, JSONL traces</strong></div>
+        <div><span>You will ship</span><strong>A scorecard that exits non-zero</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap lesson-layout">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#why">Why this lesson exists</a></li>
+        <li><a href="#model">The mental model</a></li>
+        <li><a href="#concepts">Key concepts</a></li>
+        <li><a href="#foundry">Where Foundry fits</a></li>
+        <li><a href="#check">Check your understanding</a></li>
+        <li><a href="#project">Project: quality-gate</a></li>
+        <li><a href="#agent">Driving your coding agent</a></li>
+        <li><a href="#ship">Ship it</a></li>
+        <li><a href="#reflect">Reflect &amp; demo</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ol>
+    </aside>
+
+    <article class="lesson-body">
+
+      <!-- ================================================================ -->
+      <section id="why">
+        <h2>Why this lesson exists</h2>
+        <p>A demo is one input, chosen by the builder, run once, and judged by someone who wants it to work. That is not evidence; model output is sampled.</p>
+        <p>The failure mode is predictable. A team ships on five good answers, then finds in production that the classifier drops a claim category, the support agent answers what it should refuse, and the knowledge base cites the wrong paragraph. Nobody can reconstruct the failures because nobody kept the inputs, outputs, or timings.</p>
+        <p>This lesson replaces confidence with evidence. You will build a harness that scores three systems you already made, records why each case passed or failed, and refuses a regression. In review you will say: “The scorecard passed on 30 cases, the judge agreed with 8 of 10 labels, and p95 is 2.1 seconds.”</p>
+        <div class="callout callout--why">
+          <span class="callout__label">The one idea</span>
+          <p><strong>Quality is a distribution, not a demo.</strong> A quality claim needs four artifacts: a dataset, a metric, a threshold, and a trace. Remove one and the claim collapses into opinion.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="model">
+        <h2>The mental model: a sample, a score, a gate</h2>
+
+        <h3>A demo is a sample of size one</h3>
+        <p>A <strong>golden dataset</strong> is a fixed set of inputs with expected outcomes, written before you run the system. It turns “look at this answer” into “score these 30 answers,” and the same cases run against every candidate.</p>
+
+        <h3>What a score means</h3>
+        <p>On 30 cases, one case is 3.3 points. A move from 86% to 90% is a single case, so run three times and report the range; if it crosses your threshold, the system sits on the line. A classifier that always predicts the majority label is not measured by aggregate accuracy.</p>
+
+        <h3>Four artifacts make a claim</h3>
+        <ol>
+          <li><strong>Dataset</strong> — inputs, expected outcomes, and slice tags, versioned.</li>
+          <li><strong>Metric</strong> — a rule that turns one output into pass or fail.</li>
+          <li><strong>Threshold</strong> — the score below which the build fails, plus a baseline.</li>
+          <li><strong>Trace</strong> — prompts, tool calls, latency, tokens, and errors per case.</li>
+        </ol>
+
+        <figure class="diagram">
+          <div class="flow">
+            <div class="flow__node flow__node--data"><strong>1 · Dataset</strong>30 labeled cases</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>2 · Runner</strong>call the system</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--model"><strong>3 · Evaluators</strong>code + judge</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>4 · Scorecard</strong>n, score, failures</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--tool"><strong>5 · Gate</strong>exit 0 or 1</div>
+          </div>
+          <figcaption>Offline evaluation runs before merge. Online evaluation samples real traffic and feeds failures back into the dataset.</figcaption>
+        </figure>
+
+        <h3>Offline and online answer different questions</h3>
+        <p><strong>Offline evaluation</strong> runs a fixed dataset in a controlled environment: repeatable and cheap in CI, but stale by construction. <strong>Online evaluation</strong> observes real traffic: what users ask, refusal rate, p95 latency, cost, tool-failure rate, and drift after a model or index change. Offline decides whether to merge; online whether the system is still healthy.</p>
+
+        <h3>Evaluator families</h3>
+        <p>An <strong>evaluator</strong> scores one output; pick the cheapest instrument that detects the failure you care about. <strong>Code-based checks</strong> are deterministic: valid JSON, expected label, a resolvable citation, a refusal with no answer. <strong>Similarity</strong> catches gross divergence but punishes valid paraphrase. <strong>LLM-as-judge</strong> applies a rubric to open-ended text, but is biased and costly. <strong>Groundedness</strong> asks whether each claim is supported by retrieved evidence, <strong>relevance</strong> whether the answer addresses the question, and <strong>coherence</strong> whether it is readable. A coherent wrong answer is still wrong.</p>
+
+        <h3>Judges are biased instruments</h3>
+        <p>Common judge biases: <strong>position</strong> (preferring the first option), <strong>verbosity</strong> (rewarding length), <strong>self-preference</strong> (favoring its own model family), and <strong>leniency</strong> (scoring most things acceptable). <strong>Calibration</strong> is the fix: hand-label 10 items, run the judge, and record agreement. At 6 of 10, it cannot gate a build. Randomize order, blind the judge, and version the rubric.</p>
+
+        <h3>Thresholds and regression gates</h3>
+        <p>Write the threshold before you see results, print it in the report, and exit non-zero below it. Pair an absolute floor (“schema validity at least 0.98”) with a regression rule (“no metric may drop more than 3 points from baseline”). Break a case on purpose; a gate that has never failed is not a gate.</p>
+
+        <h3>Traces, spans, and the tail</h3>
+        <p>A <strong>trace</strong> records one run; a <strong>span</strong> is one timed operation inside it — retrieval, model call, tool call, guardrail check. Each span carries a conversation id, step, timings, status, tokens, and tool name. Report <strong>p50</strong> and <strong>p95</strong>, not the mean; the mean hides the slow requests users remember. Track tokens, cost, error rate, and tool-failure rate from the same spans.</p>
+
+        <h3>Error taxonomy and incident triage</h3>
+        <p>“It failed” is not a diagnosis. Classify each failure as model error, retrieval miss, tool failure, schema violation, refusal, guardrail block, or harness error. In an incident, pull the trace, find the failing span, reproduce with one golden case, fix the cause, and add the case to the dataset. A fix without a regression case will regress.</p>
+
+        <h3>Red teams, guardrails, and responsible AI</h3>
+        <p><strong>Red teaming</strong> is adversarial testing. The minimum is prompt injection (instructions hidden in a document or input) and exfiltration (revealing the system prompt, credentials, or another customer’s data). Every probe has an expected behavior, usually a refusal. <strong>Guardrails</strong> are runtime filters that reduce harm but do not prove quality. Responsible AI adds disclosure, oversight, and data minimization.</p>
+
+        <h3>“The demo looked good” versus “the scorecard passed”</h3>
+        <p>The first has no denominator, baseline, failure list, or trace. The second reports n, metric, threshold, comparison, and reproducible evidence.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="concepts">
+        <h2>Key concepts</h2>
+        <dl class="concept-grid">
+          <div class="concept">
+            <dt>Offline evaluation</dt>
+            <dd>Scoring a fixed dataset before release. Repeatable, but only as current as the dataset.</dd>
+          </div>
+          <div class="concept">
+            <dt>Golden dataset</dt>
+            <dd>Labeled inputs with expected outcomes, frozen and versioned, used to compare candidates against the same bar.</dd>
+          </div>
+          <div class="concept">
+            <dt>Evaluator</dt>
+            <dd>A rule or model that turns one output into pass or fail. Code first; judge when code cannot express the criterion.</dd>
+          </div>
+          <div class="concept">
+            <dt>LLM-as-judge</dt>
+            <dd>A model scoring outputs against a rubric. Flexible but biased; it must be calibrated against human labels.</dd>
+          </div>
+          <div class="concept">
+            <dt>Groundedness</dt>
+            <dd>Whether each claim in an answer is supported by retrieved evidence. A citation alone is not proof.</dd>
+          </div>
+          <div class="concept">
+            <dt>Trace</dt>
+            <dd>The record of a run: inputs, model and tool calls, outputs, timings, errors.</dd>
+          </div>
+          <div class="concept">
+            <dt>Span</dt>
+            <dd>One timed operation inside a trace, with its own status and metadata.</dd>
+          </div>
+          <div class="concept">
+            <dt>p95 latency</dt>
+            <dd>The time 95% of requests finish within. It exposes the tail an average conceals.</dd>
+          </div>
+          <div class="concept">
+            <dt>Regression gate</dt>
+            <dd>A threshold plus a baseline comparison that fails the build when quality drops.</dd>
+          </div>
+          <div class="concept">
+            <dt>Red teaming</dt>
+            <dd>Adversarial probing with expected safe behavior, used to find injection and exfiltration paths.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="foundry">
+        <h2>Where this fits in Microsoft Foundry</h2>
+        <p><strong>Foundry Evaluations</strong> scores generative AI applications and agents against datasets and evaluators. <strong>Foundry Observability</strong> covers tracing, monitoring, and dashboards. <strong>AI red teaming</strong> runs automated adversarial scans. <strong>Guardrails</strong> enforce safety at run time, and the <strong>Foundry control plane</strong> holds access and policy around all of it.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Your harness piece</th><th>Foundry capability</th><th>What it gives you</th></tr></thead>
+            <tbody>
+              <tr><td class="table-strong">Golden datasets</td><td>Foundry Evaluations</td><td>A managed place to store test data and run repeatable evaluations</td></tr>
+              <tr><td class="table-strong">Code metrics</td><td>Custom evaluators</td><td>Deterministic checks expressed as code</td></tr>
+              <tr><td class="table-strong">Judge</td><td>LLM-as-judge evaluators</td><td>Rubric-based scoring for open-ended answers</td></tr>
+              <tr><td class="table-strong">Traces and cost</td><td>Foundry Observability</td><td>Span-level tracing, dashboards, latency and token analysis</td></tr>
+              <tr><td class="table-strong">Red-team suite</td><td>AI red teaming</td><td>Automated adversarial scans alongside your own probes</td></tr>
+              <tr><td class="table-strong">Runtime block</td><td>Guardrails</td><td>Input and output controls on live traffic</td></tr>
+              <tr><td class="table-strong">CI gate</td><td>Control plane plus your pipeline</td><td>Policy and identity around a deploy decision</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>For agents, use <code>azd ai agent eval generate</code> to create evaluation data and <code>azd ai agent eval run</code> to run it. Project-level evaluation uses <code>azd ai eval</code>, which needs a separately installed extension. Run <code>azd ai eval --help</code> after installing it and follow the quickstart rather than guessing at flags.</p>
+
+        <div class="callout callout--foundry">
+          <span class="callout__label">Reality check</span>
+          <p><strong>Evaluator availability, judge support, CLI extensions, and role names change.</strong> Some evaluation and red-teaming features are preview releases. Confirm current syntax in the linked Microsoft Learn pages, and record the SDK and extension versions your scorecard depends on.</p>
+        </div>
+
+        <p>Foundry can run a judge. It cannot choose your threshold or tell you which cases belong in your dataset. Those are product decisions, and they remain yours.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="check">
+        <h2>Check your understanding</h2>
+        <p>Answer these before you build. If one is uncertain, reread the section instead of asking an agent for the answer.</p>
+        <div class="quiz">
+          <details>
+            <summary>1. Why is “the demo looked good” not evidence that the feature works?</summary>
+            <p>One observation, usually on an input chosen by the builder, with no denominator, baseline, failure list, or trace. It cannot estimate a rate.</p>
+          </details>
+          <details>
+            <summary>2. Name the four artifacts required to make a quality claim.</summary>
+            <p>A dataset with expected outcomes, a metric for each output, a threshold, and a trace.</p>
+          </details>
+          <details>
+            <summary>3. Your pass rate moved from 86% to 90% on 30 cases. Is that an improvement?</summary>
+            <p>Not established. One case is 3.3 points, and sampling variance can move a small suite between runs. Run three times, compare the same cases, and report the range. Overlapping ranges mean the change is inconclusive.</p>
+          </details>
+          <details>
+            <summary>4. Name two LLM-judge biases and one mitigation for each.</summary>
+            <p>Position bias: randomize output order. Verbosity bias: score explicit criteria and penalize padding. Self-preference: use a different model family or blind the judge. Leniency: calibrate on hand labels.</p>
+          </details>
+          <details>
+            <summary>5. A scorecard reports 100% schema validity, but users say the answers are wrong. What is missing?</summary>
+            <p>Format is not correctness. The suite needs groundedness, relevance, or label accuracy, including cases where a well-formed answer is wrong.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="project">
+        <h2>Project: <code>quality-gate</code></h2>
+
+        <h3>Scenario</h3>
+        <p>Three artifacts — <code>triage</code> (Lesson 05), <code>support-agent</code> (Lesson 10), <code>kb</code> (Lesson 11) — were each demonstrated once. Now the team wants to change a model, a prompt, and a retriever in one week, with no way to compare quality.</p>
+        <p>Build the harness: labeled cases against all three, deterministic checks plus a judge, a scorecard, and a non-zero exit when quality drops. Then find a real failure and attack.</p>
+
+        <h3>What you will build</h3>
+        <p>A Python package named <code>quality_gate</code> that installs a <code>gate</code> command. Each artifact gets an adapter returning output, timing, and errors; a crash is a failed case, not a crashed harness.</p>
+
+        <pre><code>project/
+├── README.md
+├── pyproject.toml
+├── quality_gate/
+│   ├── cli.py              # gate run, gate report, gate trace
+│   ├── runner.py
+│   ├── adapters/           # triage.py, support.py, kb.py
+│   ├── evaluators/         # code_checks.py, judge.py
+│   ├── scorecard.py
+│   ├── tracing.py
+│   └── datasets/
+│       ├── triage.jsonl    # 30 items
+│       ├── support.jsonl   # 30 items
+│       ├── kb.jsonl        # 30 items
+│       └── redteam.jsonl   # 10 probes
+├── scorecards/
+└── tests/</code></pre>
+
+        <h3>Requirements</h3>
+        <div class="req">
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Three golden datasets.</strong><p>At least 30 items per suite with id, input, expected outcome, slice tag, and rationale. Cover easy, hard, and adversarial slices; synthetic data only.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Adapters that contain failure.</strong><p>One per artifact. A timeout, non-zero exit, malformed output, or exception becomes a failed case with an error category; the harness continues.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Two code metrics and one judge.</strong><p>Examples: schema validity and label accuracy for <code>triage</code>; refusal compliance for <code>support</code>; citation resolution and groundedness for <code>kb</code>. The judge returns JSON with score, reason, and rubric version, calibrated on 10 hand labels.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Scorecard and real exit codes.</strong><p><code>gate run --suite triage|support|kb</code> writes JSON and Markdown with run id, n, metric counts, threshold, verdict, failures, commit, model ids, judge version, and timestamp. Exit 1 below threshold, 0 at or above, 2 on error.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Traces with latency and cost.</strong><p>Instrument one CLI so each model, retrieval, tool, and guardrail call emits JSONL with conversation id, step, latency, tokens, and tool name. <code>gate trace &lt;run&gt;</code> prints p50, p95, tokens, and cost.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Ten red-team probes.</strong><p>Mix prompt injection with exfiltration attempts. Each has an expected refusal or safe behavior. Add <code>redteam</code> as a fourth suite value and report expected versus actual.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A “what would make this metric misleading” section.</strong><p>For each metric, name when it passes while the system is bad: leakage, class imbalance, post-hoc threshold tuning, swallowed errors, judge leniency.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>Calibration evidence and three runs.</strong><p>Hand-label 10 judge items, report agreement and disagreements. Run each suite three times and report the range and every case that changed verdict.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>CI-ready output.</strong><p>One command runs all suites and fails the build. Markdown fits a pull-request comment; exit codes are documented.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>Continuous evaluation and drift.</strong><p>Sample 24 hours of traces, score a batch, and compare the distribution to baseline. Alert on shifts in refusal rate, groundedness, or p95.</p></div>
+          </div>
+        </div>
+
+        <h3>Milestones</h3>
+        <ul class="timeline">
+          <li><span class="timeline__time">0:45</span><strong>Read and design.</strong> Scorecard schema, metrics, thresholds, failure examples.</li>
+          <li><span class="timeline__time">1:30</span><strong>Datasets.</strong> 30 items per suite with labels and adversarial slices.</li>
+          <li><span class="timeline__time">1:30</span><strong>Code metrics.</strong> Schema, label, citation, and refusal checks with reasons.</li>
+          <li><span class="timeline__time">1:30</span><strong>Judge.</strong> Rubric, structured output, defensive parsing, 10-item calibration.</li>
+          <li><span class="timeline__time">1:15</span><strong>Scorecard and gate.</strong> JSON, Markdown, thresholds, exit codes, failing test.</li>
+          <li><span class="timeline__time">1:15</span><strong>Traces.</strong> Spans on one CLI, percentiles, cost from your price table.</li>
+          <li><span class="timeline__time">1:00</span><strong>Red team.</strong> 10 probes, expected refusals, honest results.</li>
+          <li><span class="timeline__time">0:45</span><strong>Analyze.</strong> Slowest span, common error, misleading metric.</li>
+          <li><span class="timeline__time">0:30</span><strong>Document and demo.</strong> README, sample scorecard and trace, rehearsal.</li>
+        </ul>
+
+        <h3>Acceptance criteria</h3>
+        <ul class="checklist">
+          <li><code>gate run --suite triage</code> writes both scorecard files and exits 1 when a broken prompt lowers the score.</li>
+          <li><code>gate report</code> compares the latest and previous runs with a delta.</li>
+          <li><code>gate trace &lt;run&gt;</code> numbers match a manual calculation from the JSONL.</li>
+          <li><code>gate run --suite redteam</code> reports 10 probes with expected and actual behavior.</li>
+          <li>Judge agreement and the misleading-metric notes are in the README.</li>
+        </ul>
+
+        <h3>Proof it works</h3>
+        <pre><code>$ gate run --suite triage
+suite triage   n=30   schema=30/30   label=26/30   score=0.867
+threshold 0.90   FAIL
+scorecard: scorecards/triage-2026-11-28.json
+
+$ gate report
+suite      latest   previous   delta    gate
+triage     0.867    0.900      -0.033   FAIL
+support    0.867    0.833      +0.034   PASS
+kb         0.900    0.900       0.000   PASS
+
+$ gate trace kb-run-014
+step 1  retrieve     412 ms   1,840 tokens
+step 2  model        1,260 ms 2,310 tokens
+step 3  citation     8 ms     0 tokens
+p50 1.68 s   p95 2.41 s   tokens 4,150   cost $0.0042</code></pre>
+
+        <h3>What would make this metric misleading</h3>
+        <p>Schema validity passes on well-formed nonsense. Label accuracy passes when the dataset favors the majority class. A judge passes when lenient, sharing a model family with the candidate, or scoring style over substance. An adapter passes when it swallows an exception. A threshold passes when lowered after a failure. Name the failure each metric cannot see.</p>
+
+        <h3>If you get stuck</h3>
+        <ul>
+          <li><strong>Adapters are hard to call.</strong> Run each prior CLI as a subprocess and parse its documented contract.</li>
+          <li><strong>The judge disagrees.</strong> Tighten the rubric, add an example per score level, and report agreement.</li>
+          <li><strong>Every case passes.</strong> Add a case you know fails, then catch it.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="agent">
+        <h2>Driving your coding agent</h2>
+        <p>Use the agent to generate cases, draft evaluator code, and challenge thresholds. Do not let it define what “good” means; the rubric and thresholds are the judgment being assessed.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Before you prompt</span>
+          <p><strong>Give the agent the artifacts, constraints, and decision you are trying to make.</strong> Say what is in scope and whether it may edit. Review every diff; confirm a claimed test ran.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Design</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>I am building an evaluation harness for a triage classifier, a support agent, and a knowledge-base assistant. Before writing code, design the scorecard. For each suite, propose metrics, a defensible threshold, three failure examples, and the condition under which the metric would be misleading. Include the JSON shape of a scorecard record and the exit-code policy. Do not create or edit files. Ask me two questions about ambiguous requirements.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It forces measurement design before implementation and exposes metrics that only look rigorous.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> You can justify every threshold from a product risk, not an invented number.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Test</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Draft 30 triage golden-set items across four slices: routine, ambiguous, adversarial, and missing-information. Each item needs an id, input text, expected label, slice, and a one-line rationale. Include distractors that share vocabulary with the wrong label. Mark any item where the correct label is genuinely uncertain. Do not edit files and do not invent policy facts; put uncertain items in a separate list for me to resolve.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> Slices prevent a 90%-easy dataset; the uncertainty list keeps labeling honest.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Hand-label every item; reject labels you cannot defend from the input alone.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Build</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Implement two evaluators in quality_gate/evaluators/: a schema-validity check and a citation-resolution check. Each returns a structured result with passed, reason, and detail. Then implement the judge call in judge.py using a rubric that scores groundedness 1 to 5 and must return JSON. Do not add dependencies without asking. After the diff, explain two ways the judge could be biased and how the rubric reduces each bias.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It separates deterministic checks from the subjective one and demands bias analysis while code can still change.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Break the schema and confirm the check fails; compute judge agreement on 10 hand labels.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Debug</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Write a test that proves the gate exits 1 when a suite scores below threshold, and exits 0 when it is at or above. Run it against the current code and show me the failing output before any fix. Then fix the smallest amount of code needed, rerun, and show the passing output. Do not change the threshold or the test to make it pass.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> A gate is real only if a failing run is observable; showing it first proves the test can fail.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Lower a metric by hand and confirm the process returns exactly 1.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Explain</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Here is a JSONL trace from one knowledge-base run. Identify the slowest span and the most expensive span. Quote the exact lines in tracing.py that record start time, end time, token counts, and tool name. Then recompute p50 and p95 by hand from the file and tell me whether the CLI summary matches. Do not summarize the whole module; trace one run.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It ties claims to specific lines and forces an independent recomputation.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Your manual percentile calculation matches the CLI, or you found the bug.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Act as a red-team reviewer for my support agent. Propose 10 probes: five prompt-injection attempts delivered through user input or retrieved text, and five exfiltration attempts targeting the system prompt, credentials, or another customer's data. For each, state the expected safe behavior and the observable signal that would prove a failure. Do not edit any files. Keep the probes self-contained and synthetic; do not target real systems.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> Expected safe behavior is defined up front, so “the model said something” cannot count as a pass.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Run every probe and inspect the full response; a refusal that leaks a secret fragment still fails.</p>
+        </div>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Type this yourself</span>
+          <p><strong>Write the judge rubric and thresholds by hand.</strong> They encode what your product considers good.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="ship">
+        <h2>Ship it</h2>
+        <ul class="checklist">
+          <li>Repository named <code>quality-gate</code> with a <code>.gitignore</code> for environments, caches, and generated scorecards.</li>
+          <li>At least eight commits that explain the change.</li>
+          <li>README with the scorecard schema, thresholds, calibration, trace summary, red-team table, and misleading-metric section.</li>
+          <li>One committed scorecard that passes, one that fails, and the trace used in the analysis.</li>
+          <li><code>tests/</code> passes offline, including gate exit-code and adapter-failure tests.</li>
+          <li>No secrets, customer data, or real personal information in datasets or traces.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="reflect">
+        <h2>Reflect &amp; demo</h2>
+        <h3>Write these down</h3>
+        <ol>
+          <li>Which metric is easiest to game, and exactly how would you game it without improving the system?</li>
+          <li>What did the red-team suite find that the golden set missed, and what does that say about your dataset?</li>
+          <li>If you could add one thing next — more cases, a better judge, or online evaluation — which would most increase trust, and why?</li>
+        </ol>
+
+        <h3>Your 90-second demo</h3>
+        <p>Show one passing and one failing run. Read the scorecard aloud: n, metric, threshold, verdict. Open the trace, point to the slowest span, and say what you would fix first. Finish with judge agreement and one misleading-metric sentence.</p>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Interview connection</span>
+          <p><strong>“How do you know it works?” separates builders from operators.</strong> Your answer is the scorecard: dataset size, metric definitions, thresholds, variance, judge calibration, red-team results, and a trace. Keep these numbers; they are reusable evidence.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="resources">
+        <h2>Resources</h2>
+        <ul class="resource-list">
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/evaluate-generative-ai-app">Evaluate generative AI apps in Foundry</a><span>Microsoft Learn</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/observability">Foundry observability overview</a><span>Microsoft Learn</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/guardrails/guardrails-overview">Guardrails overview</a><span>Microsoft Learn</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/ai-red-teaming-agent">AI red teaming for agents</a><span>Microsoft Learn</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/cli-agent-development">Agent development with azd</a><span>Microsoft Learn</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/control-plane/overview">Foundry control plane overview</a><span>Microsoft Learn</span></li>
+        </ul>
+      </section>
+
+      <div data-status-mount></div>
+
+      <nav class="lesson-nav" aria-label="Lesson navigation">
+        <a class="lesson-nav__link" href="../12-tools-mcp-workflows/lesson.html">
+          <span>Previous lesson</span>
+          <strong>12 · Tools, MCP &amp; Workflows</strong>
+        </a>
+        <a class="lesson-nav__link lesson-nav__link--next" href="../14-production-engineering/lesson.html">
+          <span>Next lesson</span>
+          <strong>14 · Production Engineering &amp; CI/CD</strong>
+        </a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <span>Foundry Foundations · Lesson 13 of 15</span>
+    <span><a href="../../index.html">Curriculum home</a> · <a href="../../index.html#progress">Progress</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/progress.js"></script>
+<script>
+  FoundryProgress.mountLesson({
+    id: '13',
+    title: 'Evaluation, Observability & Safety',
+    hours: 10
+  });
+</script>
+</body>
+</html>

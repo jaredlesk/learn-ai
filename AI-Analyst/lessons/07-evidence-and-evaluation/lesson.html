@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en" data-lesson-id="07" data-lesson-hours="10">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 07 · Evidence &amp; Evaluation Design · From Opportunity to Pilot</title>
+<meta name="description" content="Design the evidence for a Harborline AI pilot: baseline, business and model metrics, guardrails, a 20-case test set, thresholds, and kill criteria before the pilot starts.">
+<link rel="icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body class="phase-3">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand__mark" aria-hidden="true">A</span>
+      <span>From Opportunity to Pilot</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="../../index.html#pathway">Pathway</a>
+      <a href="../../index.html#schedule">Schedule</a>
+      <a href="../../index.html#lessons">Modules</a>
+      <a href="../../index.html#setup">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="lesson-shell">
+
+  <header class="lesson-hero phase-3">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="../../index.html">Curriculum</a> <span>/</span>
+        <span>Phase 3 · Validate</span> <span>/</span>
+        <span>Module 07</span>
+      </div>
+      <div class="lesson-hero__meta">
+        <span class="phase-tag">Phase 3 · Validate</span>
+        <span class="pill">10 hours</span>
+        <span class="status-chip" data-lesson-chip>Not started</span>
+      </div>
+      <h1>Evidence &amp; Evaluation Design</h1>
+      <p class="lede">A pilot is not a demo that runs longer. It is an instrument for producing a decision: did the workflow improve the business outcome without breaking something else? This module teaches you to define the baseline, the test set, the thresholds, and the kill criteria before anyone sees a demo.</p>
+      <div class="lesson-hero__facts">
+        <div><span>Artifact</span><strong>Evaluation &amp; pilot plan</strong></div>
+        <div><span>Case</span><strong>Harborline Logistics</strong></div>
+        <div><span>Decision</span><strong>What would prove the pilot worked — and what would prove it failed?</strong></div>
+        <div><span>Prerequisites</span><strong>Module 06 blueprint</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap lesson-layout">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#why">Why this module exists</a></li>
+        <li><a href="#model">The evaluation model</a></li>
+        <li><a href="#concepts">Key concepts</a></li>
+        <li><a href="#foundry">Where Foundry fits</a></li>
+        <li><a href="#check">Check your understanding</a></li>
+        <li><a href="#project">Project: evaluation and pilot plan</a></li>
+        <li><a href="#agent">Working with your AI analyst</a></li>
+        <li><a href="#ship">Ship it</a></li>
+        <li><a href="#reflect">Reflect &amp; defend</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ol>
+    </aside>
+
+    <article class="lesson-body">
+
+      <!-- ================================================================ -->
+      <section id="why">
+        <h2>Why this module exists</h2>
+        <p>The 2025 Harborline chatbot had no baseline, no test set, no citation check, and no kill criteria. It was judged on whether people liked the demo. Drivers disliked it, but the contract was signed, and the company paid for a year because nobody had defined failure in advance. If the success criterion is “people like it,” any pilot can pass; if the failure criterion is undefined, no pilot can be stopped.</p>
+        <p>The 2026 customs RPA tells a subtler story. The headline was a 12% reduction in manual entry. That number was real. But the automation broke whenever a form changed, and no reliability guardrail was in the pilot plan. The team had proved a productivity number while the process became more fragile. A single metric can be true and still hide the failure that matters.</p>
+        <p>This module is the antidote to both. You will design the evidence before the pilot: a measured baseline, three business metrics, two model metrics, two guardrail metrics, a sliced 20-case test set, pass/fail thresholds, a sample and duration, a weekly readout, and kill criteria agreed before launch. You will be able to say, in advance, “here is what would prove it worked, here is what would prove it failed, and here is when we stop.”</p>
+        <p>In an internship, this is the skill that separates an analyst from a demo operator. Executives have seen demos, not a pilot that could fail cleanly. When you bring a pre-registered plan with a baseline and a kill date, you are not asking for trust; you are offering a decision they can make with evidence.</p>
+
+        <div class="callout callout--why">
+          <span class="callout__label">The one idea</span>
+          <p><strong>A pilot is an evidence-generating instrument, not a demo.</strong> Its job is to produce a scale, extend, or stop decision. If the pilot cannot fail, it cannot prove anything. Define the baseline and the kill criteria before the first user sees the tool.</p>
+        </div>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What you will be able to do</span>
+          <p>You will build a three-layer metric tree, design a synthetic 20-case test set with slices, set pass and fail thresholds with rationales, scope a 12-week single-region pilot, specify the instrumentation, and write the weekly readout and kill criteria. That plan is what a CFO and a process owner can approve.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="model">
+        <h2>The evaluation model: three layers and one decision</h2>
+
+        <blockquote>A pilot is an evidence-generating instrument: it exists to produce a decision, not a demo.</blockquote>
+
+        <p>The evaluation stack has three layers, and a credible plan uses all three. <strong>Business metrics</strong> answer whether the workflow improved the outcome the company cares about. <strong>Model metrics</strong> answer whether the AI step behaves well enough to trust. <strong>Guardrail metrics</strong> answer whether the improvement broke something else — rework, customer satisfaction, safety, privacy, or handle time. Model quality is necessary but not sufficient. The business outcome is the point.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Layer</th><th>Question it answers</th><th>O1 examples</th><th>If it is missing</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Business metrics</strong></td><td>Did the workflow improve the outcome?</td><td>Tier 1 proactive update rate; median time to first update; dispatcher handle time</td><td>The pilot proves model accuracy, not value</td></tr>
+              <tr><td><strong>Model metrics</strong></td><td>Does the AI step behave well enough to trust?</td><td>Severity classification accuracy; source-grounding rate for draft claims</td><td>A good demo hides systematic errors</td></tr>
+              <tr><td><strong>Guardrail metrics</strong></td><td>Did the change break something else?</td><td>Rework rate; CSAT</td><td>The pilot improves one number while damaging another</td></tr>
+              <tr><td><strong>Cross-cutting audit check</strong> <span class="muted">(not a fourth metric layer)</span></td><td>Did the required human sign-off and trace happen?</td><td>O1: dispatcher approval before send, with a trace; O2: field-level extraction accuracy, specialist sign-off on every tariff code, page citations</td><td>A regulated output bypasses review or cannot be reconstructed</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="diagram" role="img" aria-label="Pilot evidence sequence: baseline, hypothesis, test set, pilot, weekly readout, decision">
+          <div class="flow">
+            <div class="flow__node flow__node--data"><strong>Baseline</strong><span>Measure the current process the same way you will measure the pilot.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>Hypothesis</strong><span>A falsifiable statement with a population, a change, and a threshold.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>Test set</strong><span>20 cases with slices and a human-reviewed expected behavior.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--model"><strong>Pilot</strong><span>12 dispatchers, Pacific Northwest, 12 weeks, live workflow.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>Weekly readout</strong><span>Business, model, guardrail, adoption, incidents, decision log.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--end"><strong>Decision</strong><span>Scale, extend, or stop — against pre-agreed thresholds.</span></div>
+          </div>
+        </div>
+
+        <h3>Baseline first, and measure it the same way</h3>
+        <p>The case pack gives O1 a baseline: 1,200 exceptions a day on average, a 47-minute median first update against a 30-minute Tier 1 SLA, 22% rework, 4.1 CSAT, and $18 fully loaded cost per exception. Those are credible starting points, not all measured the same way. Karen Liu challenges the $18 because it may omit rework and customer-service time. Marcus estimates that about 40% of exception shipments get a proactive update before the customer calls, but that is an estimate, and Elena believes the company promises more. Treat both as claims to verify, not facts to repeat.</p>
+        <p>Before launch, measure the baseline for the pilot population using the same timestamp, tier filter, and rework definition you will use during the pilot. If the baseline is wrong, every comparison is wrong. A short baseline period is usually enough to establish the rate and expose the definition gaps; if it is not, extend the baseline rather than start the clock on a guess.</p>
+
+        <h3>Model quality is necessary, not sufficient</h3>
+        <p>A model can be 90% accurate overall and still fail on the Tier 1 cases it misses. That is why per-slice results matter. Report accuracy for Tier 1 and Tier 2, reefer and dry, day and night, and exception type. Report the citation rate for Tier 1 drafts separately, because a missing citation on a customer-facing update is a control failure, not a quality score. A model metric that averages away the cases you care about is a comfort, not evidence.</p>
+        <p>LLM-as-judge is useful for scale, but it has bias: it tends to reward fluent, confident answers and can miss a subtle factual error. Use it to triage a larger sample, then calibrate it against human-reviewed cases. The human-reviewed set is the reference; the judge is an instrument that must be checked. If you cannot explain how the judge was calibrated, you do not have a model metric — you have an opinion with a number.</p>
+
+        <h3>Thresholds, sample, duration, kill criteria</h3>
+        <p>A threshold is a pre-agreed line between pass and fail. It should be specific enough that two readers of the weekly readout reach the same conclusion. For O1, a primary threshold might be “Tier 1 proactive update rate at or above 80% by week 12,” with a kill line at “below 55% at week 6” <code>[assumption]</code>: the kill line is a judgment to be agreed with the sponsor and process owner, and validated against the pre-launch baseline. The target comes from the O1 hypothesis.</p>
+        <p>The pilot scope is the Pacific Northwest, 12 dispatchers, and 12 weeks. The sample is every exception those dispatchers handle, with a pre-registered minimum Tier 1 count so the result is not a handful of anecdotes. Do not invent the sample size; ask the data team to query the region before launch and record the expected volume as an assumption. Duration should be long enough to cover day and night shifts and at least one peak-like week, and short enough that the sponsor can still make a decision.</p>
+
+        <h3>How to use the model</h3>
+        <ol>
+          <li><strong>Write the hypothesis as a falsifiable sentence.</strong> Name the population, the change, the metric, the threshold, and the window. “The pilot will improve the exception workflow” is not falsifiable.</li>
+          <li><strong>Define the baseline and the measurement.</strong> Use the same source, timestamp, filter, and definition for baseline and pilot. Record the definition, not just the number.</li>
+          <li><strong>Pick three business, two model, and two guardrail metrics.</strong> More metrics do not produce more evidence; they produce more arguments. Choose the ones that would change the decision.</li>
+          <li><strong>Build the 20-case test set with slices.</strong> Include clean cases, ambiguous cases, negative cases where no action is correct, and cases where the sources disagree. Get a human to write the expected behavior.</li>
+          <li><strong>Set pass, fail, and kill thresholds before launch.</strong> Write the rationale, the owner, and the weekly check. If a threshold has no rationale, it is a wish.</li>
+          <li><strong>Instrument the workflow and pre-register the readout.</strong> Log the timestamps, sources, edits, approvals, and outcomes. Agree the weekly readout format and the people who will attend before week one.</li>
+        </ol>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">The demo metric</span>
+          <p><strong>“The model is 92% accurate” is not a pilot result.</strong> It does not say which cases, against what ground truth, with what human review, or whether the business outcome moved. Accuracy is an input to the decision, not the decision.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="concepts">
+        <h2>Key concepts</h2>
+        <dl class="concept-grid">
+          <div class="concept">
+            <dt>Baseline</dt>
+            <dd>The measured current performance before the change, using the same definition you will use in the pilot. It is not a vendor benchmark or a remembered number.</dd>
+          </div>
+          <div class="concept">
+            <dt>Hypothesis</dt>
+            <dd>A falsifiable statement about a population, a change, a metric, a threshold, and a window. It is not a goal or a hope; it can be wrong in a way the pilot can detect.</dd>
+          </div>
+          <div class="concept">
+            <dt>Business metric</dt>
+            <dd>A measure of the outcome the business cares about: response time, rework, CSAT, cost per case. It is not a model score, and it must have a denominator and a source.</dd>
+          </div>
+          <div class="concept">
+            <dt>Model metric</dt>
+            <dd>A measure of the AI step's behavior: classification accuracy, extraction completeness, citation rate, latency. It is not the business outcome; it explains why the outcome moved or did not.</dd>
+          </div>
+          <div class="concept">
+            <dt>Guardrail metric</dt>
+            <dd>A measure that must not get worse while the primary metric improves: rework, CSAT, safety, privacy. It is not a secondary benefit; it is a condition of success.</dd>
+          </div>
+          <div class="concept">
+            <dt>Test set</dt>
+            <dd>A human-reviewed set of cases with expected or acceptable behavior, used to compare versions and expose failures. It is not the live queue, and it is not a demo script.</dd>
+          </div>
+          <div class="concept">
+            <dt>Slice</dt>
+            <dd>A subgroup reported separately: Tier 1 versus Tier 2, reefer versus dry, day versus night, exception type. It is not a filter to hide a weak result; it is how you find one.</dd>
+          </div>
+          <div class="concept">
+            <dt>Threshold</dt>
+            <dd>A pre-agreed line between pass and fail, with a rationale and an owner. It is not a target chosen after the result is known.</dd>
+          </div>
+          <div class="concept">
+            <dt>LLM-as-judge</dt>
+            <dd>Using a model to score outputs at scale. It is not ground truth; it must be calibrated against human-reviewed cases and checked for fluency and position bias.</dd>
+          </div>
+          <div class="concept">
+            <dt>Kill criterion</dt>
+            <dd>A pre-agreed condition that stops the pilot, with a date and an owner. It is not a failure of the team; it is the protection that makes the pilot worth funding.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="foundry">
+        <h2>Where this fits in Microsoft Foundry</h2>
+        <p>Foundry provides evaluation, tracing, monitoring, and red-teaming capabilities an engineering team can use to instrument the plan you design. The <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-overview">evaluation overview</a> and <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/observability">observability guidance</a> describe the mechanics; see the <a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">Foundry overview</a> and <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">capability map</a> for the platform vocabulary. They do not choose your metrics, thresholds, or kill criteria. That is your job.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Evaluation question</th><th>Foundry capability to discuss</th><th>Question to ask an engineer</th></tr></thead>
+            <tbody>
+              <tr><td>Can we run the 20-case test set consistently?</td><td>Foundry Evaluations; evaluation datasets</td><td>How is the dataset versioned, and can we rerun the same cases after every change?</td></tr>
+              <tr><td>Is the draft grounded in the sources?</td><td>Groundedness evaluators; Foundry IQ citations</td><td>Does the evaluator check the citation, or only the style of the answer?</td></tr>
+              <tr><td>Does the model fail safely?</td><td>Safety evaluators; AI Red Teaming Agent</td><td>What adversarial cases are in scope, and who reviews the findings?</td></tr>
+              <tr><td>Can we trace a recommendation to its source?</td><td>Foundry Observability; traces</td><td>Are model calls, retrievals, tool calls, and human edits all in one trace?</td></tr>
+              <tr><td>Can we monitor the live pilot?</td><td>Foundry Observability; monitoring</td><td>What is sampled, how often, and who gets the alert at 2 a.m.?</td></tr>
+              <tr><td>Is the judge calibrated?</td><td>Evaluation comparison; human review outside the platform</td><td>How many human-reviewed cases back the judge, and how do you measure agreement?</td></tr>
+              <tr><td>What does a draft cost in latency and tokens?</td><td>Usage and latency telemetry</td><td>What is the p95 latency, and how does it change at peak volume?</td></tr>
+              <tr><td>Can we compare two configurations?</td><td>Evaluation runs and comparison</td><td>What is held constant, and what would make the comparison invalid?</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--foundry">
+          <span class="callout__label">The analyst designs the evidence; the engineer instruments it</span>
+          <p><strong>You do not run the evaluation platform in this module.</strong> You specify the test set, the metric definitions, the thresholds, the slices, the sample, the readout, and the kill criteria. The engineer makes the traces and evaluation runs reproducible. If the platform can produce a beautiful dashboard but the baseline is undefined, the dashboard is decoration.</p>
+        </div>
+
+        <p>Read <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-overview">Evaluation in Microsoft Foundry</a> for the vocabulary of datasets, evaluators, and runs, and <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/ai-red-teaming-agent">AI Red Teaming Agent</a> for how adversarial testing fits the guardrail layer. Use them to ask better questions, not to claim untested capability.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="check">
+        <h2>Check your understanding</h2>
+        <p>Answer these before you write the plan. If you cannot answer one, reread the section rather than asking an agent for the answer.</p>
+        <div class="quiz">
+          <details>
+            <summary>1. Why is a baseline required before a pilot?</summary>
+            <p>Without a baseline there is no comparison, so “improvement” is an opinion. The baseline must be measured with the same definition, source, and population as the pilot metric; otherwise the comparison is invalid even if both numbers are real.</p>
+          </details>
+          <details>
+            <summary>2. What are the three layers of the evaluation stack?</summary>
+            <p>Business metrics (did the outcome improve?), model metrics (does the AI step behave well enough?), and guardrail metrics (did something else get worse?). A plan with only model metrics cannot prove value; a plan with only business metrics cannot explain why.</p>
+          </details>
+          <details>
+            <summary>3. Why do per-slice results matter more than an overall average?</summary>
+            <p>An overall average can hide a failure on the cases that matter most. A model can be 90% accurate overall and still miss Tier 1 customers, reefer loads, or night-shift exceptions. Slices expose where the risk concentrates.</p>
+          </details>
+          <details>
+            <summary>4. What is the risk of using an LLM as a judge?</summary>
+            <p>It has bias: it can reward fluent or confident answers, miss subtle factual errors, and drift from human judgment. It must be calibrated against a human-reviewed set, and the agreement rate must be reported. The judge is an instrument, not ground truth.</p>
+          </details>
+          <details>
+            <summary>5. What makes a kill criterion different from a target?</summary>
+            <p>A target is what success looks like; a kill criterion is the condition under which the pilot stops, with a date and an owner. It is agreed before launch so that stopping is a decision, not a negotiation after the results are known.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="project">
+        <h2>Project: the evaluation and pilot plan</h2>
+
+        <h3>Scenario</h3>
+        <p>Elena Ruiz will approve a single-region pilot only if she can see how it will be judged. Karen Liu will fund it only if the baseline and the unit economics are credible. You have the Module 06 blueprint: read-only, dispatcher reviews and sends, no write-back to the TMS. Now design the evidence that would make the pilot worth running — and the evidence that would stop it.</p>
+        <p>You will produce an evaluation and pilot plan for the chosen opportunity. The default is <strong>O1 — exception triage and response copilot</strong>: Pacific Northwest, 12 dispatchers, 12 weeks. If Module 06 chose another opportunity, keep the structure and use the equivalent baseline from the case pack.</p>
+
+        <h3>What you will produce</h3>
+        <p>A five-to-seven-page evaluation and pilot plan, a 20-case synthetic test set, and a source and assumption log. The artifacts live in <code>project/evaluation-plan.md</code> and <code>project/test-set.md</code>. Start from <a href="project/TEMPLATE.md"><code>project/TEMPLATE.md</code></a> and check your work against <a href="project/RUBRIC.md"><code>project/RUBRIC.md</code></a>.</p>
+
+        <pre><code>project/
+├── README.md
+├── evaluation-plan.md       # the plan
+├── test-set.md              # 20 synthetic cases and expected behavior
+├── sources.md               # every number traced to a case source
+└── assumptions.md           # every threshold or belief not yet verified</code></pre>
+
+        <h3>Requirements</h3>
+        <div class="req">
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A falsifiable hypothesis and a measured baseline.</strong><p>Name the population, the change, the metric, the threshold, and the window. State the baseline value, its source, and how it will be measured for the pilot population before launch. Treat the 40% proactive-update estimate as contested.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Three business, two model, and two guardrail metrics.</strong><p>Each metric has a definition, a denominator, a source, a baseline, a target or threshold, an owner, and a reporting cadence. No metric without a source.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A 20-case synthetic test set with slices.</strong><p>Cover Tier 1 and Tier 2, reefer and dry, day and night, exception type, conflicting sources, missing data, and negative cases where no action is correct. Each case has the expected behavior and the failure condition.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Pass, fail, and kill thresholds.</strong><p>Each threshold has a rationale, a check date, and an owner. Include the “what would make us stop early” table. The kill criteria must be agreed with the sponsor and process owner before launch.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A pilot design with scope, sample, and duration.</strong><p>Pacific Northwest, 12 dispatchers, 12 weeks. Define the comparison, the inclusion and exclusion rules, the sample, and the pre-registered minimum number of Tier 1 cases. Label any estimated volume as <code>[assumption]</code>.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Instrumentation, roles, and a weekly readout.</strong><p>Specify the timestamps, traces, edit and approval logs, test-set runs, and incident log. Name who attends the weekly readout, what they see, and who owns the decision.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>Per-slice thresholds.</strong><p>Set separate expectations for Tier 1 and Tier 2, reefer and dry, day and night, and at least two exception types. Explain why a slice matters and what you would do if it fails while the overall metric passes.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>A pre-registration and sensitivity table.</strong><p>Write a one-page pre-registration signed by Elena and Tasha with the metrics, thresholds, sample, and kill date. Add a sensitivity table showing how the decision changes if the baseline is 30% rather than 40%, adoption is 6 of 12, or rework lands at 26% <code>[assumption]</code>: illustrative stress values to replace with the pilot's agreed thresholds.</p></div>
+          </div>
+        </div>
+
+        <h3>Milestones</h3>
+        <ul class="timeline">
+          <li><span class="timeline__time">0:45</span><strong>Re-read the blueprint.</strong> Mark the outcome, the human check, and the failure modes the evaluation must test. Open the case metrics.</li>
+          <li><span class="timeline__time">1:00</span><strong>Write the hypothesis.</strong> Name the population, change, metric, threshold, and window. If it cannot be wrong, rewrite it.</li>
+          <li><span class="timeline__time">1:15</span><strong>Build the baseline table.</strong> Extract every relevant number with its source, definition, and confidence. Mark the contested ones.</li>
+          <li><span class="timeline__time">1:30</span><strong>Design the 20-case test set.</strong> Write the cases, the slices, the expected behavior, and the failure condition. Keep it synthetic.</li>
+          <li><span class="timeline__time">1:30</span><strong>Set the metric tree and thresholds.</strong> Three business, two model, two guardrail. Add pass, fail, and kill lines with rationales.</li>
+          <li><span class="timeline__time">1:15</span><strong>Design the pilot.</strong> Scope, sample, duration, comparison, roles, instrumentation, and weekly readout.</li>
+          <li><span class="timeline__time">1:00</span><strong>Red-team the plan.</strong> Run the CFO and quality-lead review. Find the metric that can be gamed and the slice that is missing.</li>
+          <li><span class="timeline__time">0:45</span><strong>Add the stop-early table.</strong> Write the kill criteria, the trigger, the owner, and the date. Make it executable.</li>
+          <li><span class="timeline__time">1:00</span><strong>Package and read out.</strong> Final proofread, source and assumption logs, and a 90-second readout for Elena and Karen.</li>
+        </ul>
+
+        <h3>Acceptance criteria</h3>
+        <ul class="checklist">
+          <li>The hypothesis names a population, a change, a metric, a threshold, and a window, and could be falsified.</li>
+          <li>The baseline table gives a value, source, definition, and confidence for each metric; contested numbers are labeled.</li>
+          <li>The plan has three business metrics, two model metrics, and two guardrail metrics, each with a definition and owner.</li>
+          <li>The 20-case test set covers Tier 1/2, reefer/dry, day/night, exception type, conflicting sources, missing data, and negative cases.</li>
+          <li>Every threshold has a rationale, a check date, and an owner; kill criteria are pre-agreed.</li>
+          <li>The pilot scope is Pacific Northwest, 12 dispatchers, 12 weeks, with inclusion rules and a sample plan.</li>
+          <li>Instrumentation covers timestamps, traces, edits, approvals, test-set runs, and incidents; the weekly readout has a named owner.</li>
+          <li>No real personal data; every number is sourced or labeled <code>[assumption]</code>; no vendor names appear.</li>
+        </ul>
+
+        <h3>Proof it works</h3>
+        <p>A strong plan reads like this excerpt (not a full answer):</p>
+        <div class="callout callout--tip">
+          <span class="callout__label">Example evaluation excerpt</span>
+          <p><strong>Hypothesis:</strong> In the Pacific Northwest, 12 dispatchers using a draft-only exception copilot will raise the Tier 1 proactive-update rate from a measured baseline to at least 80% by week 12, without rework above 24% or CSAT below 4.1. <strong>Baseline to verify:</strong> 1,200 exceptions/day company-wide; 47-minute median first update; 30-minute Tier 1 SLA; 22% rework; 4.1 CSAT; $18 cost per exception; ~40% overall proactive updates (Marcus estimate, contested; Tier 1 measured separately). <strong>Primary metric:</strong> Tier 1 proactive-update rate, measured from TMS exception timestamp to outbound message timestamp. <strong>Guardrails:</strong> rework ≤24% [assumption: 2-point tolerance over the 22% baseline, agreed with Tasha]; CSAT ≥4.1. <strong>Model metrics:</strong> severity classification ≥90% <code>[assumption]</code> on the 20-case test set, set with Tasha and the quality lead, with no Tier 1 critical miss; full source grounding for ETA claims in Tier 1 drafts. <strong>Kill:</strong> primary rate below 55%, rework above 26% for two consecutive weeks, any unapproved customer send, or adoption below 6 of 12 dispatchers by week 4 <code>[assumption]</code>: kill thresholds agreed with Elena and Tasha before launch and validated against the pre-launch baseline.</p>
+        </div>
+        <p>Notice what the excerpt does not do: it does not claim success or hide the contested baseline. It gives the sponsor a decision rule that can produce a “stop” as easily as a “scale.”</p>
+
+        <h3>If you get stuck</h3>
+        <ul>
+          <li><strong>You cannot find a baseline.</strong> That is an evidence gap, not a reason to invent one. Name the gap, propose a short measurement, and do not start the pilot clock until it is closed.</li>
+          <li><strong>You have too many metrics.</strong> Keep the three business metrics that would change the funding decision and the two guardrails that would stop a scale. Move the rest to the weekly appendix.</li>
+          <li><strong>Your test set is all clean cases.</strong> Add the ones the case pack makes hard: conflicting ETA sources, a rotated scan, a missing reference number, a Tier 2 customer who should not get an update, a resolved exception still in the queue.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="agent">
+        <h2>Working with your AI analyst</h2>
+        <p>You will use an AI assistant as an analyst's apprentice: to frame the evaluation question, extract baselines, challenge the metric choice, draft the plan, build the sensitivity model, and review it as a CFO and a quality lead. You are still responsible for the evidence. Every prompt below has a source boundary and a verification step because an AI analyst that invents a baseline is worse than no analyst at all.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Before you prompt</span>
+          <p><strong>Give the assistant the case pack and your plan, not a vague request.</strong> Tell it which files are in scope, whether it may edit, and that it must label missing data as <code>[assumption]</code>. Do not paste real customer, driver, or employee data into any tool. This case is synthetic; keep it that way.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Frame</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Act as Karen Liu, Harborline's CFO. I am proposing a 12-week, single-region pilot for [opportunity]. Ask me ten questions that test whether this pilot can produce a decision: the baseline, the primary metric, the guardrails, the sample, the duration, the cost, the kill criteria, and what I would stop doing. Do not propose a model or a vendor. Do not invent data or case facts. If a number is missing, label it [assumption] and tell me how to validate it. End with the one missing element that would make you refuse to fund the pilot.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It turns the evaluation into a funding interrogation and surfaces the missing evidence before the plan is written, not after the pilot fails.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each question should map to a section of the plan. If an answer is not in the case pack, it is an assumption or an open question, not a fact.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Research</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Using only the Harborline case pack files process-notes.md, company-brief.md, interview-transcripts.md, opportunity-longlist.md, example-evidence.md, and stakeholders.md, extract every baseline and metric relevant to O1 exception triage. Return a table: metric, value, definition, source file and section, type (fact / estimate / opinion), confidence, and contradiction. Then return a source log with one row per claim: claim, file, section or quote, and accessed date. Do not add any fact that is not in the files. Do not invent data. If a number is missing, mark it [assumption] with a validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It forces the baseline to be assembled from named sources and separates facts from estimates, which is exactly where the 40% and $18 claims need care.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Pick five rows and open the cited file. If the number or quote is not there, reject the table and rerun with a stricter instruction.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Challenge</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Argue against my evaluation plan. Show me five ways this pilot could pass while the business fails: a metric that can be gamed, a baseline that is not comparable, a test set that leaks into the live cases, an LLM judge that rewards fluent wrong answers, and a guardrail that misses the real harm. Each argument must reference a specific Harborline case fact or a line in the attached plan. Rank them by how likely they are to make the pilot's conclusion wrong. Then state the evidence that would change your mind. Do not invent data. Label any missing number [assumption] with a validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It attacks the validity of the evidence, not just the model, which is the failure mode a pilot most often hides.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> At least one argument should make you change a metric definition or add a slice. If all five are easy to dismiss, the prompt was too gentle.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Draft</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Draft an evaluation and pilot plan for O1 exception triage using this structure: hypothesis; baseline; metric tree (three business, two model, two guardrail); 20-case test set with slices; pass/fail/kill thresholds; pilot scope (Pacific Northwest, 12 dispatchers, 12 weeks); sample and duration; instrumentation; roles; weekly readout; stop-early table. Use only the attached blueprint, test set, and case pack. Every number must carry a source tag; every missing number must be labeled [assumption] with a validation step. Do not name a model or a commercial vendor. Do not invent data. Do not present the ~40% proactive-update estimate as fact. After the draft, list the five thresholds you are least confident in.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> The required structure prevents a metrics dump, and the final list exposes the thresholds that need stakeholder agreement.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Trace every baseline and threshold to the source log or the assumption log. If a threshold has no rationale, rewrite it.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Model</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Build a metric tree and a threshold sensitivity table for the attached pilot plan. Show how the scale/stop decision changes if the proactive-update baseline is 30% rather than 40%, if adoption is 6 of 12 dispatchers rather than 12, if rework lands at 24% versus 26%, and if the Tier 1 test-set accuracy is 85% rather than 90%. Treat these as illustrative stress values, not case facts, and label each [assumption] with a validation method in the output. Mark which inputs are facts, estimates, or assumptions. Identify the single input that flips the decision. Do not invent data. If a value is missing, label it [assumption] and say how to validate it. Do not recommend a vendor or a model.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It tests whether the pilot conclusion is robust or an artifact of one optimistic assumption, which is what a CFO will ask in the first ten minutes.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Recompute one scenario by hand. If the decision does not change under a plausible bad case, the plan may be measuring too little.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Review this evaluation plan as Karen Liu, the CFO, and a quality lead in the same room. Mark: (1) the metric that can be gamed, (2) the threshold with no rationale, (3) the slice that is missing, (4) the kill criterion that comes too late, and (5) the claim with no source. Return a five-item rewrite list ordered by impact. Then argue against the plan: what would you cut, what would you add, and what would make you approve it? Do not rewrite the plan for me. Do not invent data. Label any missing number [assumption] with a validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It combines the funding and quality perspectives, which is where metric gaming and late kill criteria are usually caught. The “what would make you approve” clause forces a constructive standard.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each critique should point to a metric, threshold, or section. If it could apply to any pilot, it is not specific enough.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="ship">
+        <h2>Ship it</h2>
+        <ul class="checklist">
+          <li><code>project/evaluation-plan.md</code> opens with a falsifiable hypothesis and the decision it supports.</li>
+          <li>The baseline table gives a value, definition, source, and confidence for every metric; contested numbers are labeled.</li>
+          <li>The plan has three business metrics, two model metrics, and two guardrail metrics, each with an owner and cadence.</li>
+          <li><code>project/test-set.md</code> has 20 synthetic cases with slices, expected behavior, and failure conditions.</li>
+          <li>Every threshold has a rationale, a check date, and an owner; kill criteria are pre-agreed and dated.</li>
+          <li>The pilot scope is Pacific Northwest, 12 dispatchers, 12 weeks, with inclusion rules and a sample plan.</li>
+          <li>Instrumentation covers timestamps, traces, edits, approvals, test-set runs, and incidents; the weekly readout has an owner.</li>
+          <li><code>project/sources.md</code> and <code>project/assumptions.md</code> are complete; no real personal data or vendor names appear.</li>
+        </ul>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What good looks like</span>
+          <p><strong>A pilot that can fail on purpose.</strong> A good plan names the baseline, the primary metric, the guardrails, the test set, the sample, and the kill line before launch. A reader can predict what the week-12 readout will say under three different outcomes — and knows which one triggers a stop. That is evidence design.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="reflect">
+        <h2>Reflect &amp; defend</h2>
+        <h3>Questions a stakeholder will ask</h3>
+        <ol>
+          <li>What is the baseline, how was it measured, and how do you know it is comparable to the pilot?</li>
+          <li>Which metric decides success, and why that one instead of the model's accuracy?</li>
+          <li>What are the guardrails, and what happens if one of them fails while the primary metric passes?</li>
+          <li>Does the test set include the cases that actually hurt — Tier 1, reefer, night shift, conflicting sources?</li>
+          <li>How will you know the model is wrong in production, and who responds?</li>
+          <li>What would make you stop early, and who has the authority to stop it?</li>
+          <li>What will you do with the result — scale, extend, or stop — and when?</li>
+        </ol>
+
+        <h3>Your 90-second readout</h3>
+        <p>Record yourself or present to a friend. Cover: the hypothesis, the baseline, the primary metric, the two guardrails, the test-set slices, the pilot scope, and the kill criterion. Do not read the plan aloud. Practice saying “the pilot will stop if…” without softening it. A kill criterion you cannot say out loud is not one you will enforce.</p>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Interview connection</span>
+          <p><strong>“How would you know it worked?” is the question that separates analysts from enthusiasts.</strong> Most candidates talk about accuracy. You can talk about the baseline, the business metric, the guardrail, the test set, and the kill date. That answer shows you can protect an organization from a bad pilot — which is often more valuable than enthusiasm for a good one.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="resources">
+        <h2>Resources</h2>
+        <ul class="resource-list">
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-overview">Evaluation in Microsoft Foundry</a><span>Microsoft Learn · 15 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/observability">Observability in generative AI</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/ai-red-teaming-agent">AI Red Teaming Agent</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">What is Microsoft Foundry?</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI Risk Management Framework</a><span>NIST · reference</span></li>
+          <li><a href="https://oecd.ai/en/ai-principles">OECD AI Principles</a><span>OECD · 10 min</span></li>
+          <li><a href="../../case-pack/rubrics.md">Harborline assessment rubrics</a><span>Local · 15 min</span></li>
+          <li><a href="../../case-pack/example-evidence.md">Example evidence: weak vs. strong</a><span>Local · 15 min</span></li>
+        </ul>
+      </section>
+
+      <div data-status-mount></div>
+
+      <nav class="lesson-nav" aria-label="Module navigation">
+        <a class="lesson-nav__link" href="../../index.html">
+          <span>Back to</span>
+          <strong>Curriculum overview</strong>
+        </a>
+        <a class="lesson-nav__link lesson-nav__link--next" href="../08-cost-and-value/lesson.html">
+          <span>Next module</span>
+          <strong>08 · Cost, Value &amp; Operating Model</strong>
+        </a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <span>From Opportunity to Pilot · Module 07 of 13</span>
+    <span><a href="../../index.html">Curriculum home</a> · <a href="../../index.html#progress">Progress</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/progress.js"></script>
+<script>
+  AnalystProgress.mountLesson({
+    id: '07',
+    title: 'Evidence & Evaluation Design',
+    hours: 10
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en" data-lesson-id="05" data-lesson-hours="10">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 05 · Solution Patterns &amp; Composition · From Opportunity to Pilot</title>
+<meta name="description" content="Choose the simplest AI solution pattern that satisfies a business decision, design the human check, and justify why rules, RPA, or a human-only process is not enough.">
+<link rel="icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body class="phase-2">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand__mark" aria-hidden="true">A</span>
+      <span>From Opportunity to Pilot</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="../../index.html#pathway">Pathway</a>
+      <a href="../../index.html#schedule">Schedule</a>
+      <a href="../../index.html#lessons">Modules</a>
+      <a href="../../index.html#setup">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="lesson-shell">
+
+  <header class="lesson-hero phase-2">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="../../index.html">Curriculum</a> <span>/</span>
+        <span>Phase 2 · Define</span> <span>/</span>
+        <span>Module 05</span>
+      </div>
+      <div class="lesson-hero__meta">
+        <span class="phase-tag">Phase 2 · Define</span>
+        <span class="pill">10 hours</span>
+        <span class="status-chip" data-lesson-chip>Not started</span>
+      </div>
+      <h1>Solution Patterns &amp; Composition</h1>
+      <p class="lede">The most expensive AI mistake is not a bad model. It is the wrong pattern: an agent for a retrieval problem, a chatbot for a knowledge-base problem, or a model for a decision a rule should make. This module teaches you to choose the simplest pattern that satisfies the decision — and to defend that choice.</p>
+      <div class="lesson-hero__facts">
+        <div><span>Artifact</span><strong>Pattern selection memo</strong></div>
+        <div><span>Case</span><strong>Harborline Logistics</strong></div>
+        <div><span>Decision</span><strong>Which pattern, and why not a simpler one?</strong></div>
+        <div><span>Prerequisites</span><strong>Module 04 portfolio</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap lesson-layout">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#why">Why this module exists</a></li>
+        <li><a href="#model">The pattern model</a></li>
+        <li><a href="#concepts">Key concepts</a></li>
+        <li><a href="#foundry">Where Foundry fits</a></li>
+        <li><a href="#check">Check your understanding</a></li>
+        <li><a href="#project">Project: pattern selection memo</a></li>
+        <li><a href="#agent">Working with your AI analyst</a></li>
+        <li><a href="#ship">Ship it</a></li>
+        <li><a href="#reflect">Reflect &amp; defend</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ol>
+    </aside>
+
+    <article class="lesson-body">
+
+      <!-- ================================================================ -->
+      <section id="why">
+        <h2>Why this module exists</h2>
+        <p>In 2025, Harborline launched a driver-support chatbot. The pitch was reasonable: 600 driver contacts a day, a policy knowledge base of 120 articles, and a language model that could answer instantly. The company connected the model to SharePoint and announced it. The chatbot answered 31% of policy questions incorrectly, cited no sources, told at least one driver the wrong per-diem rate, and was abandoned after six weeks. The invoice survived for a year.</p>
+        <p>The post-mortem blamed the model. The better diagnosis is the pattern. Drivers were asking policy questions whose answers lived in a knowledge base last reviewed in 2024, with contradictory articles and no citation structure. That is a <strong>retrieval-and-answer problem with a content problem</strong>. The team built a general assistant and skipped the unglamorous work: clean the knowledge, cite sources, define refusal, and escalate pay questions. No amount of agent orchestration fixes a knowledge base that is wrong.</p>
+        <p>The opposite failure is instructive. Harborline's 2026 customs RPA reduced manual entry by 12%, then broke whenever a form changed. The pattern was deterministic automation applied to documents that vary in layout, language, and completeness. Rules excel when the form is stable and the exception predictable; they fail when every packet differs. Pattern choice cuts both ways: too simple for the variation, or too complex for a stable decision.</p>
+        <p>The decision you will be able to make is concrete: for any opportunity, name the pattern, input, output, knowledge and tools, human check, and the simpler alternative you rejected — with a reason. In an internship, that is the difference between “we should build an agent” and “this is a classify-and-draft workflow with a human send step, and here is why an agent adds risk without adding value.” Teams will pitch agents. Your job is to ask what the decision actually requires.</p>
+
+        <div class="callout callout--why">
+          <span class="callout__label">The one idea</span>
+          <p><strong>Pattern before product.</strong> The simplest pattern that satisfies the decision wins. An agent is not a status symbol; it adds steps, tools, latency, and failure modes. If a workflow with one model call and a human review does the job, an agent is not an upgrade — it is an unrequested liability.</p>
+        </div>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What you will be able to do</span>
+          <p>You will classify an opportunity into one of the core patterns, explain the pattern's data and human requirements, name three ways it fails, and defend why a process change, a rules engine, RPA, classical ML, or a human-only process is not sufficient. That argument is the first half of a credible blueprint.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="model">
+        <h2>The pattern model: choose the shape before the product</h2>
+
+        <blockquote>A solution pattern is the shape of the work — what goes in, what comes out, what the model must know or do, and where the human stands — and you choose it before you choose a product.</blockquote>
+
+        <p>Business AI is seven shapes of work, each with a different input, output, data need, human role, failure mode, and cost driver. The shapes are not a maturity ladder: a copilot is not more advanced than a classifier, just a different answer. The goal is fit, not sophistication.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Pattern</th><th>Input → output</th><th>Data requirement · Harborline example</th><th>Human role</th><th>Typical failure</th><th>Cost driver</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Classify / triage</strong></td><td>Email, event, or case → label, priority, queue</td><td>Structured events plus unstructured email; a labeled severity taxonomy. Example: O1 exception severity; O6 work-order type; O11 invoice discrepancy.</td><td>Review high-severity labels; correct mislabels</td><td>Confident misprioritization; label imbalance</td><td>Model calls, human review, correction volume</td></tr>
+              <tr><td><strong>Extract / validate</strong></td><td>Documents → fields, citations, discrepancies</td><td>PDFs and scans; cross-document fields; page-level citations; no broker API. Example: O2 customs packet.</td><td>Approve tariff codes; correct fields</td><td>Confident extraction from a bad scan; silent omission</td><td>Document volume, page count, review time</td></tr>
+              <tr><td><strong>Summarize</strong></td><td>Long record → short brief with links to source</td><td>Long records; a must-not-omit fact list; source links. Example: O8 safety incidents; O12 executive brief.</td><td>Check that decision facts were not dropped</td><td>Plausible omission; lost nuance</td><td>Context length, review, legal exposure</td></tr>
+              <tr><td><strong>Retrieve / answer (RAG)</strong></td><td>Question + knowledge base → cited answer</td><td>A current, permissioned knowledge base; the policy base is stale from 2024. Example: O3 driver policy assistant.</td><td>Escalate pay, safety, and unclear answers</td><td>Stale or contradictory source; confident answer with no citation</td><td>Index freshness, retrieval quality, answer review</td></tr>
+              <tr><td><strong>Agentic workflow</strong></td><td>Goal + tools → multiple steps and actions</td><td>Scoped tools; read-only TMS and CRM; no write-back. Example: O1 only if it must act across systems; the pilot is read-only.</td><td>Approve any write; stop the loop</td><td>Compounding error; unbounded action; latency</td><td>Tool calls, retries, orchestration, oversight</td></tr>
+              <tr><td><strong>Copilot / assistant</strong></td><td>Human task → draft, explanation, navigation</td><td>The dispatcher's task context; source email and TMS evidence. Example: O1 dispatcher copilot; O4 as a feature of O1.</td><td>Edit and send; retains the decision</td><td>Second system to check; automation bias</td><td>Seat count, latency, change management</td></tr>
+              <tr><td><strong>Decision support</strong></td><td>Case + evidence → recommendation with uncertainty</td><td>Case evidence; decision criteria; an override path. Example: O1 priority recommendation; O11 dispute triage.</td><td>Decide with evidence; override</td><td>False precision; unclear basis</td><td>Evaluation, explanation, accountability</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>The longlist clarifies under this table. O2 is extraction plus validation, with a human owning the tariff classification because it is a legal determination. O3 is retrieval and answer with citations; its bottleneck is the stale 2024 knowledge base, not the model. O4 is not a separate product — it is a draft-and-workflow feature of O1. O8 is summarization under legal risk, which raises the bar for source fidelity and omission. O10 warehouse slotting and O11 invoice discrepancy are likely classical optimization, rules, or classical ML, not generative AI at all. Naming that is a success, not a failure.</p>
+
+        <h3>The selection sequence</h3>
+        <p>Pattern selection is a short interrogation, not a brainstorm. Start with the decision and work forward until only one shape survives.</p>
+
+        <div class="diagram" role="img" aria-label="Pattern selection sequence: decision, input, output, knowledge and tools, human check, and simplest pattern">
+          <div class="flow">
+            <div class="flow__node flow__node--start"><strong>1. Decision</strong><span>What choice does the output support, and what happens if it is wrong?</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>2. Input</strong><span>Structured event, document, email thread, question, or a mix?</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>3. Output</strong><span>Label, fields, summary, cited answer, draft, or an action?</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>4. Knowledge and tools</strong><span>Does it need documents, a system lookup, or the ability to change something?</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>5. Human check</strong><span>Who reviews, approves, corrects, or overrides — and when?</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--end"><strong>6. Pattern</strong><span>The lowest rung that satisfies steps 1–5.</span></div>
+          </div>
+        </div>
+
+        <p>Apply it to O1, the exception triage and response copilot. The decision is which exceptions need a proactive customer update, how urgently, and what the update should say. The input is a TMS exception event and a carrier email, plus customer tier and SLA from the CRM and the escalation SOP. The output is a severity label, a priority recommendation, a draft customer update, and a suggested next action. The knowledge is the escalation rules and customer-specific instructions; the tools are read-only lookups in the TMS and CRM. The human check is a dispatcher who reviews the evidence, edits the draft, and sends it. The pattern is <strong>classify + draft + workflow</strong>, with a human send step.</p>
+
+        <p>Why not an agent? Nothing in that description requires autonomous multi-step tool use. Adding a tool loop would add latency, new failure modes, and a security review without changing the decision. Why not a rules engine? The carrier email language and the urgency judgment vary too much, and the written rule (“high-value, high-priority, or more than two hours late”) is already applied inconsistently. Why not human-only? That is the baseline to beat, and the baseline is a 47-minute median first update against a 30-minute Tier 1 SLA.</p>
+
+        <h3>How to use the model</h3>
+        <ol>
+          <li><strong>Write the decision as an input → output sentence.</strong> If you cannot, the opportunity is still a theme.</li>
+          <li><strong>Name the dominant work.</strong> Is the hard part labeling, pulling fields, condensing, finding an answer, drafting, or choosing? That is your pattern candidate.</li>
+          <li><strong>List knowledge and tools separately.</strong> Documents and policies are knowledge. Lookups and writes are tools. A pattern with no tools rarely needs an agent.</li>
+          <li><strong>Place the human check before the consequence.</strong> If the output reaches a customer, a driver, a regulator, or a payment, the check must happen before send or commit.</li>
+          <li><strong>Name the simpler alternative and the evidence it fails.</strong> If you cannot say what breaks at the lower rung, you have not earned the higher one.</li>
+        </ol>
+
+        <h3>The agent test</h3>
+        <p>An agent earns its complexity only when the work genuinely requires multiple steps, at least one tool, and judgment about what to do next. “It would be cool if it could also…” is not a requirement. For Harborline, a read-only copilot that drafts and cites is enough. A later write to the TMS is a new decision with a new security review, not a reason to start with an agent.</p>
+
+        <p>Pattern fit is not model quality. A strong model in the wrong pattern produces confident wrong answers faster; a weaker model in the right pattern, with citations and a human check, can still be useful. The pattern decision comes first: it tells you what the demo must show.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">The agent trap</span>
+          <p><strong>An agent is a scope decision disguised as a technical one.</strong> Every tool you give it is a permission, every step is a failure point, and every loop is a latency and cost commitment. If the demo needs an agent to look impressive, the demo is measuring the wrong thing.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="concepts">
+        <h2>Key concepts</h2>
+        <dl class="concept-grid">
+          <div class="concept">
+            <dt>Pattern</dt>
+            <dd>The reusable shape of an AI solution: input, output, model role, knowledge, tools, and human check. It is not a product, a model, or a vendor.</dd>
+          </div>
+          <div class="concept">
+            <dt>Classify / triage</dt>
+            <dd>Assign a label, priority, or queue to a case. It is not a summary or a recommendation; the output is a bounded category, and the failure is a confident wrong priority.</dd>
+          </div>
+          <div class="concept">
+            <dt>Extract / validate</dt>
+            <dd>Pull fields from documents into a schema, compare values across sources, and cite the page. It is not classification; the high-stakes judgment stays with a human.</dd>
+          </div>
+          <div class="concept">
+            <dt>Summarize</dt>
+            <dd>Condense a record while preserving the facts a decision depends on, with links to the source. It is not “shorten until it fits”; omission is the failure mode.</dd>
+          </div>
+          <div class="concept">
+            <dt>Retrieve / answer (RAG)</dt>
+            <dd>Find relevant knowledge, then answer with citations and a refusal path. It is not a knowledge base; stale or contradictory content defeats it before the model speaks.</dd>
+          </div>
+          <div class="concept">
+            <dt>Agentic workflow</dt>
+            <dd>A model that plans and takes multiple steps with tools toward a goal. It is not a synonym for “better”; it is justified only when the work needs multiple tool steps and judgment.</dd>
+          </div>
+          <div class="concept">
+            <dt>Copilot / assistant</dt>
+            <dd>A human-facing helper that drafts, explains, or navigates while the human keeps the decision. It is not an autonomous worker; if it adds a tab or a second check, it is not helping.</dd>
+          </div>
+          <div class="concept">
+            <dt>Decision support</dt>
+            <dd>A recommendation with evidence, uncertainty, and an override, not an autonomous decision. It is not a prediction alone; the human must be able to see why and disagree.</dd>
+          </div>
+          <div class="concept">
+            <dt>Human check</dt>
+            <dd>A designed review, approval, correction, or escalation with authority, time, and information. It is not a disclaimer or a rubber stamp; automation bias is its main failure.</dd>
+          </div>
+          <div class="concept">
+            <dt>Simpler alternative</dt>
+            <dd>Process change, rules or RPA, classical ML, or human-only. It is not a straw man; the burden of proof sits with the more complex pattern.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="foundry">
+        <h2>Where this fits in Microsoft Foundry</h2>
+        <p>Microsoft Foundry is a platform for composing AI applications from models, agents, tools, and knowledge, with evaluation, observability, and governance around them. It is not a pattern selector. The <a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">Foundry overview</a> and the <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">product and capability map</a> describe what the platform can compose; your pattern decision determines which parts matter and which are unnecessary.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Business pattern or question</th><th>Foundry capability you may need</th><th>Question to ask an engineer</th></tr></thead>
+            <tbody>
+              <tr><td>Classify or triage a case</td><td>Foundry Models with structured output; Agent Service for orchestration</td><td>What labels exist, how balanced are they, and what happens when the model is unsure?</td></tr>
+              <tr><td>Extract and validate document fields</td><td>Foundry Models; document-processing pattern; human review</td><td>Can every extracted value cite the source page, and who corrects a wrong value?</td></tr>
+              <tr><td>Summarize a long record</td><td>Foundry Models; evaluation for groundedness</td><td>What must never be omitted, and how will we detect a plausible but wrong summary?</td></tr>
+              <tr><td>Answer from policy or knowledge</td><td>Foundry IQ — knowledge bases, agentic retrieval, citations</td><td>Is the knowledge current, who can see which documents, and what happens when retrieval misses?</td></tr>
+              <tr><td>Take multiple steps with tools</td><td>Foundry Agent Service; Toolbox / MCP; workflows</td><td>What can it change, what is the worst action, and who can stop it?</td></tr>
+              <tr><td>Assist a human in the workflow</td><td>Prompt or hosted agent; knowledge; tools; guardrails</td><td>Does it reduce work or add a second system? What does the human see when it is wrong?</td></tr>
+              <tr><td>Support a decision with evidence</td><td>Models, evaluation, observability, human approval</td><td>What is the cost of a wrong recommendation, and who is accountable?</td></tr>
+              <tr><td>Prove and govern the pattern</td><td>Foundry Evaluations; Observability; control plane</td><td>What is the test set, the threshold, and the audit trail?</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--foundry">
+          <span class="callout__label">The analyst composes and questions — not builds</span>
+          <p><strong>You are not provisioning a Foundry resource in this module.</strong> You are deciding which capability the pattern requires, what data and identity it touches, how it will be evaluated, and what the engineer must prove. The platform can provide models, retrieval, tools, evaluation, and tracing. It cannot tell you that the pattern is right, that the knowledge is current, or that a dispatcher will trust the draft. Those are your calls.</p>
+        </div>
+
+        <p>Read the overview before you use the capability names in a memo: <a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">What is Microsoft Foundry?</a> and the <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">product and capability map</a>. Then read the <a href="https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/ai-agent-design-patterns">AI agent orchestration patterns</a> guidance. Notice how often the guidance starts with a workflow, not an agent. That is the same discipline this module asks of you.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="check">
+        <h2>Check your understanding</h2>
+        <p>Answer these before you write the memo. If you cannot answer one, reread the section rather than asking an agent for the answer.</p>
+        <div class="quiz">
+          <details>
+            <summary>1. Why was the 2025 driver chatbot a retrieval problem rather than an agent problem?</summary>
+            <p>The work was to answer policy questions from a knowledge base and cite the source. That is retrieval and answer. The failures came from stale, contradictory content and the absence of citations and escalation — not from an inability to plan or use tools. An agent would have added steps without fixing the knowledge.</p>
+          </details>
+          <details>
+            <summary>2. What does “choose the simplest pattern that satisfies the decision” mean in practice?</summary>
+            <p>Start at the lowest rung — process change, rules or RPA, classical ML, a single model call, a workflow, then an agent — and move up only when the rung below cannot handle the variation, the input, or the human role. The burden of proof is on the more complex pattern.</p>
+          </details>
+          <details>
+            <summary>3. When is an agentic workflow justified?</summary>
+            <p>When the work genuinely requires multiple steps, at least one tool, and judgment about what to do next — and when the action space is bounded and reviewed. “It could also look things up” is not enough, especially when the pilot can be read-only.</p>
+          </details>
+          <details>
+            <summary>4. What is the difference between a copilot and decision support?</summary>
+            <p>A copilot helps a human do the work — draft, explain, navigate — inside the workflow. Decision support produces a recommendation with evidence and uncertainty for a human decision. Both keep the human in charge, but the output and the evaluation differ: a copilot is judged on whether it reduces work; decision support is judged on whether it improves the decision.</p>
+          </details>
+          <details>
+            <summary>5. What must a human check have to be real?</summary>
+            <p>Authority to change or reject the output, enough time and information to judge it, and a visible path to escalate. A check that is a click, a disclaimer, or a rubber stamp is not a control; it is automation bias with a signature.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="project">
+        <h2>Project: the pattern selection memo</h2>
+
+        <h3>Scenario</h3>
+        <p>Elena Ruiz has your Module 04 portfolio: a scored shortlist of Harborline opportunities with reasons to pursue and reasons to defer. She is willing to fund one blueprint, but she has seen too many demos that skipped the question of what kind of solution this actually is. She wants a memo that covers the top three opportunities, names the pattern for each, and recommends which one deserves the blueprint.</p>
+        <p>The default is <strong>O1 — exception triage and response copilot</strong>, because Modules 06 and 07 build on it. If your portfolio chose another opportunity, use that one and keep O1 in the comparison. You may narrow the opportunity to one region, one customer tier, or one exception type.</p>
+
+        <h3>What you will produce</h3>
+        <p>A four-to-six-page pattern selection memo, plus a source log and an assumption log. The artifact lives in <code>project/pattern-selection.md</code>. Start from <a href="project/TEMPLATE.md"><code>project/TEMPLATE.md</code></a> and check your work against <a href="project/RUBRIC.md"><code>project/RUBRIC.md</code></a>.</p>
+
+        <pre><code>project/
+├── README.md
+├── pattern-selection.md     # the artifact
+├── sources.md               # every claim traced to a case source
+└── assumptions.md           # every number or belief not yet verified</code></pre>
+
+        <h3>Requirements</h3>
+        <div class="req">
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Three opportunities, one pattern each.</strong><p>For each opportunity, name the pattern, the input, the output, the knowledge and tools, and the human check. “Use AI” is not a pattern. “Classify severity, draft an update, human sends” is.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Three failure modes per opportunity.</strong><p>Each failure mode names what goes wrong, how you would detect it, and who responds. Include at least one failure that would harm a customer, a driver, or a regulator.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A simpler alternative, seriously argued.</strong><p>For each opportunity, compare against process change, rules/RPA, classical ML, or human-only. Say what the simpler option would handle and the specific evidence that it cannot handle the rest.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A demo checklist that includes a failure case.</strong><p>List what you would look for in a demo: the evidence shown, the refusal path, the citation, the human edit, the escalation, and one deliberately hard or ambiguous case. A demo that only shows the happy path is theater.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A chosen opportunity and a decision.</strong><p>End with one opportunity for the blueprint (default O1), the reasons it beats the other two, the conditions under which you would change your mind, and the open questions engineering must answer first.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>A pattern-fit table with evidence.</strong><p>Score each opportunity 1–5 on variation, unstructured input, tolerance for error, data readiness, volume, and cost of error. Show the evidence behind each score, not just the number, and name the one score that would change the ranking.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>A pattern swap.</strong><p>Take the chosen opportunity and describe what happens if you move one rung down and one rung up. What breaks, what gets cheaper, what gets slower, and what new control is required? Add a one-page demo script with the failure case and the expected response.</p></div>
+          </div>
+        </div>
+
+        <h3>Milestones</h3>
+        <ul class="timeline">
+          <li><span class="timeline__time">0:45</span><strong>Re-read the portfolio.</strong> Open your Module 04 shortlist, the longlist, and the process notes. Mark the top three opportunities and the reason each survived.</li>
+          <li><span class="timeline__time">1:00</span><strong>Write the decision sentence for each.</strong> For each opportunity, write one input → output sentence and the human who acts on it. If the sentence is vague, narrow the opportunity.</li>
+          <li><span class="timeline__time">1:15</span><strong>Map inputs and knowledge.</strong> List the data sources, documents, policies, and system lookups each pattern needs. Separate read-only tools from writes.</li>
+          <li><span class="timeline__time">1:30</span><strong>Name the human check.</strong> Define who reviews, approves, corrects, or escalates, and what they see at the moment of decision. Identify the automation-bias risk.</li>
+          <li><span class="timeline__time">2:00</span><strong>Draft the three opportunity sections.</strong> Pattern, why, three failure modes, simpler alternative, demo checklist. Keep each section to one page.</li>
+          <li><span class="timeline__time">1:00</span><strong>Build the fit table.</strong> Score the three opportunities, write the evidence for each score, and run the sensitivity check.</li>
+          <li><span class="timeline__time">1:00</span><strong>Challenge the memo.</strong> Write the strongest case that one of your rejected alternatives is sufficient. Adjust the memo or record why the challenge fails.</li>
+          <li><span class="timeline__time">1:30</span><strong>Choose and package.</strong> Write the chosen opportunity, conditions, open questions, and logs. Run the solutions-architect review prompt, then finalize.</li>
+        </ul>
+
+        <h3>Acceptance criteria</h3>
+        <ul class="checklist">
+          <li>The memo covers exactly three opportunities from the Module 04 portfolio and ends with one chosen for the blueprint.</li>
+          <li>Each opportunity has a named pattern, input, output, knowledge and tools, and human check.</li>
+          <li>Each opportunity has three failure modes with detection and response.</li>
+          <li>Each opportunity has a serious simpler alternative and the evidence that it is insufficient.</li>
+          <li>Each demo checklist includes an ambiguous or failure case and the behavior you expect.</li>
+          <li>The pattern-fit table shows evidence per score, not just numbers, and includes a sensitivity check.</li>
+          <li>The chosen opportunity has conditions, open questions for engineering, and a statement of what would change your mind.</li>
+          <li>Every number is sourced or labeled <code>[assumption]</code>; no vendor or model names appear in the recommendation.</li>
+        </ul>
+
+        <h3>Proof it works</h3>
+        <p>A strong memo reads like this excerpt (not a full answer):</p>
+        <div class="callout callout--tip">
+          <span class="callout__label">Example pattern decision</span>
+          <p><strong>Opportunity:</strong> O1, exception triage and response. <strong>Decision supported:</strong> whether a Tier 1 exception needs a proactive customer update, how urgently, and what it should say. <strong>Pattern:</strong> classify + draft + workflow; not an agent. <strong>Why:</strong> the output is a priority and a draft, the inputs are a TMS event and an unstructured carrier email, the knowledge is the escalation SOP and customer SLA, and the dispatcher sends. <strong>Simpler alternative rejected:</strong> a rules engine can route on customer tier and lateness, but it cannot read “coolant leak, transload, driver out of hours” and draft an honest update. <strong>Human check:</strong> dispatcher edits and sends; Tier 1 requires explicit approval; low confidence routes to the queue. <strong>Failure to demo:</strong> carrier email and TMS disagree on ETA; the draft must cite both and show the conflict, not choose one silently.</p>
+        </div>
+        <p>Notice what the excerpt does not do: it does not name a model, a vendor, or a platform. It names the shape of the work and the evidence a demo must produce. That is the level of decision this memo has to support.</p>
+
+        <h3>If you get stuck</h3>
+        <ul>
+          <li><strong>Every opportunity looks like a copilot.</strong> Start from the output, not the interface. A label, a set of fields, a summary, a cited answer, and a draft are different outputs with different patterns.</li>
+          <li><strong>Two patterns both fit.</strong> Choose the one with fewer tools, fewer steps, and a simpler human check, then name the test that would justify moving up.</li>
+          <li><strong>The simpler alternative seems obviously weaker.</strong> Make it strongest before you reject it. If a rules engine plus a better process handles most cases, the memo must say what happens to the rest and whether that is worth a pilot.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="agent">
+        <h2>Working with your AI analyst</h2>
+        <p>You will use an AI assistant as an analyst's apprentice: to interrogate the pattern, extract evidence, red-team the choice, draft the memo, build the matrix, and review it as an architect. You are still responsible for the judgment. Every prompt below has a source boundary and a verification step because an AI analyst that invents a pattern fit is worse than no analyst at all.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Before you prompt</span>
+          <p><strong>Give the assistant the case pack and your memo, not a vague request.</strong> Tell it which files are in scope, whether it may edit, and that it must label missing data as <code>[assumption]</code>. Do not paste real customer, driver, or employee data into any tool. This case is synthetic; keep it that way.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Frame</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Act as a skeptical solutions architect. I am choosing a pattern for a Harborline opportunity: [one-sentence idea]. Ask me seven questions that force me to name the decision, the input, the output, the knowledge and tools, the human check, and the simpler alternative I rejected. Do not propose a model, a vendor, or a product. Do not invent data or case facts. If a number is missing, label it [assumption] and tell me how to validate it. End with the one answer that would make you say my pattern is wrong.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It turns pattern selection into an interrogation with a falsification condition, so the choice has to survive the questions a build team will ask.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each question should map to a row in your memo. If an answer is not in the case pack, it becomes an assumption or an open question, not a fact.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Research</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Using only the Harborline case pack files opportunity-longlist.md, process-notes.md, data-inventory.md, interview-transcripts.md, and stakeholders.md, classify three opportunities: O1 exception triage, O2 customs document review, and O3 driver policy assistant. Return a table with columns: opportunity, pattern, input, output, knowledge, tools, human check, evidence, and confidence. Then return a source log with one row per claim: claim, file, section or quote, and type (fact / estimate / opinion). Do not add any fact that is not in the files. Do not invent data. If a number is missing, mark it [assumption] with a validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It limits the evidence to named files, forces a source log, and separates pattern facts from opinions. The source column makes hallucination easy to spot.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Pick five rows at random and open the cited file. If the quote or number is not there, reject the table and rerun with a stricter instruction.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Challenge</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Argue against my current recommendation. I recommend [pattern] for [opportunity] because [three reasons]. Steel-man the case that a human-only process, a rules engine, or RPA is sufficient. Give five arguments, each grounded in a specific Harborline fact from the case pack: the variation the simpler option can handle, the data it needs, the human role it preserves, and the failure it avoids. Rank the arguments by how likely they are to kill my pattern choice. Then state the evidence that would prove you right. Do not hedge. Do not invent data. Label any missing number [assumption] with a validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It reverses the default confirmation bias and makes the simpler alternative compete seriously instead of serving as a straw man.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> At least one argument should make you uncomfortable. If all five are easy to dismiss, the prompt was too gentle or the case pack was not used.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Draft</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Draft a pattern selection memo for three Harborline opportunities using this structure: decision; pattern; why; inputs; knowledge and tools; human check; three failure modes; simpler alternative; demo checklist; Foundry capabilities; open questions. Use only the attached evidence table and case pack. Every number must carry a source tag; every missing number must be labeled [assumption] with a validation step. Do not name a model or a commercial vendor. Do not invent data. Each demo checklist must include one ambiguous or failure case. After the draft, list every sentence you are least confident in.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> The structure prevents a product pitch, the source tags make the evidence auditable, and the confidence list turns the draft into a review queue.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Trace every pattern claim and number to the evidence table. If a sentence cannot be traced, cut it or label it as an assumption.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Model</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Build a pattern-fit matrix for O1, O2, and O3. Score each 1-5 on variation, unstructured input, tolerance for error, data readiness, volume, and cost of error. For every score, show the evidence, the source, and whether it is a fact, estimate, or assumption. Then run a sensitivity check: which single score, changed by two points, would change the chosen opportunity? What evidence would justify that change? Do not invent data. If a number is missing, label it [assumption] and say how to validate it. Do not recommend a vendor or a model.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It turns a qualitative comparison into an explicit model and tests whether the ranking is robust or an artifact of one judgment.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Recompute the ranking by hand. If the sensitivity check does not identify a plausible change, the model is probably too coarse.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Review this pattern selection memo as a solutions architect who has watched three Harborline pilots fail. Mark: (1) the pattern that is really a product in disguise, (2) the missing human check, (3) the failure mode with no detection, (4) the simpler alternative dismissed too quickly, and (5) the claim with no source. Return a five-item rewrite list ordered by impact. Then argue against my chosen pattern: what would you replace it with, and what evidence would make you right? Do not rewrite the memo for me. Do not invent data. Label any missing number [assumption] with a validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It uses a specific reviewer with a specific history and asks for critique rather than replacement, so the analyst keeps ownership of the argument.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each critique should point to a line in the memo. If it does not, it is generic feedback, not a review.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="ship">
+        <h2>Ship it</h2>
+        <ul class="checklist">
+          <li><code>project/pattern-selection.md</code> covers three opportunities and ends with one chosen for the blueprint.</li>
+          <li>Each opportunity names the pattern, input, output, knowledge and tools, and human check.</li>
+          <li>Each opportunity has three failure modes with detection and response, including one customer, driver, or regulator harm.</li>
+          <li>Each opportunity has a serious simpler alternative and the evidence that it is insufficient.</li>
+          <li>Each demo checklist includes a failure or ambiguity case and the expected behavior.</li>
+          <li>The pattern-fit table shows evidence per score and a sensitivity check that could change the ranking.</li>
+          <li>The chosen opportunity has conditions, open questions, and a clear statement of what would change your mind.</li>
+          <li><code>project/sources.md</code> and <code>project/assumptions.md</code> are complete; no vendor names or invented Foundry limits appear.</li>
+        </ul>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What good looks like</span>
+          <p><strong>A memo an architect can argue with.</strong> It names the decision, picks the simplest pattern that fits, shows the human check in the workflow, and makes the simpler alternative compete. A reader should be able to say “I disagree with this pattern, and here is the evidence I would need” — and find that evidence request already in your open questions.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="reflect">
+        <h2>Reflect &amp; defend</h2>
+        <h3>Questions a stakeholder will ask</h3>
+        <ol>
+          <li>Why this pattern and not a rules engine, RPA, or a human-only process?</li>
+          <li>What does the agent add that a workflow does not — and what does it cost in latency, risk, and oversight?</li>
+          <li>What is the worst thing this pattern can do, and who catches it before a customer or regulator sees it?</li>
+          <li>What knowledge or tool is missing, and what happens when it is unavailable at 2 a.m.?</li>
+          <li>How will the demo show a failure case, not just a clean example?</li>
+          <li>What would make you change the pattern, and what would make you stop the opportunity?</li>
+        </ol>
+
+        <h3>Your 90-second readout</h3>
+        <p>Record yourself or present to a friend. Cover: the opportunity, the pattern, the output, the human check, the simpler alternative you rejected, one failure case, and the opportunity you chose for the blueprint. Do not read the memo aloud. Practice saying “I recommend the classify-and-draft workflow, not an agent, because…” without hedging.</p>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Interview connection</span>
+          <p><strong>“Would you use an agent for this?” is a pattern question in disguise.</strong> Most candidates answer with enthusiasm. You can answer with a decision: what the output is, where the human sits, what the agent would add, and what evidence would justify it. That answer signals judgment, cost awareness, and the ability to challenge a sponsor — the three things an AI-analyst internship is testing.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="resources">
+        <h2>Resources</h2>
+        <ul class="resource-list">
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">What is Microsoft Foundry?</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">Foundry product and capability map</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/ai-agent-design-patterns">AI agent orchestration patterns</a><span>Azure Architecture Center · 20 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview">What is Microsoft Foundry Agent Service?</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/what-is-foundry-iq">What is Foundry IQ?</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI Risk Management Framework</a><span>NIST · reference</span></li>
+          <li><a href="../../case-pack/opportunity-longlist.md">Harborline opportunity longlist</a><span>Local · 15 min</span></li>
+          <li><a href="../../case-pack/process-notes.md">Harborline process notes</a><span>Local · 15 min</span></li>
+        </ul>
+      </section>
+
+      <div data-status-mount></div>
+
+      <nav class="lesson-nav" aria-label="Module navigation">
+        <a class="lesson-nav__link" href="../../index.html">
+          <span>Back to</span>
+          <strong>Curriculum overview</strong>
+        </a>
+        <a class="lesson-nav__link lesson-nav__link--next" href="../06-solution-blueprint/lesson.html">
+          <span>Next module</span>
+          <strong>06 · Solution Blueprint &amp; Requirements</strong>
+        </a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <span>From Opportunity to Pilot · Module 05 of 13</span>
+    <span><a href="../../index.html">Curriculum home</a> · <a href="../../index.html#progress">Progress</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/progress.js"></script>
+<script>
+  AnalystProgress.mountLesson({
+    id: '05',
+    title: 'Solution Patterns & Composition',
+    hours: 10
+  });
+</script>
+</body>
+</html>

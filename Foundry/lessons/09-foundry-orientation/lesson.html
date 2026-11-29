@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en" data-lesson-id="09" data-lesson-hours="10">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 09 · Microsoft Foundry Orientation · Foundry Foundations</title>
+<meta name="description" content="Provision a Foundry resource and project, deploy a model, assign Foundry User, make a Python call, and port your local CLI to a project endpoint with a provider switch.">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body class="phase-3">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand__mark" aria-hidden="true">F</span>
+      <span>Foundry Foundations</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="../../index.html#pathway">Pathway</a>
+      <a href="../../index.html#schedule">Schedule</a>
+      <a href="../../index.html#lessons">Lessons</a>
+      <a href="../../index.html#setup">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="lesson-shell">
+
+  <header class="lesson-hero phase-3">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="../../index.html">Curriculum</a> <span>/</span>
+        <span>Phase 3 · Azure &amp; Foundry</span> <span>/</span>
+        <span>Lesson 09</span>
+      </div>
+      <div class="lesson-hero__meta">
+        <span class="phase-tag">Phase 3 · Azure &amp; Foundry</span>
+        <span class="pill">10 hours</span>
+        <span class="status-chip" data-lesson-chip>Not started</span>
+      </div>
+      <h1>Microsoft Foundry Orientation</h1>
+      <p class="lede">Foundry is one Azure resource with projects inside it. Models are deployed into it, agents and tools live in a project, and access is decided at a scope. This is where your local code meets that hierarchy.</p>
+      <div class="lesson-hero__facts">
+        <div><span>Project</span><strong>foundry-port</strong></div>
+        <div><span>Prerequisites</span><strong>Lessons 04, 07, 08</strong></div>
+        <div><span>Stack</span><strong>Azure CLI 2.80+ · azure-ai-projects · Python</strong></div>
+        <div><span>You will ship</span><strong>A Foundry-backed CLI</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap lesson-layout">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#why">Why this lesson exists</a></li>
+        <li><a href="#model">The mental model</a></li>
+        <li><a href="#concepts">Key concepts</a></li>
+        <li><a href="#foundry">Where Foundry fits</a></li>
+        <li><a href="#check">Check your understanding</a></li>
+        <li><a href="#project">Project: foundry-port</a></li>
+        <li><a href="#agent">Driving your coding agent</a></li>
+        <li><a href="#ship">Ship it</a></li>
+        <li><a href="#reflect">Reflect &amp; demo</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ol>
+    </aside>
+
+    <article class="lesson-body">
+
+      <!-- ================================================================ -->
+      <section id="why">
+        <h2>Why this lesson exists</h2>
+        <p>Everything before this lesson ran on your machine. The model call in Lesson 04 used a local endpoint. The tool loop in Lesson 06 ran against Ollama. That was deliberate: you learned the mechanism without a cloud account, a quota, or a bill. Now the same code has to run against a managed platform, and the interesting question is not whether it works. It is what changes when the endpoint belongs to an Azure resource with an identity, a region, a project, and a role assignment.</p>
+        <p>The common mistake is to treat Foundry as a model API with a different URL. It is an Azure resource hierarchy: a Foundry resource holds projects, model deployments live in the resource, and access is granted at a scope. If you skip those decisions, you get a working demo and a codebase that cannot answer who can call it, what it costs, or where the data is processed.</p>
+        <p>This is the pivot lesson. You will provision the resource and project with the Azure CLI, deploy a model, assign the least-privilege developer role explicitly, get the project endpoint, and make a working Python call. Then you will port the <code>brief</code> CLI from Lesson 04 behind a <code>--provider local|foundry</code> switch and document the exact diff. The goal is not a rewrite. The goal is a change small enough that you can explain every line.</p>
+        <div class="callout callout--why">
+          <span class="callout__label">The one idea</span>
+          <p><strong>A Foundry project is the addressable unit for your code, not the model.</strong> The resource owns identity, region, deployment, and billing; the project owns agents, tools, and connections; the endpoint names the project; the role assignment decides who can use it.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="model">
+        <h2>The mental model: a leased building with suites</h2>
+
+        <h3>One resource, projects inside</h3>
+        <p>A <strong>Foundry resource</strong> is an Azure resource of type <code>Microsoft.CognitiveServices/accounts</code> with kind <code>AIServices</code>. It has a region, an identity, a billing relationship, and model deployments. A <strong>project</strong> is a child of that resource: a workspace where agents, tools, connections, and evaluation assets live, and where people collaborate.</p>
+        <blockquote>A useful analogy: the Foundry resource is a leased building with an address, a security desk, and shared equipment. Each project is a suite where a team works. The building’s lease and utilities are billed once; the suite decides who has keys and what work happens inside.</blockquote>
+        <p>Three consequences follow. You can have several projects under one resource without creating several billing relationships. A model deployment belongs to the resource and can be used by projects that are authorized. Access can be granted at the resource or project scope, and the project scope is usually the narrower, better choice for developers.</p>
+
+        <h3>The catalog is not the deployment</h3>
+        <p>Foundry Models is a catalog of more than 10,000 models from Microsoft, OpenAI, Anthropic, Meta, and others. A catalog entry describes a model and its versions. A <strong>deployment</strong> is the named instance you create in your resource, with a chosen model, version, SKU, and capacity. Your code calls the deployment name, not the catalog name.</p>
+        <p>That naming detail matters. The deployment name is the route your application depends on, the unit of quota and cost, and the thing you can swap a version behind. Renaming it breaks callers. Creating a second deployment of a smaller model is a configuration change; creating a second project is an access and organization decision. Keep them separate in your head.</p>
+
+        <h3>SKUs at a conceptual level</h3>
+        <p>A <strong>SKU</strong> is the deployment type and capacity model. <strong>GlobalStandard</strong> is a pay-per-token deployment that can route requests across regions for availability. <strong>DataZoneStandard</strong> keeps processing within a data zone for workloads with a residency requirement. <strong>Provisioned</strong> reserves throughput for predictable load and is priced differently from pay-as-you-go. Availability, capacity, and exact billing vary by model and region; check the current Foundry Models documentation before you choose.</p>
+        <p><strong>Region</strong>, <strong>model version</strong>, and <strong>quota</strong> are linked. A model version available in one region may not be available in another, and your subscription may not have capacity for the SKU you want. List the models in your target region and read the versions and SKUs before you deploy. A deployment failure caused by an unavailable version is not a code bug.</p>
+
+        <h3>When fine-tuning is the right tool</h3>
+        <p>Foundry Models also offers <strong>fine-tuning</strong>: training a base model further on your own examples so a behavior is encoded in the weights rather than supplied in the prompt. It is a heavier commitment than prompting or retrieval. You need a clean labeled dataset, a training budget, an evaluation plan, and a way to compare the tuned model against the base model. It can be right when you need a consistent style or a narrow classification behavior at high volume, and when prompting plus retrieval has plateaued. See <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/fine-tuning">fine-tuning in Foundry</a>.</p>
+        <p>It is usually the wrong first move. If the model lacks your private facts, retrieve them. If the output format is inconsistent, specify and validate it. If the task is unclear, fix the task definition. Fine-tuning changes the model, not the missing context. Treat it as a later optimization with its own evaluation and cost case; availability and supported models change.</p>
+
+        <h3>The project endpoint</h3>
+        <p>The project endpoint has a fixed shape:</p>
+        <pre><code>https://&lt;resource&gt;.services.ai.azure.com/api/projects/&lt;project&gt;</code></pre>
+        <p>That URL is what the SDK takes. It identifies the resource and the project together, which is why a project endpoint is not interchangeable with a bare model endpoint. Your code authenticates with Microsoft Entra ID through <code>DefaultAzureCredential</code>, not with a key pasted into the environment. The endpoint is configuration; the credential is an identity.</p>
+
+        <h3>Developer surfaces</h3>
+        <p>You will meet several ways to work with Foundry. The portal is best for inspecting resources, deployments, role assignments, and budgets. The SDKs are for application code. <code>azd</code> covers the agent development lifecycle, including initialization, local runs, deployment, and evaluation. VS Code provides an integrated view. Coding agents and MCP let an assistant inspect and operate the project through tools rather than through copied instructions.</p>
+        <p>Use the surface that matches the job. Provisioning and inspection in the portal or CLI, application calls through the SDK, and repeatable lifecycle operations through <code>azd</code>. Do not build a deployment pipeline out of portal clicks, and do not debug a role assignment by rewriting Python.</p>
+
+        <h3>Responses, conversations, and the naming evolution</h3>
+        <p>The <strong>Responses API</strong> is the current interface for model calls, and the service exposes stable v1 routes so client code can move without chasing a route change. If you learned the Assistants API, translate the vocabulary: threads, messages, and runs became conversations, items, and responses. The concepts are recognizable; the names are not interchangeable.</p>
+        <p>Product names moved too. Azure AI Studio and Azure AI Foundry are now Microsoft Foundry. Azure AI Services is now Foundry Tools. A tutorial that uses an old name may still describe a current capability, or it may describe a retired one. Check the date and the current documentation before copying a command.</p>
+
+        <h3>The pathway steps this lesson completes</h3>
+        <p>The Foundry pathway starts with three steps: make your first model call, set up your developer environment, and choose a model. Lesson 04 made the local call, Lessons 02 and 03 built the environment, and Lesson 05 chose and measured a model. This lesson completes all three against Foundry: the call runs on a project endpoint, the environment includes the CLI and SDK, and the deployment pins a model and version. Lesson 10 builds the first agent on top of it.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="concepts">
+        <h2>Key concepts</h2>
+        <dl class="concept-grid">
+          <div class="concept">
+            <dt>Foundry resource</dt>
+            <dd>An Azure resource (<code>Microsoft.CognitiveServices/accounts</code>, kind <code>AIServices</code>) that owns region, identity, deployments, and billing.</dd>
+          </div>
+          <div class="concept">
+            <dt>Project</dt>
+            <dd>A child workspace inside the resource where agents, tools, connections, and collaboration live.</dd>
+          </div>
+          <div class="concept">
+            <dt>Model catalog</dt>
+            <dd>A large collection of models from Microsoft, OpenAI, Anthropic, Meta, and others. A catalog entry is not a deployment.</dd>
+          </div>
+          <div class="concept">
+            <dt>Model deployment</dt>
+            <dd>A named instance of a model version with a SKU and capacity. Your code calls the deployment name.</dd>
+          </div>
+          <div class="concept">
+            <dt>SKU</dt>
+            <dd>The deployment type and capacity model, such as GlobalStandard, DataZoneStandard, or Provisioned.</dd>
+          </div>
+          <div class="concept">
+            <dt>Region, version, and quota</dt>
+            <dd>The three constraints that decide whether a chosen model can deploy where and at the capacity you need.</dd>
+          </div>
+          <div class="concept">
+            <dt>Project endpoint</dt>
+            <dd><code>https://&lt;resource&gt;.services.ai.azure.com/api/projects/&lt;project&gt;</code>, the address the SDK uses.</dd>
+          </div>
+          <div class="concept">
+            <dt>Responses API</dt>
+            <dd>The current model-call interface. The old Assistants vocabulary maps conversations, items, and responses to threads, messages, and runs.</dd>
+          </div>
+          <div class="concept">
+            <dt>Foundry Skill</dt>
+            <dd>A Microsoft-provided skill used from a coding agent to inspect Foundry configuration. This lesson uses it for read-only RBAC and quota checks.</dd>
+          </div>
+          <div class="concept">
+            <dt>Control plane</dt>
+            <dd>The Azure Resource Manager path for creating and configuring the resource, project, deployment, and role assignment.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="foundry">
+        <h2>Where this fits in Microsoft Foundry</h2>
+        <p>This is the lesson where the product becomes real. Start with <a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">What is Microsoft Foundry?</a>, then follow the <a href="https://learn.microsoft.com/en-us/azure/foundry/tutorials/quickstart-create-foundry-resources">resource setup tutorial</a> and the <a href="https://learn.microsoft.com/en-us/azure/foundry/quickstarts/get-started-code">SDK quickstart</a>. The <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/foundry-models-overview">Foundry Models overview</a> is the reference for models, deployments, and SKUs, and the <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry">RBAC page</a> is the authority for roles.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Task</th><th>Surface</th><th>Evidence you keep</th></tr></thead>
+            <tbody>
+              <tr><td class="table-strong">Create resource and project</td><td>Azure CLI 2.80.0+</td><td>Command transcript and resource IDs</td></tr>
+              <tr><td class="table-strong">Choose and deploy a model</td><td>Model list query + deployment command</td><td>Model version, SKU, deployment name</td></tr>
+              <tr><td class="table-strong">Grant access</td><td>Foundry User role at project scope</td><td>Role assignment with principal and scope</td></tr>
+              <tr><td class="table-strong">Call the model</td><td><code>azure-ai-projects</code> SDK</td><td>Working script and response</td></tr>
+              <tr><td class="table-strong">Check blockers</td><td>Foundry Skill</td><td>Read-only RBAC and quota report</td></tr>
+              <tr><td class="table-strong">Control spend</td><td>Azure budgets</td><td>Budget amount and alert recipients</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--foundry">
+          <span class="callout__label">Foundry pathway · steps 1–3</span>
+          <p><strong>This lesson completes the first three recommended steps.</strong> The local call becomes a project call, the developer environment includes the Foundry CLI and SDK, and the model choice becomes a versioned deployment. Keep the evidence for each step; Lesson 10 assumes all three are done.</p>
+        </div>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Reality check</span>
+          <p>Azure CLI must be 2.80.0 or newer for the project commands, model versions and SKUs vary by region, and preview features change. Check <code>az version</code> and the linked tutorials before you provision. Role display names have changed recently; use the role definition ID when a name is ambiguous.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="check">
+        <h2>Check your understanding</h2>
+        <p>Answer these before you build. If you cannot answer one, reread the section rather than asking an agent for the answer.</p>
+        <div class="quiz">
+          <details>
+            <summary>1. What belongs to the Foundry resource, and what belongs to the project?</summary>
+            <p>The resource owns the region, identity, billing relationship, and model deployments. The project is the workspace for agents, tools, connections, and collaboration. Access can be granted at either scope; project scope is usually narrower for developers.</p>
+          </details>
+          <details>
+            <summary>2. Why does the deployment name matter if the model name is already known?</summary>
+            <p>The deployment is the named instance your code calls. It carries the chosen model version, SKU, and capacity, and it is the route your application depends on. Renaming it breaks callers, and changing the model behind it changes behavior without changing the call site.</p>
+          </details>
+          <details>
+            <summary>3. Why must you assign Foundry User after creating the resource with the CLI?</summary>
+            <p>CLI-created Foundry resources do not automatically assign Foundry User to the creator. Assign it explicitly at the project scope with the role definition ID or current role name, and verify the assignment.</p>
+          </details>
+          <details>
+            <summary>4. What is the project endpoint shape, and why is it not a model endpoint?</summary>
+            <p><code>https://&lt;resource&gt;.services.ai.azure.com/api/projects/&lt;project&gt;</code>. It identifies both the resource and the project. A model endpoint identifies a deployment; the project endpoint is the SDK’s entry point for project-scoped work.</p>
+          </details>
+          <details>
+            <summary>5. Translate three old Assistants names and two old product names into current Foundry vocabulary.</summary>
+            <p>Threads, messages, and runs became conversations, items, and responses. Azure AI Studio and Azure AI Foundry became Microsoft Foundry; Azure AI Services became Foundry Tools.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="project">
+        <h2>Project: <code>foundry-port</code></h2>
+
+        <h3>Scenario</h3>
+        <p>Your local <code>brief</code> CLI works. A reviewer wants the same tool to run against Foundry without forking the codebase or hiding the difference behind a framework. Provision the resource and project, deploy a small model, assign the role, make a Python call, and add a provider switch that keeps the local path.</p>
+
+        <h3>Provision the resource and project</h3>
+        <p>Confirm Azure CLI 2.80.0 or newer, sign in, and select the student subscription from Lesson 07. The custom domain must be globally unique. The <code>--assign-identity</code> flag is required for project management, and <code>--allow-project-management</code> cannot be changed after creation.</p>
+        <pre><code>az group create --name rg-foundry-lab-dev --location eastus
+
+az cognitiveservices account create \
+  --name &lt;unique&gt; \
+  --resource-group rg-foundry-lab-dev \
+  --kind AIServices \
+  --sku S0 \
+  --location eastus \
+  --custom-domain &lt;unique&gt; \
+  --assign-identity \
+  --allow-project-management true
+
+az cognitiveservices account project create \
+  --name &lt;resource&gt; \
+  --resource-group rg-foundry-lab-dev \
+  --project-name foundry-lab \
+  --location eastus</code></pre>
+
+        <h3>Choose and deploy a model</h3>
+        <p>List the versions and SKUs for your chosen model in the region. The query uses <code>gpt-5-mini</code> as the curriculum example; substitute a model you have confirmed. Copy the version from the output into the deployment command.</p>
+        <pre><code>az cognitiveservices model list \
+  --location eastus \
+  --query "[?model.name=='gpt-5-mini'].{version:model.version,skus:join(',',model.skus[].name)}" \
+  --output table
+
+az cognitiveservices account deployment create \
+  --name &lt;resource&gt; \
+  --resource-group rg-foundry-lab-dev \
+  --deployment-name gpt-5-mini \
+  --model-name gpt-5-mini \
+  --model-version &lt;version from the list&gt; \
+  --model-format OpenAI \
+  --sku-capacity 10 \
+  --sku-name GlobalStandard</code></pre>
+        <p>If the version is unavailable or the SKU is not offered, choose another version or region. Record the deployment name, model, version, SKU, and capacity in your README.</p>
+
+        <h3>Assign Foundry User and get the endpoint</h3>
+        <p>Assign the role at the project scope, using the project resource ID. Replace <code>&lt;you&gt;</code> with your Entra user object ID; take it from the portal if you do not already have it. The CLI does not assign this role for you.</p>
+        <pre><code>az role assignment create \
+  --role "53ca6127-db72-4b80-b1b0-d745d6d5456d" \
+  --assignee &lt;you&gt; \
+  --assignee-principal-type User \
+  --scope &lt;project-resource-id&gt;
+
+az cognitiveservices account project show \
+  --name &lt;resource&gt; \
+  --resource-group rg-foundry-lab-dev \
+  --project-name foundry-lab \
+  --query 'properties.endpoints."AI Foundry API"' \
+  --output tsv</code></pre>
+        <p>The query returns the project endpoint. If it is empty, check the project name and resource group before assuming the endpoint does not exist.</p>
+
+        <h3>Make a working Python call</h3>
+        <pre><code>pip install "azure-ai-projects&gt;=2.3.0"</code></pre>
+        <pre><code>from azure.identity import DefaultAzureCredential
+from azure.ai.projects import AIProjectClient
+
+endpoint = "https://&lt;resource&gt;.services.ai.azure.com/api/projects/&lt;project&gt;"
+project = AIProjectClient(endpoint=endpoint, credential=DefaultAzureCredential())
+openai = project.get_openai_client()
+response = openai.responses.create(model="gpt-5-mini", input="Say hello in five words.")
+print(response)</code></pre>
+        <p>No key appears in the script: the credential is your Entra identity, authorized by the role assignment. Read the response text using the SDK quickstart; the response shape is documented there.</p>
+
+        <h3>Port brief behind a provider switch</h3>
+        <p>Add <code>--provider local|foundry</code>. The local path keeps the Ollama OpenAI base URL at <code>http://localhost:11434/v1</code> with API key <code>"ollama"</code>. The Foundry path constructs <code>AIProjectClient</code>, calls <code>get_openai_client()</code>, and uses <code>responses.create</code>. Keep one prompt-building path and one output path so the branch changes the client, not the product logic.</p>
+        <p>Document the exact diff in <code>docs/port.md</code>: configuration, client construction, request call, model name, and error handling. Run three documents through both providers and compare latency, cost, and quality; state what you measured and what you estimated.</p>
+
+        <h3>Use the Foundry Skill and set a budget</h3>
+        <p>Install or verify the Foundry Skill if Lesson 03 did not already do it, following <a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/develop/use-microsoft-foundry-skill">the Foundry Skill page</a>. Run a read-only check:</p>
+        <pre><code>Use the Microsoft Foundry Skill to check RBAC and quota blockers before I deploy a model.</code></pre>
+        <p>Set a budget for the Foundry resource in Cost Management + Billing → Budgets. It is a notification, not a cap; pair it with the capacity you chose and the port comparison.</p>
+
+        <h3>Deliverable layout</h3>
+        <pre><code>project/
+├── README.md
+├── brief/
+│   ├── __main__.py        # --provider local|foundry
+│   ├── clients.py         # local and Foundry clients
+│   └── prompt.py          # shared prompt building
+├── docs/
+│   ├── port.md            # exact diff + gotchas
+│   ├── comparison.md      # latency / cost / quality on three docs
+│   └── provisioning.md    # exact commands and results
+└── tests/
+    └── test_provider_switch.py</code></pre>
+
+        <h3>Requirements</h3>
+        <div class="req">
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A provisioned Foundry resource and project.</strong><p>Created with the CLI commands above, in the lab resource group, with the region, resource name, and project name recorded in the README.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A deployed model with a pinned version.</strong><p>The deployment name, model name, version, SKU, and capacity are documented. The version came from the region’s model list, not from a guess.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Foundry User assigned at project scope.</strong><p>The role definition ID, assignee, and scope are recorded. The README notes that the CLI does not assign it automatically.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A working Python call.</strong><p><code>AIProjectClient</code> with <code>DefaultAzureCredential</code>, <code>get_openai_client()</code>, and <code>responses.create</code>. No key is hardcoded or committed.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong><code>brief --provider foundry</code>.</strong><p>The local provider still works against Ollama. The Foundry provider uses the project client. The branch changes the client and model configuration, not the prompt or output logic.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A budget and documentation of the gotchas.</strong><p>A budget alert exists on the Foundry resource or its resource group. <code>docs/provisioning.md</code> records the exact commands and the four gotchas: unique custom domain, required identity, immutable project-management flag, and region-specific versions.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>A second, smaller model deployment.</strong><p>Deploy a second model and compare latency and quality on the same three documents. Document the trade-off instead of declaring a winner from one prompt.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong><code>azd ai project show</code> if available.</strong><p>Use the command to inspect the project from the <code>azd</code> surface, and note whether your installed version supports it.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>A portal inspection.</strong><p>Find the resource, the project, the deployment, the role assignment, and the budget in the portal. Record one screenshot-free observation for each.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>Deploy with Bicep or azd.</strong><p>Reproduce the resource and project from infrastructure as code. Keep the CLI path as a comparison and explain which one you would use in a team.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>Try the VS Code extension.</strong><p>Inspect the project and deployment from the extension, then note one thing it made easier and one thing it hid.</p></div>
+          </div>
+        </div>
+
+        <h3>Milestones</h3>
+        <ul class="timeline">
+          <li><span class="timeline__time">0:45</span><strong>Read and orient.</strong> Draw the resource → project → deployment → endpoint chain and the role scope before provisioning.</li>
+          <li><span class="timeline__time">1:00</span><strong>Account and CLI.</strong> Confirm the subscription, Azure CLI 2.80.0+, and the resource group from Lesson 07.</li>
+          <li><span class="timeline__time">2:15</span><strong>Provision.</strong> Create the resource and project, record the IDs, and resolve custom-domain or identity errors before moving on.</li>
+          <li><span class="timeline__time">1:30</span><strong>Deploy the model.</strong> List versions and SKUs in the region, deploy the chosen version, and record the deployment facts.</li>
+          <li><span class="timeline__time">1:00</span><strong>Roles and endpoint.</strong> Assign Foundry User at project scope, verify it, and retrieve the project endpoint.</li>
+          <li><span class="timeline__time">1:00</span><strong>SDK call.</strong> Install <code>azure-ai-projects</code> and make the Python call with <code>DefaultAzureCredential</code>.</li>
+          <li><span class="timeline__time">1:00</span><strong>Port brief.</strong> Add the provider switch, keep the local path working, and write the exact diff.</li>
+          <li><span class="timeline__time">1:00</span><strong>Compare and cost.</strong> Run three documents through both providers, record latency and quality, and set the budget.</li>
+          <li><span class="timeline__time">0:30</span><strong>Document.</strong> README, provisioning transcript, gotchas, and the Foundry Skill check.</li>
+        </ul>
+
+        <h3>Acceptance criteria</h3>
+        <ul class="checklist">
+          <li>The Foundry resource and <code>foundry-lab</code> project exist in <code>rg-foundry-lab-dev</code>.</li>
+          <li>The deployment exists with a version taken from the region’s model list.</li>
+          <li>Foundry User is assigned at the project scope, and the assignment is visible.</li>
+          <li>The endpoint query returns a URL matching the documented shape.</li>
+          <li>The Python call returns a response without a key in the code.</li>
+          <li><code>brief --provider local</code> still works against Ollama.</li>
+          <li><code>brief --provider foundry</code> works against the project endpoint.</li>
+          <li><code>docs/port.md</code> lists every changed line and the four provisioning gotchas.</li>
+          <li><code>docs/comparison.md</code> compares latency, cost, and quality on three documents and labels estimates.</li>
+          <li>A budget alert exists, and the README says it is not a hard cap.</li>
+        </ul>
+
+        <h3>Proof it works</h3>
+        <pre><code>$ az cognitiveservices account project show \
+  --name &lt;resource&gt; --resource-group rg-foundry-lab-dev \
+  --project-name foundry-lab \
+  --query 'properties.endpoints."AI Foundry API"' --output tsv
+https://&lt;resource&gt;.services.ai.azure.com/api/projects/foundry-lab
+
+$ python -m brief docs/sample-a.md --provider foundry
+Provider: foundry
+Deployment: gpt-5-mini
+Latency: 2.4s
+Summary: three risks, two decisions, one open question.
+
+$ python -m brief docs/sample-a.md --provider local
+Provider: local
+Model: locally pulled model
+Latency: 6.1s
+Summary: three risks, two decisions, one open question.</code></pre>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What good looks like</span>
+          <p><strong>A small diff with a clear boundary.</strong> A strong submission changes the client construction and the request call, not the prompt or the reporting. The comparison is honest about what was measured, and the provisioning document is reproducible by a classmate.</p>
+        </div>
+
+        <h3>If you get stuck</h3>
+        <ul>
+          <li><strong>Resource creation fails on the custom domain.</strong> The name is already taken. Choose a different globally unique string and retry; do not reuse a domain from a tutorial.</li>
+          <li><strong>Project creation fails.</strong> Confirm the resource was created with <code>--assign-identity</code> and <code>--allow-project-management true</code>. The latter cannot be changed after creation, so a resource created without it must be recreated.</li>
+          <li><strong>The Python call returns forbidden.</strong> Check the role, the assignee object ID, the project scope, and propagation time. The Foundry User assignment is explicit; it is not inherited from subscription Owner.</li>
+          <li><strong>The model version is unavailable.</strong> Run the model list query for your region and choose a version and SKU that appear. Availability varies by region.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="agent">
+        <h2>Driving your coding agent</h2>
+        <p>This is a good lesson for delegation because the work is mostly configuration and explanation. It is a bad lesson for blind execution: an agent that runs a provisioning command with the wrong subscription can create a real resource in the wrong place. Use read-only checks first, keep the commands visible, and run the state-changing ones yourself.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Before you prompt</span>
+          <p><strong>Say “read-only” and mean it.</strong> Ask for the exact command, the target subscription, and the expected change before any state-changing step. If an agent proposes a deployment or role assignment, review the arguments before you run it.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Use the Microsoft Foundry Skill to check RBAC and quota blockers before I deploy a model. This is a read-only check: do not create, modify, or delete any Azure resource, do not run a deployment command, and do not change role assignments. Report the subscription, resource, project, current role assignments, quota limits, and the three things most likely to block the deployment.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It gives the agent a bounded inspection task and names the forbidden actions, so a blocker report cannot turn into an unauthorized change.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Compare the reported role assignments and quota with the portal or CLI yourself before accepting the blockers.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Explain</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Explain the difference between a model in the Foundry catalog and a model deployment in my resource. Use my actual deployment name and version from docs/provisioning.md. Explain why the code calls the deployment name, what breaks if I rename it, and which part of the endpoint identifies the project. Quote the exact lines in brief/clients.py that would change.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It ties an abstract product distinction to your deployment and your code, which is the version you need in a review.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Close the file and explain the same distinction using the endpoint and deployment name from memory.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Plan</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Generate a provisioning runbook for a Foundry resource and project in rg-foundry-lab-dev, using only commands from the lesson and the linked Microsoft Learn pages. Include the expected result of each command, the verification step, and a rollback. Do not run anything, do not edit files, and mark any command you are unsure about as a question for me.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> A runbook generated without execution authority is a review artifact, and the uncertainty marker prevents invented flags from looking authoritative.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Check every flag against the resource setup tutorial and run the commands yourself in a lab subscription.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Test</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Write tests/test_provider_switch.py with fake local and Foundry clients. Assert that --provider local calls the local client, --provider foundry calls the Foundry client, and an unknown provider exits with a clear error. Do not call the network. First show the tests failing against the current code, then make the smallest fix. Then diff brief/clients.py: for every changed line, explain why it is required, whether it changes behavior or only configuration, and flag anything copied from the local path that should not be, such as an API key or a base URL. Do not change prompt building or output formatting.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> The test proves the provider boundary, and the diff explanation proves you can defend every change; together they catch a port that works by accident.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Temporarily swap the branches and confirm the test fails; then remove the local API key from the Foundry branch yourself and rerun.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Check my role assignments for the foundry-lab project. List each assignment with principal, role name, role definition ID, and scope. Flag any assignment broader than project scope that is not required, any personal assignment that should be a group, and any missing Foundry User assignment. Do not change anything; give me the exact commands you would run and wait for approval.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It makes the effective permission set visible and separates diagnosis from a privileged change.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Inspect the Access control (IAM) page for the project and confirm each listed assignment.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Estimate the monthly cost of this deployment at 200 requests per day. State every assumption: input tokens, output tokens, model, SKU, and days per month. Use current Azure pricing pages and cite the date; if a price is unavailable, say so rather than inventing one. Show the formula, the estimate, and the three assumptions that would change the answer most.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It forces the arithmetic and the assumptions into the open, which is the difference between a cost model and a number.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Recompute the estimate by hand and check the unit conversions and the price source date.</p>
+        </div>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Type this yourself</span>
+          <p>Type the provisioning commands and the Python client call yourself, one command at a time, reading each result. Those are the two places where a copied answer can create a real resource in the wrong scope. Use the agent for the diff review and the cost challenge.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="ship">
+        <h2>Ship it</h2>
+        <ul class="checklist">
+          <li>Repository named <code>foundry-port</code> with <code>brief/</code>, <code>docs/</code>, and <code>tests/</code>.</li>
+          <li>At least seven commits: provisioning, deployment, role, SDK call, provider switch, comparison, documentation.</li>
+          <li>README with the resource and project names, deployment facts, endpoint, role assignment, and budget statement.</li>
+          <li><code>docs/port.md</code> with the exact diff and the four gotchas; <code>docs/comparison.md</code> with three documents and labeled estimates.</li>
+          <li><code>docs/provisioning.md</code> reproducible by a classmate with the same subscription type.</li>
+          <li>No key, endpoint secret, or personal object ID committed; the Python call uses <code>DefaultAzureCredential</code>.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="reflect">
+        <h2>Reflect &amp; demo</h2>
+        <h3>Write these down</h3>
+        <ol>
+          <li>Which decision belongs to the resource and which belongs to the project? Answer with your own deployment and role assignment.</li>
+          <li>What changed in the brief port, and what stayed identical? Name one line that proves the prompt logic did not fork.</li>
+          <li>If the Foundry call returned forbidden tomorrow, what would you check first, and in what order?</li>
+        </ol>
+
+        <h3>Your 90-second demo</h3>
+        <p>Show the project endpoint, one deployment fact, the Foundry User assignment, and the same document summarized by both providers. Point to the diff and name one gotcha you hit. Do not read the README aloud.</p>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Interview connection</span>
+          <p><strong>“How would you move a prototype onto Foundry?” is a design question with a concrete answer.</strong> Provision the resource and project, deploy a pinned model, assign the least-privilege role, switch the client behind a provider boundary, and measure the difference. You now have the deployment and the diff to prove it.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="resources">
+        <h2>Resources</h2>
+        <ul class="resource-list">
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">What is Microsoft Foundry?</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/quickstarts/get-started-code">Foundry SDK quickstart</a><span>Microsoft Learn · 15 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/tutorials/quickstart-create-foundry-resources">Create Foundry resources</a><span>Microsoft Learn · 15 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry">Foundry RBAC</a><span>Microsoft Learn · 12 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/develop/use-microsoft-foundry-skill">Use the Microsoft Foundry Skill</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/foundry-models-overview">Foundry Models overview</a><span>Microsoft Learn · 12 min</span></li>
+        </ul>
+      </section>
+
+      <div data-status-mount></div>
+
+      <nav class="lesson-nav" aria-label="Lesson navigation">
+        <a class="lesson-nav__link" href="../08-identity-security-cost/lesson.html">
+          <span>Previous lesson</span>
+          <strong>08 · Identity, Security &amp; Cost</strong>
+        </a>
+        <a class="lesson-nav__link lesson-nav__link--next" href="../10-foundry-agents/lesson.html">
+          <span>Next lesson</span>
+          <strong>10 · Agents in Foundry</strong>
+        </a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <span>Foundry Foundations · Lesson 09 of 15</span>
+    <span><a href="../../index.html">Curriculum home</a> · <a href="../../index.html#progress">Progress</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/progress.js"></script>
+<script>
+  FoundryProgress.mountLesson({
+    id: '09',
+    title: 'Microsoft Foundry Orientation',
+    hours: 10
+  });
+</script>
+</body>
+</html>

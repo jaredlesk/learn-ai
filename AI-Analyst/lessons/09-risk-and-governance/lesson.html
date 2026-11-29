@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en" data-lesson-id="09" data-lesson-hours="10">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 09 · Risk, Governance &amp; Responsible AI · From Opportunity to Pilot</title>
+<meta name="description" content="Build a risk register and governance checklist for a Harborline AI pilot: failure modes, controls, residual risk, owners, and go/no-go conditions.">
+<link rel="icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body class="phase-3">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand__mark" aria-hidden="true">A</span>
+      <span>From Opportunity to Pilot</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="../../index.html#pathway">Pathway</a>
+      <a href="../../index.html#schedule">Schedule</a>
+      <a href="../../index.html#lessons">Modules</a>
+      <a href="../../index.html#setup">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="lesson-shell">
+
+  <header class="lesson-hero phase-3">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="../../index.html">Curriculum</a> <span>/</span>
+        <span>Phase 3 · Validate</span> <span>/</span>
+        <span>Module 09</span>
+      </div>
+      <div class="lesson-hero__meta">
+        <span class="phase-tag">Phase 3 · Validate</span>
+        <span class="pill">10 hours</span>
+        <span class="status-chip" data-lesson-chip>Not started</span>
+      </div>
+      <h1>Risk, Governance &amp; Responsible AI</h1>
+      <p class="lede">A generic risk is not a risk. This module teaches you to name the failure, the cause, the consequence, the control, the residual, and the owner — and to decide what makes a pilot acceptable.</p>
+      <div class="lesson-hero__facts">
+        <div><span>Artifact</span><strong>Risk register + governance checklist</strong></div>
+        <div><span>Case</span><strong>Harborline Logistics</strong></div>
+        <div><span>Decision</span><strong>What could go wrong, and who owns it?</strong></div>
+        <div><span>Prerequisites</span><strong>Module 08 cost model</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap lesson-layout">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#why">Why this module exists</a></li>
+        <li><a href="#model">The risk model</a></li>
+        <li><a href="#concepts">Key concepts</a></li>
+        <li><a href="#foundry">Where Foundry fits</a></li>
+        <li><a href="#check">Check your understanding</a></li>
+        <li><a href="#project">Project: risk register + governance</a></li>
+        <li><a href="#agent">Working with your AI analyst</a></li>
+        <li><a href="#ship">Ship it</a></li>
+        <li><a href="#reflect">Reflect &amp; defend</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ol>
+    </aside>
+
+    <article class="lesson-body">
+
+      <!-- ================================================================ -->
+      <section id="why">
+        <h2>Why this module exists</h2>
+        <p>In 2025, Harborline's driver-support chatbot told a driver the wrong per-diem rate and cited no source. Drivers abandoned it after six weeks, but they still bring it up. The failure was not only that the model was wrong. The system had no citation the driver could check, no stated escalation path when the answer mattered, and no evidence that anyone was watching the answers after launch.</p>
+        <p>The same pattern appears in higher-stakes work. In customs, a wrong tariff code can be a $10K penalty and a one-to-three-day hold. Priya Nair requires a human to approve any code and an audit trail that shows who changed what, when, and why. A wrong customer ETA can trigger service credits and retention loss. Customer and driver PII sits in the exception mailbox, call transcripts, the CRM, and dispatch notes. The broker portal has no API. IT requires identity, logging, data residency, and an exit plan, and the vendor must not train on Harborline data. The COO will not approve a national rollout before a single-region pilot, and the compliance owner has veto power.</p>
+        <p>You will build a risk register and governance checklist for your chosen opportunity, then recommend go, no-go, or go with conditions. The default is <strong>O1, exception triage and response</strong>. In an AI-analyst internship, almost every pilot review includes a risk section. The analyst who can name a real failure mode, a control, a residual risk, and an owner is trusted with bigger decisions. The analyst who writes “model accuracy” and “use a good model” is not.</p>
+
+        <div class="callout callout--why">
+          <span class="callout__label">The one idea</span>
+          <p><strong>Risk is socio-technical.</strong> Name the failure mode, the cause, the consequence, the likelihood, the impact, the control, the residual risk, and the owner. If you cannot name all eight, you have a worry, not a risk. A generic risk cannot be controlled, tested, or accepted.</p>
+        </div>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What you will be able to do</span>
+          <p>After this module, you can draw a trust boundary, build a 10-risk register with controls and owners, design meaningful human oversight, plan a red-team test, write vendor and audit controls, set go/no-go conditions, and say what would make you stop the pilot.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="model">
+        <h2>The risk model: name the failure before you choose the control</h2>
+
+        <h3>Risk lives in the system, not just the model</h3>
+        <p>The mental model is one sentence: <strong>risk is a named failure in a socio-technical system, with a cause, a consequence, a likelihood, an impact, a control, a residual, and an owner.</strong> The model is one component. The data, the prompt, the integration, the reviewer, the vendor contract, and the customer action all create risk around it.</p>
+
+        <div class="diagram" role="img" aria-label="The risk path: data and input cross a trust boundary into the model, produce an output, pass through a human check, become an action in a system of record, and are monitored through audit and feedback.">
+          <div class="flow">
+            <div class="flow__node flow__node--data"><strong>Data &amp; input</strong><span>Mailbox, TMS, CRM, transcripts; PII and access.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--model"><strong>Model output</strong><span>Classification, draft, extraction, citation.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--tool"><strong>Human check</strong><span>Review, correction, approval, override.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--tool"><strong>Action &amp; record</strong><span>Customer send, TMS note, broker filing.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--data"><strong>Audit &amp; feedback</strong><span>Logs, samples, incidents, evaluation.</span></div>
+          </div>
+        </div>
+
+        <p>Start with the trust boundary: every place data or authority crosses from Harborline to a model, a vendor, or a customer. The mailbox leaving Harborline's systems is a boundary. A draft leaving dispatch for a customer is a boundary. A tariff code leaving a model for a broker filing is a boundary. Draw the boundary before you draw the control, because a control placed on the wrong side of the boundary does not protect anything.</p>
+
+        <h3>The eight fields of a real risk</h3>
+        <p><strong>Failure mode:</strong> what actually goes wrong, in observable terms. “Wrong ETA sent to a Tier 1 customer” is a failure mode. <strong>Cause:</strong> the condition that produces it, such as the carrier email and TMS disagreeing while the model picks one. <strong>Consequence:</strong> the harm, such as a service credit, a trust loss, a penalty, or a privacy incident. <strong>Likelihood and impact:</strong> your judgment, with a definition and a basis. <strong>Control:</strong> the specific mechanism that prevents, detects, or contains the failure. <strong>Residual risk:</strong> what remains after the control works as designed. <strong>Owner:</strong> the person accountable for the residual, not the person who wrote the slide.</p>
+        <p>If any field is missing, the register row is unfinished. “Model accuracy” is not a failure mode. “Use a good model” is not a control. “The vendor handles it” is not an owner.</p>
+
+        <h3>Controls that actually control</h3>
+        <p>The control catalog is small and practical. <strong>Human approval</strong> before a customer send, a TMS write, or a tariff filing. <strong>Confidence thresholds</strong> that route uncertain cases to a person instead of guessing. <strong>Citations</strong> that resolve to the source document and page, so a reviewer can check the claim. <strong>Redaction</strong> of names, addresses, phone numbers, and payment data before content reaches a prompt or a log. <strong>Access control</strong> so the service sees only the shipments and customers it needs. <strong>Audit trails</strong> that record who saw what, what the model suggested, what the human changed, and why. <strong>Red teaming</strong> that attacks the system before a customer does. <strong>Contract terms</strong> that forbid training on Harborline data and define retention, deletion, and audit cooperation. <strong>Rollback</strong> that turns the tool off without stopping the operation.</p>
+        <p>Choose the control that matches the failure. A citation does not prevent a wrong ETA; it makes the wrong ETA visible to a reviewer. A confidence threshold does not prevent a confident hallucination; it routes low-confidence cases away, which is why the threshold must be tested on the cases that matter. A control that cannot be tested is a hope.</p>
+
+        <h3>Automation bias is a design risk</h3>
+        <p>A human approval step is not a control if the reviewer has a few seconds, no source, and a green approve button. Automation bias is the tendency to accept an automated recommendation more than the evidence warrants. It is a design risk, not just a user error. The design must make the evidence cheaper to check than to trust: show the cited email and page, show the competing ETA, require a reason for overriding a high-severity case, sample the approvals that were accepted without edits, and track override rates by dispatcher and case type.</p>
+        <p>Design for abstention. A confident wrong output is worse than a cautious “I don't know, escalate this one.” Priya's line is the standard: “A confident wrong tariff code is worse than a slow correct one.” The system should know when it lacks a source, a customer tier, or a current policy, and it should say so in a way the reviewer can act on.</p>
+
+        <h3>Score, residual, and the go/no-go</h3>
+        <p>Use a simple likelihood and impact scale and write down what each level means. Likelihood can be rare, possible, likely, or expected within the pilot. Impact can be negligible, moderate, major, or severe across customer, financial, legal, safety, and trust dimensions. Score the inherent risk first, apply the control, then score the residual. The difference between the two scores is the value of the control, and the residual is what the owner accepts.</p>
+        <p>Governance turns the register into a decision. Set three go/no-go conditions before the pilot: for example, a tested redaction path, a human approval gate for Tier 1 sends, and a signed data processing agreement with no training on Harborline data. Each condition needs an owner, a date, and a test. Then define what would make you stop: a PII leak, a wrong tariff code that reaches a broker, an override rate that shows reviewers are rubber-stamping, or a vendor that cannot explain where the data lives. A pilot without a stop condition is a rollout with a delay.</p>
+
+        <h3>How to use it</h3>
+        <ol>
+          <li><strong>Draw the trust boundaries.</strong> Mark every data flow, copy, vendor, and action that crosses a boundary.</li>
+          <li><strong>List failure modes by category.</strong> Data, model, human, integration, vendor, regulatory, and customer harm.</li>
+          <li><strong>Fill all eight fields.</strong> Failure, cause, consequence, likelihood, impact, control, residual, owner.</li>
+          <li><strong>Test the control design.</strong> Can it be observed, sampled, or red-teamed? If not, redesign it.</li>
+          <li><strong>Set three go/no-go conditions.</strong> Each with an owner, a date, and a pass test.</li>
+          <li><strong>Name what would stop the pilot.</strong> Make the stop condition specific enough to trigger without debate.</li>
+        </ol>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="concepts">
+        <h2>Key concepts</h2>
+        <dl class="concept-grid">
+          <div class="concept">
+            <dt>Socio-technical risk</dt>
+            <dd>Risk produced by the interaction of data, model, workflow, people, vendor, and contract. It is not reducible to model accuracy.</dd>
+          </div>
+          <div class="concept">
+            <dt>Failure mode</dt>
+            <dd>The observable way the system goes wrong: a wrong ETA, an invented tariff code, a leaked name, a missed escalation. It is not a category like “accuracy.”</dd>
+          </div>
+          <div class="concept">
+            <dt>Trust boundary</dt>
+            <dd>Any point where data or authority crosses between Harborline, a model, a vendor, or a customer. Controls must sit on the right side of it; a diagram that does not change a control is not a boundary map.</dd>
+          </div>
+          <div class="concept">
+            <dt>Control</dt>
+            <dd>A specific mechanism that prevents, detects, or contains a failure: approval, threshold, citation, redaction, access, audit, red team, contract, rollback. It is testable; a promise is not a control.</dd>
+          </div>
+          <div class="concept">
+            <dt>Residual risk</dt>
+            <dd>The risk that remains after the control works as designed. It is what the owner accepts, not what the vendor promises.</dd>
+          </div>
+          <div class="concept">
+            <dt>Meaningful human oversight</dt>
+            <dd>A reviewer with the time, source, authority, and information to disagree. A click-through approval is not oversight.</dd>
+          </div>
+          <div class="concept">
+            <dt>Automation bias</dt>
+            <dd>The tendency to trust an automated recommendation more than the evidence warrants. It is a design risk, not merely a user error.</dd>
+          </div>
+          <div class="concept">
+            <dt>Grounding and citation</dt>
+            <dd>Tying an output to a source the reviewer can open. A citation that cannot be resolved is decoration, not evidence.</dd>
+          </div>
+          <div class="concept">
+            <dt>Red teaming</dt>
+            <dd>Adversarial testing that tries to make the system fail: injection, hallucination, PII leakage, automation bias, vendor outage. It is evidence, not a demo.</dd>
+          </div>
+          <div class="concept">
+            <dt>Go/no-go condition</dt>
+            <dd>A pre-agreed, testable condition that must be true before the pilot starts or scales. It has an owner, a date, and a pass threshold; it is not a vague aspiration.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="foundry">
+        <h2>Where this fits in Microsoft Foundry</h2>
+        <p>Microsoft Foundry is a platform for composing AI applications from models, agents, tools, and knowledge, with evaluation, observability, and governance around them. It does not make risk disappear, and it does not certify a pilot as responsible. It can make controls visible and testable: identity, citations, traces, evaluations, and access policy.</p>
+        <p>The <a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">Foundry overview</a> describes the capabilities. Use the mapping below to turn a risk question into evidence an engineer or reviewer can check.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Governance question</th><th>Foundry capability to discuss</th><th>Question to ask an engineer</th></tr></thead>
+            <tbody>
+              <tr><td>Where does data cross a trust boundary?</td><td>Project connections, networking, RBAC, data residency</td><td>Is data queried in place or copied? Where is it stored, in which region, and who can access it?</td></tr>
+              <tr><td>Can a human approve before action?</td><td>Foundry Agent Service workflows and tools; approval gates</td><td>Can the workflow require approval before a customer send or TMS write? Where is that enforced?</td></tr>
+              <tr><td>Can every answer cite its source?</td><td>Foundry IQ citations and permission-aware retrieval</td><td>Does each citation resolve to an authorized document and page? What happens when no source is found?</td></tr>
+              <tr><td>Can we see what happened?</td><td>Foundry Observability: traces and monitoring</td><td>Are prompts, tool calls, approvals, and overrides logged? What is redacted, and how long is it retained?</td></tr>
+              <tr><td>Can we test failure modes?</td><td>Foundry Evaluations and red-team testing</td><td>What test set covers injection, hallucination, PII leakage, and wrong tariff codes? Who signs off?</td></tr>
+              <tr><td>Who can change behavior?</td><td>RBAC and the control plane</td><td>Which role can change a prompt, threshold, or model? Is the change reviewed and logged?</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--foundry">
+          <span class="callout__label">The Foundry pathway, from the analyst's seat</span>
+          <p><strong>You compose and question; you do not build.</strong> You will not provision a Foundry resource or configure a guardrail in this curriculum. You will specify the failure mode, the control, the evidence, and the owner, then ask the engineer whether the platform can produce that evidence. A capability claim is not a control until someone has tested it on Harborline's cases.</p>
+        </div>
+
+        <p>Read the <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">product and capability map</a> with a governance lens. Notice how much of the platform is about identity, evaluation, tracing, and policy. Those are the mechanisms a compliance reviewer can audit; the model choice is only one part of the answer.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="check">
+        <h2>Check your understanding</h2>
+        <p>Answer these before you build the register. If you cannot answer one, reread the section rather than asking an agent for the answer.</p>
+        <div class="quiz">
+          <details>
+            <summary>1. Why is “model accuracy” not a risk?</summary>
+            <p>It is a category, not a failure. A risk needs an observable failure mode, a cause, a consequence, a likelihood, an impact, a control, a residual, and an owner. “Wrong tariff code reaches the broker” can be controlled; “accuracy” cannot.</p>
+          </details>
+          <details>
+            <summary>2. When is a human approval step not a control?</summary>
+            <p>When the reviewer lacks time, source evidence, authority, or information to disagree, or when the interface makes approval the easiest action. That is automation bias by design. Meaningful oversight makes the evidence cheaper to check than to trust.</p>
+          </details>
+          <details>
+            <summary>3. What is a trust boundary, and why draw it first?</summary>
+            <p>It is any point where data or authority crosses between Harborline, a model, a vendor, or a customer. A control placed on the wrong side of the boundary protects nothing. Drawing the boundary first shows where redaction, identity, approval, and logging must sit.</p>
+          </details>
+          <details>
+            <summary>4. What is residual risk?</summary>
+            <p>The risk that remains after the control works as designed. It is the number the owner accepts. A register that lists controls but no residual risk hides the decision about what is still tolerable.</p>
+          </details>
+          <details>
+            <summary>5. Why is a confident wrong output worse than a cautious “I don't know”?</summary>
+            <p>A confident wrong answer invites action without checking. A cautious abstention routes the case to a person who can resolve it. For customs, a wrong tariff code is a penalty and a hold; for a customer, a wrong ETA is a broken promise. Design for escalation, not false confidence.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="project">
+        <h2>Project: risk register + governance checklist</h2>
+
+        <h3>Scenario</h3>
+        <p>Elena Ruiz has agreed to consider a single-region pilot. Priya Nair and Sam Patel will review the controls before it starts. Priya has veto power over anything that touches customs data; Sam has the technical veto over customer and driver data flows. The pilot is read-only to the TMS, uses the exception mailbox, and involves 12 dispatchers in the Pacific Northwest. The broker portal still has no API, so any customs workflow must design the handoff, not just the extraction.</p>
+        <p>You will build a risk register and governance checklist for your chosen opportunity. The default is <strong>O1, exception triage and response</strong>. If you choose O2, customs extraction, keep the tariff-code decision human and the audit trail explicit. Your register must show 10 risks, their controls, their residual risk, and a named owner for each.</p>
+
+        <h3>What you will produce</h3>
+        <p>A risk register plus governance checklist, with a source log and an assumption log. The artifact lives in <code>project/risk-register.md</code>. Start from <a href="project/TEMPLATE.md"><code>project/TEMPLATE.md</code></a> and check your work against <a href="project/RUBRIC.md"><code>project/RUBRIC.md</code></a>.</p>
+
+        <pre><code>project/
+├── README.md
+├── risk-register.md    # the artifact
+├── sources.md          # claims, quotes, and case references
+└── assumptions.md      # scoring judgments and validation methods</code></pre>
+
+        <h3>Requirements</h3>
+        <div class="req">
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Ten real risks.</strong><p>Each row has a category, failure mode, cause, consequence, likelihood, impact, control, residual risk, and owner. No generic “accuracy” or “adoption” rows without a specific failure and consequence.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Trust boundaries and data flow.</strong><p>Draw the path from the exception mailbox and TMS through the model, the human check, and the customer or system of record. Mark every copy, vendor, and access point.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Meaningful human oversight.</strong><p>Name the reviewing role, what they see, when they must approve, what they can override, and how overrides are sampled. Show why the check is not a rubber stamp.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A red-team plan.</strong><p>Cover prompt injection, hallucination, PII leakage, automation bias, and vendor failure. For each, give the method, the test case, the pass criterion, and the owner.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Vendor and contract controls.</strong><p>No training on Harborline data, a data processing agreement, retention and deletion terms, audit cooperation, data residency, identity, and exit. State what happens if the vendor refuses.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Three go/no-go conditions and a stop list.</strong><p>Each condition has an owner, a date, and a test. The stop list names the failures that end the pilot without a debate.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>A control test plan.</strong><p>For each high-residual risk, describe how the control will be sampled, logged, or red-teamed during the pilot, and who reviews the result.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>A tabletop exercise.</strong><p>Run a short incident tabletop: a Tier 1 customer receives a wrong ETA, or a driver's pay data appears in a log. Record the first hour of response and the gaps it exposes.</p></div>
+          </div>
+        </div>
+
+        <h3>Milestones</h3>
+        <ul class="timeline">
+          <li><span class="timeline__time">1:00</span><strong>Read and scope.</strong> Read the Module 08 cost model, evaluation plan, stakeholder map, and Priya and Sam interviews. Write the pilot scope and the veto holders.</li>
+          <li><span class="timeline__time">1:00</span><strong>Draw trust boundaries.</strong> Map data from mailbox, TMS, CRM, and transcripts through the model, human check, and action. Mark copies and vendors.</li>
+          <li><span class="timeline__time">1:15</span><strong>List failure modes.</strong> Generate candidates by category: data, model, human, integration, vendor, regulatory, customer harm.</li>
+          <li><span class="timeline__time">1:15</span><strong>Score and select.</strong> Define likelihood and impact scales. Score inherent risk and keep the 10 that matter.</li>
+          <li><span class="timeline__time">1:15</span><strong>Design controls and residual.</strong> Match a control to each failure, score residual, and name the owner. Remove controls that cannot be tested.</li>
+          <li><span class="timeline__time">1:00</span><strong>Build the red-team plan.</strong> Write five attack scenarios with a method, pass criterion, and owner.</li>
+          <li><span class="timeline__time">0:45</span><strong>Vendor, audit, and retention.</strong> Write the contract controls, log requirements, access model, and exit terms.</li>
+          <li><span class="timeline__time">1:00</span><strong>Set the gate.</strong> Write three go/no-go conditions, each with an owner, a date, and a test, plus the stop list.</li>
+          <li><span class="timeline__time">1:30</span><strong>Review and package.</strong> Run the Priya/Sam review, fix the weakest control, complete the logs, and update the README.</li>
+        </ul>
+
+        <h3>Acceptance criteria</h3>
+        <ul class="checklist">
+          <li>The register has 10 risks, each with all eight fields and a named owner.</li>
+          <li>The trust-boundary diagram shows every data copy, vendor, and access point.</li>
+          <li>Human oversight names the role, evidence, approval point, override authority, and sampling method.</li>
+          <li>The red-team plan covers prompt injection, hallucination, PII leakage, automation bias, and vendor failure.</li>
+          <li>Vendor controls include no training, retention, deletion, audit, residency, identity, and exit.</li>
+          <li>Three go/no-go conditions have an owner, a date, and a testable pass criterion.</li>
+          <li>The stop list names specific failures that end the pilot without debate.</li>
+          <li>The source and assumption logs make every quote and scoring judgment traceable.</li>
+        </ul>
+
+        <h3>Proof it works</h3>
+        <p>A strong row looks like this (adapted from the case pack's <a href="../../case-pack/example-evidence.md">example evidence</a>), not like “Risk: model accuracy. Mitigation: use a good model.”</p>
+        <div class="callout callout--tip">
+          <span class="callout__label">Example row</span>
+          <p><strong>Failure mode:</strong> wrong ETA sent to a Tier 1 customer. <strong>Cause:</strong> carrier email and TMS disagree; the model picks one without showing the conflict. <strong>Consequence:</strong> service credit and trust loss. <strong>Likelihood:</strong> medium. <strong>Impact:</strong> high. <strong>Control:</strong> draft only, require a source citation, human approval for Tier 1, sample audit of approved drafts. <strong>Residual:</strong> medium. <strong>Owner:</strong> Marcus Chen, VP Customer Service.</p>
+        </div>
+        <p>The row is useful because a reviewer can test it: open a Tier 1 draft, check whether the citation resolves, and verify that the approval was logged. A generic accuracy risk cannot be tested, so it cannot be accepted or rejected with evidence.</p>
+
+        <h3>If you get stuck</h3>
+        <ul>
+          <li><strong>The risks feel generic.</strong> Start from one real case: the reefer exception in the sample documents, or the per-diem email. Ask what could go wrong at each step, for each person.</li>
+          <li><strong>You cannot score likelihood.</strong> Define what “likely” means for the pilot, label the score a judgment, and name the evidence that would change it. Do not fake precision.</li>
+          <li><strong>The owner is unclear.</strong> Assign the role that bears the consequence, not the role that built the tool. Ask the sponsor to confirm the name before go-live.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="agent">
+        <h2>Working with your AI analyst</h2>
+        <p>You will use an AI assistant as an analyst's apprentice: to extract failure modes, challenge your controls, draft the register, score residual risk, and review the pilot as Priya and Sam. You are responsible for the judgment. Every prompt has a source boundary, a no-invention rule, and a verification step because a fabricated control is worse than a missing one.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Before you prompt</span>
+          <p><strong>Give the assistant the case pack and your draft, not a vague request.</strong> Tell it which files are in scope, that it may not add facts, and that every missing value or scoring judgment must be labeled <code>[assumption]</code>. Do not paste real customer, driver, or vendor data into any tool.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Frame</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Act as Priya Nair, Director of Customs Compliance at Harborline. I am deciding whether to recommend go, no-go, or go with conditions for a 12-week exception-triage pilot. Using only the attached risk register and case pack, ask me five questions that test whether this pilot is acceptable. Cover data flow, human approval, auditability, vendor training, and what happens when the model is wrong. For each question, tell me what answer would make you veto. Do not propose a model or vendor. Do not invent data; label missing values [assumption].</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It puts the learner in front of the compliance veto and forces the register to answer the questions Priya already asks in the case pack.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each question maps to a trust boundary, control, or go/no-go condition in the artifact. If it does not, the register has a gap.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Research</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Using only company-brief.md, stakeholders.md, process-notes.md, interview-transcripts.md, data-inventory.md, and sample-documents.md, extract the failure modes and governance constraints for Harborline exception triage. Produce a table with claim, exact source file and quote, type (fact, opinion, estimate), and the risk it implies. Include at least three contradictions between sources. Build a source log that traces every row. Do not invent data or facts, and do not add anything that is not in the files; label any missing fact [assumption] with a validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It grounds the register in specific evidence and makes contradictions visible instead of smoothing them into a generic risk list.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Pick five rows at random and open the cited file. If the quote or claim is not there, reject the row.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Challenge</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Argue against my current recommendation that this pilot is acceptable with the controls in the attached register. Steel-man the case that the model will be confidently wrong, that reviewers will rubber-stamp drafts, that PII will reach a log, and that the vendor will not meet its contract. Use only the case pack and the attached register. For each argument, name the specific failure path, the control that should stop it, and the evidence that would prove the control works. Rank the arguments by how likely they are to kill the pilot. Do not invent data; label missing values [assumption].</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It attacks the control design rather than the model in general, which is where real pilot failures hide.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> At least two arguments should identify a control that is untested or unowned. If every argument is easy to dismiss, the register was not attached or the prompt was too gentle.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Draft</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Draft 10 risk-register rows for the exception-triage pilot. Columns: category, failure mode, cause, consequence, likelihood, impact, control, residual risk, owner. Use only the attached evidence table and case pack. Every row must describe an observable failure and a testable control; no generic “accuracy” or “adoption” rows. Cite the source for every factual claim and label every scoring judgment [assumption] with the basis. Do not invent a fact, a likelihood, or an owner. After the table, list the three rows you are least confident in.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> The column structure enforces the eight-field model, and the confidence list turns the draft into a review queue.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Check that each row has all eight fields and that each control can be observed or tested. Rewrite any row that only names a category.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Model</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Build a risk-scoring model for the attached register. Define a 5x5 likelihood and impact scale with explicit meanings for this pilot, score each risk before and after its control, and show residual risk by owner and category. Identify which single control reduces the most residual risk and which high-residual risk has no test. Run a sensitivity check on the two risks with the highest impact. Do not invent data; label every judgment [assumption] with its basis, and cite the case pack for every fact.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It turns a qualitative register into an explicit, challengeable model and exposes controls that look good on paper but have no test.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Recompute two residual scores by hand. If the control-to-residual logic is inconsistent, fix the scale definitions.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Review this risk register twice. First as Priya Nair: argue against approval and name every veto trigger around customs data, human sign-off, audit, and vendor training. Then as Sam Patel: argue against approval and name every blocker around data copies, identity, logging, residency, support, and exit. Do not rewrite the register. Return the five fixes that would change your decision, ordered by impact, and the one residual risk you would not accept. Do not invent data; label missing values [assumption].</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It forces two different veto holders to attack the same artifact from different incentives, which is how a real governance review works.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each blocker points to a specific register row or missing section. If it does not, it is generic feedback.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="ship">
+        <h2>Ship it</h2>
+        <ul class="checklist">
+          <li><code>project/risk-register.md</code> has 10 risks, each with all eight fields and a named owner.</li>
+          <li>The trust-boundary diagram shows every data copy, vendor, access point, and action.</li>
+          <li>Human oversight names the role, evidence, approval point, override authority, and sampling method.</li>
+          <li>The red-team plan covers prompt injection, hallucination, PII leakage, automation bias, and vendor failure, each with a pass criterion.</li>
+          <li>Vendor controls include no training, retention, deletion, audit, residency, identity, and exit.</li>
+          <li>Three go/no-go conditions have an owner, a date, and a test; the stop list names specific failures.</li>
+          <li>Residual risk is scored after controls, and no high-severity risk is left without an owner or a test.</li>
+          <li>The source and assumption logs make every quote and scoring judgment traceable.</li>
+        </ul>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What good looks like</span>
+          <p><strong>A register a compliance reviewer can test.</strong> Every failure is specific. Every control has a mechanism and a test. Every high residual has an owner who has accepted it. The trust boundary is drawn, not implied. The go/no-go conditions are measurable. The stop list is short enough to remember and specific enough to trigger without a meeting.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="reflect">
+        <h2>Reflect &amp; defend</h2>
+        <h3>Questions a stakeholder will ask</h3>
+        <ol>
+          <li>What are the three failure modes most likely to hurt a customer, a driver, or a regulator?</li>
+          <li>Where does the data go, who can see it, and how long is it retained?</li>
+          <li>What does the human reviewer see, and why would they disagree with the model?</li>
+          <li>What evidence proves the controls work, not just that they exist?</li>
+          <li>What residual risk are you asking us to accept, and who owns it?</li>
+          <li>What would make you stop the pilot, and who has the authority to stop it?</li>
+          <li>Does the vendor train on our data, and what happens at exit?</li>
+        </ol>
+
+        <h3>Your 90-second readout</h3>
+        <p>Record yourself or present to a friend. Cover the top three risks, one trust boundary, one control and its test, the highest residual risk and its owner, the three go/no-go conditions, and the stop trigger. Do not read the register aloud. Practice saying “I recommend go with conditions, and I would stop the pilot if…” without hedging.</p>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Interview connection</span>
+          <p><strong>“Tell me about a risk you caught before launch” is a trust question.</strong> The strongest answer names the failure, how you found it, the control you designed, the residual you accepted, and who owned it. Keep this register. It shows you can work with legal, security, and compliance without treating them as obstacles.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="resources">
+        <h2>Resources</h2>
+        <ul class="resource-list">
+          <li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI Risk Management Framework</a><span>NIST · reference</span></li>
+          <li><a href="https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence">NIST Generative AI Profile</a><span>NIST · reference</span></li>
+          <li><a href="https://oecd.ai/en/ai-principles">OECD AI Principles</a><span>OECD · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/responsible-use-of-ai-overview">Responsible use of AI</a><span>Microsoft Learn · 15 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">What is Microsoft Foundry?</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/observability">Foundry observability</a><span>Microsoft Learn · 15 min</span></li>
+          <li><a href="../../case-pack/stakeholder-simulations.md">Harborline stakeholder simulations: compliance and IT review</a><span>Local · 20 min</span></li>
+          <li><a href="../../case-pack/company-brief.md">Harborline company brief: constraints and decision rights</a><span>Local · 10 min</span></li>
+        </ul>
+      </section>
+
+      <div data-status-mount></div>
+
+      <nav class="lesson-nav" aria-label="Module navigation">
+        <a class="lesson-nav__link" href="../08-cost-and-value/lesson.html">
+          <span>Previous module</span>
+          <strong>08 · Cost, Value &amp; Operating Model</strong>
+        </a>
+        <a class="lesson-nav__link lesson-nav__link--next" href="../10-handoff-and-vendors/lesson.html">
+          <span>Next module</span>
+          <strong>10 · Handoff &amp; Vendor Evaluation</strong>
+        </a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <span>From Opportunity to Pilot · Module 09 of 13</span>
+    <span><a href="../../index.html">Curriculum home</a> · <a href="../../index.html#progress">Progress</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/progress.js"></script>
+<script>
+  AnalystProgress.mountLesson({
+    id: '09',
+    title: 'Risk, Governance & Responsible AI',
+    hours: 10
+  });
+</script>
+</body>
+</html>

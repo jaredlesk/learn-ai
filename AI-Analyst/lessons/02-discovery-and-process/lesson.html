@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en" data-lesson-id="02" data-lesson-hours="10">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 02 · Discovery &amp; Process Mapping · From Opportunity to Pilot</title>
+<meta name="description" content="Learn to map how work actually gets done at Harborline Logistics: observe, interview, quantify, map the happy path, exceptions, and workarounds, and validate a discovery pack.">
+<link rel="icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body class="phase-1">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand__mark" aria-hidden="true">A</span>
+      <span>From Opportunity to Pilot</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="../../index.html#pathway">Pathway</a>
+      <a href="../../index.html#schedule">Schedule</a>
+      <a href="../../index.html#lessons">Modules</a>
+      <a href="../../index.html#setup">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="lesson-shell">
+
+  <header class="lesson-hero phase-1">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="../../index.html">Curriculum</a> <span>/</span>
+        <span>Phase 1 · Discover</span> <span>/</span>
+        <span>Module 02</span>
+      </div>
+      <div class="lesson-hero__meta">
+        <span class="phase-tag">Phase 1 · Discover</span>
+        <span class="pill">10 hours</span>
+        <span class="status-chip" data-lesson-chip>Not started</span>
+      </div>
+      <h1>Discovery &amp; Process Mapping</h1>
+      <p class="lede">The process on the intranet is a story the company tells about itself. The real process lives in the exception inbox, Tasha's cheat sheet, and the three systems that disagree. This module teaches you to follow the work, map its three layers, and recommend a pilot scope that matches the floor.</p>
+      <div class="lesson-hero__facts">
+        <div><span>Artifact</span><strong>Discovery pack</strong></div>
+        <div><span>Case</span><strong>Harborline Logistics</strong></div>
+        <div><span>Decision</span><strong>Which step and exception population should a pilot target?</strong></div>
+        <div><span>Prerequisite</span><strong>Module 01 opportunity thesis</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap lesson-layout">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#why">Why this module exists</a></li>
+        <li><a href="#model">The discovery model</a></li>
+        <li><a href="#concepts">Key concepts</a></li>
+        <li><a href="#foundry">Where Foundry fits</a></li>
+        <li><a href="#check">Check your understanding</a></li>
+        <li><a href="#project">Project: the discovery pack</a></li>
+        <li><a href="#agent">Working with your AI analyst</a></li>
+        <li><a href="#ship">Ship it</a></li>
+        <li><a href="#reflect">Reflect &amp; defend</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ol>
+    </aside>
+
+    <article class="lesson-body">
+
+      <!-- ================================================================ -->
+      <section id="why">
+        <h2>Why this module exists</h2>
+        <p>A recent Harborline redesign tried to fix the exception process by improving the TMS note. The team had the 40-page SOP, two manager interviews, and a clean one-slide map. It built a template that required a priority and reason code — logical and faithful to the written rules.</p>
+        <p>It failed on the floor. Dispatchers kept the shared inbox open, kept Tasha's cheat sheet taped to the monitor, and kept copying carrier reference numbers by hand. The template added a step without removing one. The written rule said high-value, high-priority, or two hours late; the real rule depended on the customer, the account manager, and the day.</p>
+        <p>The failure was discovery. Nobody watched a dispatcher reconcile three ETAs at 4 a.m., asked why the cheat sheet exists, or checked whether the TMS records the moment a customer was told.</p>
+        <p>This module gives you the discipline to decide: <strong>given this mess, which step and exception population should a pilot target, and what must be learned before anyone designs a solution?</strong> At Harborline, that could mean a first-update assistant for Tier 1 exceptions in the Pacific Northwest — or a process change.</p>
+        <p>In an internship, you will be handed a process map to improve. It is usually a management artifact. Your value is noticing the workaround, rework loop, and handoff where the customer waits.</p>
+
+        <div class="callout callout--why">
+          <span class="callout__label">The one idea</span>
+          <p><strong>The workaround is the requirement.</strong> When people keep a cheat sheet, copy a reference number by hand, or call an account manager directly, they are telling you what the official process failed to provide. Treat it as design evidence.</p>
+        </div>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What you will be able to do</span>
+          <p>After this module, you can run a bounded discovery, draw a three-layer map, separate a quote from a fact, and recommend a pilot scope with named evidence gaps — or say “do not automate this yet.”</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="model">
+        <h2>The discovery model: follow the work, not the title</h2>
+
+        <blockquote>Follow the work, not the title: observe what people do, triangulate it against documents and system data, and map the happy path, exceptions, and workarounds.</blockquote>
+
+        <p>Titles describe authority; work describes dependency. At Harborline, “dispatcher” is three jobs: reconcile shipment truths, decide who hears what, and broker escalations across carriers and account managers. An org chart cannot show that the exception inbox is the integration layer. A shift observation can.</p>
+
+        <h3>The discovery sequence</h3>
+        <p>Discovery is not a document review with a workshop at the end. It is a sequence, and each step makes the next one more credible.</p>
+
+        <div class="diagram" role="img" aria-label="Discovery sequence: observe, interview, quantify, map, validate">
+          <div class="flow">
+            <div class="flow__node flow__node--start"><strong>1. Observe</strong><span>Shadow a shift. Watch tabs, copy/paste, interruptions, and the cheat sheet.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>2. Interview</strong><span>Ask for the last case, not the general process. Capture exact words.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>3. Quantify</strong><span>Attach volume, time, rework, and cost to each step.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>4. Map</strong><span>Draw the happy path, the exceptions, and the workarounds.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--end"><strong>5. Validate</strong><span>Play it back to the floor and ask what you got wrong.</span></div>
+          </div>
+        </div>
+
+        <p><strong>Observe</strong> first if you can. Watching a dispatcher reveals steps they no longer mention: the second screen, the sticky note, the call to the account manager. <strong>Interview</strong> for stories: “walk me through the last exception” produces a sequence and a quote; “what is your process?” produces the SOP. <strong>Quantify</strong> as you go, because a step with no volume may be rare or invented. <strong>Map</strong> only after you have evidence. <strong>Validate</strong> with the floor: “what did I get wrong?”</p>
+
+        <h3>The three layers</h3>
+        <p>Every process map needs three layers. Most teams draw only the first.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Layer</th><th>What it contains at Harborline</th><th>Why it matters</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Happy path</strong></td><td>A TMS milestone is missed; the dispatcher checks the shipment, contacts the carrier, updates the customer, records the note, and closes. This is the SOP and the training deck.</td><td>It defines the intended sequence and the system of record. It is necessary, but it is not sufficient.</td></tr>
+              <tr><td><strong>Exceptions</strong></td><td>The carrier email contradicts the TMS ETA; the customer calls before the update; the carrier does not answer; a high-severity load needs an escalation; it is 2 a.m. and fewer approvers are awake.</td><td>This is where the 30-minute Tier 1 SLA is won or lost, and where most of the 12-minute average handle time goes.</td></tr>
+              <tr><td><strong>Workarounds</strong></td><td>Tasha's cheat sheet; copying the carrier reference number into the TMS; the shared shift-handoff document; calling the account manager directly; checking the customer portal as a third ETA.</td><td>Each workaround is a requirement the official process failed to meet — or a reason not to automate it.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>The third layer changes decisions. A cheat sheet means the escalation rules are unusable. A hand-copied reference number means the systems lack a common key. A direct call means the formal path is too slow or too weak at 2 a.m. A solution that ignores these signals adds a tab.</p>
+
+        <h3>Triangulate, then decide what you believe</h3>
+        <p>A single quote is a claim, not a fact. Marcus says about 40% of exception shipments get a proactive update before the customer calls; Elena believes the promise is higher. Tasha says the TMS is the source of truth “except when it isn't”; Sam says dispatch notes are unreliable. The gap is the finding.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Source type</th><th>Good for</th><th>Misses</th><th>Harborline example</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Document</strong></td><td>Official rules, definitions, approvals, contract terms</td><td>Actual practice, exceptions, workarounds</td><td>The 40-page escalation SOP, which is older than the process.</td></tr>
+              <tr><td><strong>Interview</strong></td><td>Last-case detail, language, pain, informal rules, trust</td><td>Recall bias, one person's view, volume</td><td>Tasha: “So I had three versions of the truth and one customer who was going to call at 7.”</td></tr>
+              <tr><td><strong>Observation</strong></td><td>Unspoken steps, sequence, interruptions, workarounds</td><td>Rare events, historical context, measurement</td><td>Watching a dispatcher keep the inbox, TMS, and portal open at once.</td></tr>
+              <tr><td><strong>System data</strong></td><td>Volume, timestamps, fields, distributions, rework signals</td><td>Whether a field means what it says; work that is never recorded</td><td>The TMS exception queue and the 47-minute median first update.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>How to use it</h3>
+        <ol>
+          <li><strong>Write the decision and pick the unit.</strong> Tier 1 first updates in the Pacific Northwest is a decision; exception triage is a portfolio.</li>
+          <li><strong>Collect last cases.</strong> Ask what they did next, not what they usually do.</li>
+          <li><strong>Quantify each step.</strong> If times miss the 12-minute average, you found a gap.</li>
+          <li><strong>Draw all three layers.</strong> Mark decisions, handoffs, rework, and workarounds.</li>
+          <li><strong>Validate with the floor.</strong> Ask “what did I get wrong?” then watch again.</li>
+          <li><strong>Write the contradictions</strong> and what would settle them.</li>
+        </ol>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">A clean map is a warning sign</span>
+          <p><strong>If your map has no workaround, you interviewed the wrong people or asked the wrong question.</strong> Every process this size has an informal step that makes it work. The absence of one usually means the map came from a conference room.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="concepts">
+        <h2>Key concepts</h2>
+        <dl class="concept-grid">
+          <div class="concept">
+            <dt>Process map</dt>
+            <dd>A three-layer representation of how work moves: happy path, exceptions, and workarounds. It is not an org chart or an approval flowchart.</dd>
+          </div>
+          <div class="concept">
+            <dt>Happy path</dt>
+            <dd>The sequence when nothing goes wrong, usually the one in the SOP. It is not the process; it is the part the organization has chosen to document.</dd>
+          </div>
+          <div class="concept">
+            <dt>Exception</dt>
+            <dd>A deviation from plan that requires a decision: late, damaged, held, disputed, or at risk. It is not an edge case when it happens 1,200 times a day.</dd>
+          </div>
+          <div class="concept">
+            <dt>Workaround</dt>
+            <dd>An informal step people invented to keep the process moving: a cheat sheet, a direct call, a copy-paste. It is not disobedience; it is design feedback.</dd>
+          </div>
+          <div class="concept">
+            <dt>Discovery sequence</dt>
+            <dd>Observe, interview, quantify, map, validate. It is not a document review followed by a workshop with managers.</dd>
+          </div>
+          <div class="concept">
+            <dt>Triangulation</dt>
+            <dd>Comparing documents, interviews, observation, and system data, then naming where they disagree. It is not picking the source that supports your thesis.</dd>
+          </div>
+          <div class="concept">
+            <dt>Verbatim evidence</dt>
+            <dd>The exact words, with speaker and source, tied to a step or pain point. It is not a paraphrase, a composite quote, or a cleaned-up version.</dd>
+          </div>
+          <div class="concept">
+            <dt>Step table</dt>
+            <dd>One row per step with role, system, input, output, time, and volume. It is not a RACI chart; it shows the work, not only the accountability.</dd>
+          </div>
+          <div class="concept">
+            <dt>Contradiction map</dt>
+            <dd>A table of conflicting claims, why the conflict matters, and what evidence would settle it. It is not a list of who is wrong.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="foundry">
+        <h2>Where this fits in Microsoft Foundry</h2>
+        <p>Microsoft Foundry composes AI applications from models, agents, tools, and knowledge, with evaluation, observability, and governance around them. It is not a discovery method. Your map decides which capabilities matter; the <a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">Foundry overview</a> and the <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">capability map</a> describe the platform.</p>
+        <p>Use this table to turn a finding into an engineering question. You are not choosing a product; you are checking whether the workflow can be supported, tested, and governed.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Business question or pattern</th><th>Foundry capability to consider</th><th>Question to ask an engineer</th></tr></thead>
+            <tbody>
+              <tr><td>Read a carrier email and a TMS event, then classify severity</td><td>Foundry Models with structured output; Agent Service for multi-step orchestration</td><td>What schema defines severity, and how will we evaluate it by exception type and customer tier?</td></tr>
+              <tr><td>Show the evidence behind a suggested priority</td><td>Retrieval with citations; tracing</td><td>Can each claim cite the source email, TMS field, or SOP section, and can we inspect the retrieval trace?</td></tr>
+              <tr><td>Draft an update inside the dispatcher's existing screen</td><td>Agent Service tools; Toolbox / MCP; TMS integration</td><td>Does this need write access, or can it return a draft to the current screen? What identity does it use?</td></tr>
+              <tr><td>Test whether the workflow improves before scale</td><td>Foundry Evaluations; Observability</td><td>What is the test set, the baseline, and the pass threshold? Can we slice results by shift and customer tier?</td></tr>
+              <tr><td>Log who saw and changed a draft</td><td>Observability; RBAC; guardrails</td><td>What is logged, for how long, and who can revoke access?</td></tr>
+              <tr><td>Keep customer PII out of prompts and logs</td><td>Guardrails; RBAC; network controls</td><td>Where is data processed and stored, and how is redaction enforced and tested?</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--foundry">
+          <span class="callout__label">The analyst composes and questions; the engineer builds</span>
+          <p><strong>You will not provision a Foundry resource in this curriculum.</strong> You need to recognize when a workflow needs extraction, classification, retrieval, or an agent, and what evidence the platform must produce. The map tells you where the human decision sits and what a failed step costs. The build team builds; you compose and question.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="check">
+        <h2>Check your understanding</h2>
+        <p>Answer these before starting; if not, reread.</p>
+        <div class="quiz">
+          <details>
+            <summary>1. Why is the documented process usually not the real process?</summary>
+            <p>A document records intent and approval, not the exceptions, handoffs, or workarounds people invented. The real process is what happens when the email contradicts the TMS at 4 a.m.</p>
+          </details>
+          <details>
+            <summary>2. What are the three layers of a process map, and which one contains the requirements?</summary>
+            <p>The happy path, exceptions, and workarounds. The workarounds contain the requirements: each informal step shows what the official process failed to provide.</p>
+          </details>
+          <details>
+            <summary>3. Why is a single interview quote not a fact?</summary>
+            <p>It is evidence of what one person believes or remembers. Triangulate it against other interviews, observation, documents, and system data before treating it as a metric.</p>
+          </details>
+          <details>
+            <summary>4. Why should you observe before you map?</summary>
+            <p>A map is a synthesis. Observation reveals unmentioned steps, the order of work, and the interruptions. If you map first, you will spend discovery defending your drawing.</p>
+          </details>
+          <details>
+            <summary>5. What is the right validation question to ask the frontline?</summary>
+            <p>“What did I get wrong?” or “what happens at 2 a.m.?” — not “does this look right?” The first invites correction; the second invites politeness.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="project">
+        <h2>Project: the discovery pack</h2>
+
+        <h3>Scenario</h3>
+        <p>Your Module 01 thesis chose O1. Elena Ruiz wants a defensible pilot scope before committing a region and a dispatcher cohort. She gives you the process notes, six transcripts, and one hour with Tasha for a mock interview. She wants to know how the work gets done, where it breaks, and what a pilot should test. If your thesis chose another opportunity, use its process.</p>
+
+        <h3>What you will produce</h3>
+        <p>A four-to-six-page discovery pack plus a source log and mock-interview note. Start from <a href="project/TEMPLATE.md"><code>project/TEMPLATE.md</code></a> and check <a href="project/RUBRIC.md"><code>project/RUBRIC.md</code></a>.</p>
+
+        <pre><code>project/
+├── README.md
+├── discovery-pack.md        # the artifact
+├── sources.md               # every fact and quote traced to a case source
+├── assumptions.md           # every number or belief not yet verified
+└── mock-interview.md        # what you asked, what changed</code></pre>
+
+        <h3>Baseline</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Metric</th><th>Value</th><th>Source and type</th></tr></thead>
+            <tbody>
+              <tr><td>Exceptions per day</td><td>1,200 average; 1,800 peak</td><td>TMS exception queue, Q3 — fact</td></tr>
+              <tr><td>Dispatchers</td><td>45 across three shifts</td><td>Operations — fact</td></tr>
+              <tr><td>Average handle time</td><td>12 minutes</td><td>Time study, 2026 — fact</td></tr>
+              <tr><td>Rework rate</td><td>22%</td><td>Ticketing sample — fact</td></tr>
+              <tr><td>Median first update</td><td>47 minutes against a 30-minute Tier 1 SLA</td><td>Customer SLA report — fact</td></tr>
+              <tr><td>Median resolution</td><td>4.6 hours; 4-hour SLA for top accounts</td><td>TMS — fact</td></tr>
+              <tr><td>Cost per exception</td><td>$18 fully loaded</td><td>Finance estimate — estimate</td></tr>
+              <tr><td>High-severity exceptions</td><td>7% of total</td><td>Operations definition — fact</td></tr>
+              <tr><td>After-hours exceptions</td><td>18%</td><td>[assumption: operations estimate; validate against 12 months of TMS timestamps]</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Requirements</h3>
+        <div class="req">
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Scope and decision.</strong><p>Name the process, exception population, region or shift, and decision. State what is out of scope. “Tier 1 first updates in the Pacific Northwest” is a scope.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Three-layer map.</strong><p>Happy path, exceptions, and workarounds in ASCII or Mermaid. Eight steps and three workarounds; mark decisions, handoffs, rework loops, and systems.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Step table and baseline.</strong><p>Role, system, input, output, time, and volume per step. Six sourced metrics. Explain any gap against the 12-minute average.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Verbatim pain points.</strong><p>Eight exact quotes from the six transcripts, each tied to a step, with speaker and source. No composites or invented interviews.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Source log and mock interview.</strong><p>Trace every fact to a file and section. Run one mock with a partner or AI role-play and record what changed.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>Exception and workaround inventory.</strong><p>Trigger, who, official gap, frequency or severity evidence, and the requirement it implies.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>Night-shift and contradiction map.</strong><p>Redraw for 2 a.m., when fewer carriers answer. Add four contradictions with a verification method.</p></div>
+          </div>
+        </div>
+
+        <h3>Milestones</h3>
+        <ul class="timeline">
+          <li><span class="timeline__time">0:45</span><strong>Read and orient.</strong> Brief, notes, six transcripts; mark evidence.</li>
+          <li><span class="timeline__time">0:45</span><strong>Map stakeholders.</strong> Work, owner, veto, adoption.</li>
+          <li><span class="timeline__time">1:00</span><strong>Write the guide.</strong> Last cases, workarounds, stop triggers.</li>
+          <li><span class="timeline__time">1:30</span><strong>Run the mock.</strong> Partner or AI role-play; capture exact language.</li>
+          <li><span class="timeline__time">1:30</span><strong>Extract evidence.</strong> Quote inventory and baseline; tag fact, estimate, assumption.</li>
+          <li><span class="timeline__time">1:30</span><strong>Draw the map.</strong> Three layers, step table, reconcile times.</li>
+          <li><span class="timeline__time">0:45</span><strong>Inventory exceptions.</strong> Workarounds and contradictions.</li>
+          <li><span class="timeline__time">1:00</span><strong>Draft the pack.</strong> Decision on page one.</li>
+          <li><span class="timeline__time">0:45</span><strong>Challenge it.</strong> What would invalidate the map?</li>
+          <li><span class="timeline__time">0:30</span><strong>Package.</strong> Source log, proofread, readout.</li>
+        </ul>
+
+        <h3>Acceptance criteria</h3>
+        <ul class="checklist">
+          <li>Page one names scope, decision, pilot boundary.</li>
+          <li>Map: three layers, eight steps, three workarounds.</li>
+          <li>Times reconcile or the gap is explained.</li>
+          <li>Six numbers sourced; rest <code>[assumption]</code>.</li>
+          <li>Eight quotes with speaker, source, step.</li>
+          <li>Four contradictions with verification and owner.</li>
+          <li>Mock interview changed one thing, recorded.</li>
+          <li>Source log complete; case synthetic.</li>
+        </ul>
+
+        <h3>Proof it works</h3>
+        <p>A strong finding changes the scope; it does not summarize the process.</p>
+        <div class="callout callout--tip">
+          <span class="callout__label">Example finding</span>
+          <p><strong>Finding:</strong> the first-update step is reconciliation, not writing. The dispatcher compares the TMS ETA, carrier email, and customer portal, then decides what to tell the customer. Tasha's cheat sheet — in her words, more current than the SOP — is the working rule. <strong>Recommendation:</strong> pilot Tier 1 exceptions in the Pacific Northwest, first update only, read-only TMS and mailbox, draft-only. <strong>Evidence:</strong> 1,200 exceptions a day; 47-minute median first update against a 30-minute SLA; 22% rework; Marcus estimates 40% proactive. <strong>Open question:</strong> confirm whether the 47-minute timestamp comes from the TMS, email, or SLA report before using it as a metric.</p>
+        </div>
+        <p>The excerpt names a step, population, boundary, and measurement question — not a model.</p>
+
+        <h3>If you get stuck</h3>
+        <ul>
+          <li><strong>Map looks like the SOP.</strong> Ask what happened before the official step.</li>
+          <li><strong>Quotes are generic.</strong> Ask “what did you do next?” and write the exact words.</li>
+          <li><strong>Numbers do not add up.</strong> Name the missing step or rework loop.</li>
+          <li><strong>Scope is too broad.</strong> Narrow by tier, region, shift, or exception type.</li>
+          <li><strong>No partner.</strong> Use an AI role-play, label it a simulation, and do not treat it as evidence.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="agent">
+        <h2>Working with your AI analyst</h2>
+        <p>Use an AI assistant as an apprentice: extract evidence, test your map, build a value-stream table, and review as a stakeholder. You own the judgment.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Before you prompt</span>
+          <p><strong>Give the assistant the case files and artifact, not a vague request.</strong> Say what is in scope, that it may not edit, and that missing data must be labeled <code>[assumption]</code>. Never paste real personal data into a tool.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Frame</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Act as a discovery lead at Harborline Logistics. My decision is: [one-sentence decision, for example, whether to pilot a first-update assistant for Tier 1 exceptions in the Pacific Northwest]. Using only the attached Module 01 thesis and the case-pack files I list, build a five-day discovery plan: what to observe, whom to interview, which data to pull, how to validate the map, and what would make the discovery unnecessary. For each activity, name the question it answers and the evidence it produces. Do not invent facts, quotes, or numbers. If a number is missing, label it [assumption] and give a validation method. Return a table plus a one-paragraph recommendation.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It starts from the decision and asks what would make discovery unnecessary.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each activity maps to a section. If it produces no evidence, cut it.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Research</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Using only case-pack/process-notes.md, case-pack/interview-transcripts.md, case-pack/stakeholders.md, and case-pack/sample-documents.md, extract the shipment exception process into a step table. Columns: step, role, system, input, output, stated time, volume, and verbatim evidence with speaker and file section. Then produce a source log that maps every row to its exact source. Separate the documented process, the described practice, and the workaround. If something is not in the files, write “not in case pack” instead of inventing it. Label any derived number [assumption] with a validation method. Do not merge quotes or paraphrase them.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It separates the layers and blocks a summary that invents missing steps.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Open five rows. If a quote is missing, reject the table.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Challenge</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Argue against my current recommendation: [for example, pilot the first-update reconciliation step for Tier 1 exceptions in the Pacific Northwest, draft-only]. Give five reasons the process map may be wrong, incomplete, or describing the exception rather than the rule. For each, name the evidence that would invalidate my map and the question I should ask Tasha or Andre. Then steel-man the opposite scope: a process change or a rules-based priority queue instead of AI. Use only the case pack. Do not invent facts, quotes, or numbers. If a number is missing, label it [assumption] with a validation method. Rank the arguments by how likely they are to change the decision.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It asks for the strongest case against the map, not a polite review.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> One argument should expose a real gap. If all five are easy, it was too gentle.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Draft</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Turn these interview extracts into a pain-point inventory for the Harborline exception process. Use this structure: pain point, process step, verbatim quote, speaker and source, frequency or severity evidence, whether it is a fact or a claim, and what would verify it. Keep quotes exact; do not composite or clean them up. Flag any pain point that appears in only one interview. Do not invent data or quotes. If a frequency is missing, write [assumption] and propose how to measure it. End with the three pain points that most directly affect the 30-minute Tier 1 SLA.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It preserves exact evidence and ties the output to the Tier 1 SLA.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Every quote should appear verbatim. If it sounds cleaner, it was edited.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Model</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Build a value-stream table for the Harborline exception process using only the attached step table and the case pack. For each step, show volume per day, time per case, role, system, and whether the time is value-adding, waiting, rework, or handoff. Reconcile the total to 1,200 exceptions per day and the 12-minute average handle time; where the numbers do not reconcile, show the gap and the likely missing step. Run a peak check at 1,800 per day and a sensitivity check on the 18% after-hours estimate [assumption: validate against 12 months of TMS timestamps]. Do not invent numbers; label every missing number [assumption] and show its source or validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It turns the map into a model that must add up and exposes peak assumptions.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Recompute one row. If it adds up only because a step was invented, the model is wrong.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Review this discovery pack as Tasha Brooks, the dispatch team lead. She has 11 years on the floor, distrusts tools that add clicks, and will decide whether dispatchers use the pilot. Mark: (1) where the map describes a manager's process rather than the floor, (2) the workaround the pack misses, (3) the step that would add a tab or a click, (4) the quote that sounds cleaned up, and (5) the question she would ask at 2 a.m. Return five specific corrections, each tied to a line in the pack. Then give the strongest argument for stopping the pilot from her point of view. Do not rewrite the pack. Do not invent facts. If a number is missing, label it [assumption] with a validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It uses a specific stakeholder with a specific fear and asks for corrections, not a replacement.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each correction should point to a line. If not, it is generic.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="ship">
+        <h2>Ship it</h2>
+        <ul class="checklist">
+          <li><code>project/discovery-pack.md</code> opens with scope, decision, and pilot boundary.</li>
+          <li>Three-layer map with eight steps, three workarounds, and a legend.</li>
+          <li>The step table has role, system, input, output, time, and volume; times reconcile or the gap is explained.</li>
+          <li>Six baseline numbers sourced; the 18% after-hours estimate is flagged for validation.</li>
+          <li>Eight verbatim quotes tied to a step, with speaker and source.</li>
+          <li>Four contradictions name what would settle each one.</li>
+          <li>The mock interview and one resulting change are recorded.</li>
+          <li>The source log traces every fact; no invented interview or real data.</li>
+        </ul>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What good looks like</span>
+          <p><strong>A map a dispatcher recognizes, a baseline a CFO can trace, and a scope an engineer can build against.</strong> Show the workaround the SOP omits, source the pain, and recommend the smallest pilot that tests the workflow.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="reflect">
+        <h2>Reflect &amp; defend</h2>
+        <h3>Questions a stakeholder will ask</h3>
+        <ol>
+          <li>Which step did the SOP omit, and what does it cost today?</li>
+          <li>Why is the exception inbox the integration layer?</li>
+          <li>Which baseline number is least trustworthy, and how would you verify it?</li>
+          <li>Where do the TMS, carrier email, and portal disagree, and who reconciles them?</li>
+          <li>What workaround would your solution remove, and what would replace it?</li>
+          <li>What would make you recommend a process change instead of AI?</li>
+          <li>What is the smallest pilot that still tests the decision?</li>
+        </ol>
+
+        <h3>Your 90-second readout</h3>
+        <p>Record yourself. Cover the scope, one finding, one contradiction, one quote, and the pilot boundary. Practice: “I recommend a first-update pilot for Tier 1 exceptions in the Pacific Northwest, and I would stop if…” without hedging.</p>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Interview connection</span>
+          <p><strong>“Tell me about a process you mapped” is a chance to show you find what others miss.</strong> Most candidates describe the flowchart. Strong ones describe the workaround and the decision it changed.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="resources">
+        <h2>Resources</h2>
+        <ul class="resource-list">
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">What is Microsoft Foundry?</a><span>Microsoft Learn</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">Foundry product and capability map</a><span>Microsoft Learn</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai/strategy">AI strategy for business leaders</a><span>Microsoft Learn</span></li>
+          <li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI Risk Management Framework</a><span>NIST</span></li>
+          <li><a href="https://oecd.ai/en/ai-principles">OECD AI Principles</a><span>OECD</span></li>
+          <li><a href="../../case-pack/process-notes.md">Harborline process notes</a><span>Local</span></li>
+          <li><a href="../../case-pack/interview-transcripts.md">Harborline discovery transcripts</a><span>Local</span></li>
+        </ul>
+      </section>
+
+      <div data-status-mount></div>
+
+      <nav class="lesson-nav" aria-label="Module navigation">
+        <a class="lesson-nav__link" href="../01-opportunity-mindset/lesson.html">
+          <span>Previous module</span>
+          <strong>01 · The Opportunity Mindset</strong>
+        </a>
+        <a class="lesson-nav__link lesson-nav__link--next" href="../03-data-readiness/lesson.html">
+          <span>Next module</span>
+          <strong>03 · Data Readiness &amp; Constraints</strong>
+        </a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <span>From Opportunity to Pilot · Module 02 of 13</span>
+    <span><a href="../../index.html">Curriculum home</a> · <a href="../../index.html#progress">Progress</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/progress.js"></script>
+<script>
+  AnalystProgress.mountLesson({
+    id: '02',
+    title: 'Discovery & Process Mapping',
+    hours: 10
+  });
+</script>
+</body>
+</html>

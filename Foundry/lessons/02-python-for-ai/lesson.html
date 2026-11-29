@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en" data-lesson-id="02" data-lesson-hours="9">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 02 · Python for AI Builders · Foundry Foundations</title>
+<meta name="description" content="Learn the Python you need for AI projects by building a tested command-line document pipeline with the standard library.">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body class="phase-1">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand__mark" aria-hidden="true">F</span>
+      <span>Foundry Foundations</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="../../index.html#pathway">Pathway</a>
+      <a href="../../index.html#schedule">Schedule</a>
+      <a href="../../index.html#lessons">Lessons</a>
+      <a href="../../index.html#setup">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="lesson-shell">
+
+  <header class="lesson-hero phase-1">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="../../index.html">Curriculum</a> <span>/</span>
+        <span>Phase 1 · Foundations</span> <span>/</span>
+        <span>Lesson 02</span>
+      </div>
+      <div class="lesson-hero__meta">
+        <span class="phase-tag">Phase 1 · Foundations</span>
+        <span class="pill">9 hours</span>
+        <span class="status-chip" data-lesson-chip>Not started</span>
+      </div>
+      <h1>Python for AI Builders</h1>
+      <p class="lede">Programming is the skill of turning a vague task into small, testable steps. Python is the notation. This lesson teaches the subset you need for every project that follows.</p>
+      <div class="lesson-hero__facts">
+        <div><span>Project</span><strong>docpipe</strong></div>
+        <div><span>Prerequisites</span><strong>A terminal and curiosity</strong></div>
+        <div><span>Stack</span><strong>Python 3.10+ and pytest</strong></div>
+        <div><span>You will ship</span><strong>A tested document inventory CLI</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap lesson-layout">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#why">Why this lesson exists</a></li>
+        <li><a href="#model">The mental model</a></li>
+        <li><a href="#concepts">Key concepts</a></li>
+        <li><a href="#foundry">Where Foundry fits</a></li>
+        <li><a href="#check">Check your understanding</a></li>
+        <li><a href="#project">Project: docpipe</a></li>
+        <li><a href="#agent">Driving your coding agent</a></li>
+        <li><a href="#ship">Ship it</a></li>
+        <li><a href="#reflect">Reflect &amp; demo</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ol>
+    </aside>
+
+    <article class="lesson-body">
+
+      <!-- ================================================================ -->
+      <section id="why">
+        <h2>Why this lesson exists</h2>
+        <p>Most AI tutorials assume you already write code. They show a fifty-line script and move on, leaving you able to run the sample but unable to change it. The failure mode this lesson prevents is the <strong>copy-paste developer</strong>: someone who can launch a demo, cannot debug it, and installs packages into whatever Python is on the machine until the environment breaks.</p>
+        <p>You do not need a computer science degree. You need about nine Python ideas and the habit of testing what you wrote. This lesson teaches only what the projects use, and every snippet returns in the build.</p>
+        <div class="callout callout--tip">
+          <span class="callout__label">The one idea</span>
+          <p><strong>A program is a stack of small functions with clear inputs, outputs, and failure behavior.</strong> Decomposition is the skill; Python is the notation. An agent can type faster than you can review, so the person who can name the steps stays in control.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="model">
+        <h2>The mental model: decomposition before syntax</h2>
+
+        <h3>“Inventory our documents” is not a step</h3>
+        <p>A vague task cannot be coded or tested. “Inventory our documents” hides a dozen decisions: which folder, which file types, what counts as a word, how ties are ordered, what happens when a file is unreadable, and where the result goes. Programming starts when each decision becomes a named step with a defined input and output.</p>
+        <p>The same task decomposed: find every Markdown and text file under a root; read each as UTF-8; count words, lines, and frequent terms; sort the results; write a JSON report. Each phrase becomes a function, and each function can be tested alone.</p>
+
+        <blockquote>A useful analogy: a recipe. “Make dinner” is a goal. “Dice the onions, heat the pan, add oil” is executable. A test is tasting before you serve.</blockquote>
+
+        <figure class="diagram">
+          <div class="flow">
+            <div class="flow__node"><strong>1 · Task</strong>inventory docs</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--data"><strong>2 · Discover</strong>find .md and .txt</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>3 · Read</strong>decode UTF-8</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--tool"><strong>4 · Measure</strong>words, lines, terms</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>5 · Report</strong>sorted JSON</div>
+          </div>
+          <figcaption>Each stage is a function with a test. The failure branch — missing folder, unreadable file, symlink outside the root — is part of the design.</figcaption>
+        </figure>
+
+        <p>Three consequences shape every project. <strong>Names are contracts:</strong> <code>word_count(text)</code> promises text in, number out; if it also writes a file, the name lies. <strong>Boundaries decide how hard debugging is:</strong> four functions have four testable failure points instead of one 200-line mystery. <strong>Errors are data:</strong> a missing folder is an expected branch, and an undecodable file is a recorded skip.</p>
+
+        <h3>The minimum viable Python</h3>
+        <p>This is the language surface the projects need. Type each snippet, run it, then change one value and predict the output before running again. Use the <a href="https://docs.python.org/3/tutorial/">official tutorial</a> for depth.</p>
+
+        <h4>1. The interpreter and a virtual environment</h4>
+        <pre><code>python3 --version
+cd project
+python3 -m venv .venv
+source .venv/bin/activate
+python -c "import sys; print(sys.executable)"</code></pre>
+        <p>The last line should point inside <code>.venv/</code>. On Windows, activate with the script under <code>.venv\Scripts\</code>; the tutorial lists the exact command for your shell. A <strong>virtual environment</strong> gives the project its own interpreter and packages.</p>
+
+        <h4>2. Functions return values</h4>
+        <pre><code>def word_count(text: str) -&gt; int:
+    """Return the number of whitespace-separated words."""
+    return len(text.split())
+
+count = word_count("context is a budget")
+print(count)  # 4</code></pre>
+        <p><code>def</code> names a function. <code>return</code> hands a value back to the caller; <code>print</code> only displays it. A function that prints and returns nothing is hard to test and hard to compose.</p>
+
+        <h4>3. Dicts and lists</h4>
+        <pre><code>terms = {"context": 3, "token": 2}
+terms["model"] = 1
+
+for term, count in terms.items():
+    print(term, count)
+
+files = ["b.md", "a.md"]
+files.sort()
+print(files)  # ['a.md', 'b.md']</code></pre>
+        <p>A dict gives named lookup; a list preserves order. JSON objects become dicts and JSON arrays become lists, which is why these two containers carry most of the data in an AI pipeline.</p>
+
+        <h4>4. Reading files with pathlib</h4>
+        <pre><code>from pathlib import Path
+
+root = Path("docs")
+for path in sorted(root.rglob("*.md")):
+    text = path.read_text(encoding="utf-8")
+    print(path.relative_to(root), len(text))</code></pre>
+        <p>A <strong>path</strong> object composes with <code>/</code> and knows how to read and write. Always pass <code>encoding="utf-8"</code>; the platform default is not a contract. <code>relative_to</code> keeps report paths stable.</p>
+
+        <h4>5. JSON in and out</h4>
+        <pre><code>import json
+from pathlib import Path
+
+data = {"schema_version": 1, "files": [{"path": "a.md", "words": 12}]}
+text = json.dumps(data, indent=2, sort_keys=True)
+Path("report.json").write_text(text + "\n", encoding="utf-8")
+
+loaded = json.loads(Path("report.json").read_text(encoding="utf-8"))</code></pre>
+        <p><code>json.dumps</code> turns Python data into text; <code>json.loads</code> parses it back. JSON supports objects, arrays, strings, numbers, booleans, and null. A <code>Path</code> or a <code>set</code> is not a JSON type, so convert it first.</p>
+
+        <h4>6. try/except for expected failures</h4>
+        <pre><code>try:
+    text = path.read_text(encoding="utf-8")
+except FileNotFoundError:
+    print(f"missing file: {path}")
+except UnicodeDecodeError:
+    print(f"not UTF-8 text: {path}")</code></pre>
+        <p>Catch the specific exception you can handle. A bare <code>except</code> hides bugs. In a CLI, record the skip or print a message and return a non-zero exit code.</p>
+
+        <h4>7. Modules and packages</h4>
+        <pre><code># docpipe/text.py
+import re
+
+def tokenize(text: str) -&gt; list[str]:
+    """Lowercase and split on anything that is not a letter, digit, or apostrophe."""
+    return re.findall(r"[a-z0-9']+", text.lower())</code></pre>
+        <pre><code># docpipe/__main__.py
+from docpipe.cli import main
+
+raise SystemExit(main())</code></pre>
+        <p>A <strong>module</strong> is one Python file. A package is a folder of modules with an <code>__init__.py</code>. <code>python -m docpipe</code> runs <code>__main__.py</code>, and <code>SystemExit</code> turns your return value into the process exit code.</p>
+
+        <h4>8. CLI arguments with argparse</h4>
+        <pre><code>import argparse
+from pathlib import Path
+
+def main(argv: list[str] | None = None) -&gt; int:
+    parser = argparse.ArgumentParser(prog="docpipe")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    scan = sub.add_parser("scan", help="list files and counts")
+    scan.add_argument("folder", type=Path)
+
+    report = sub.add_parser("report", help="write a JSON report")
+    report.add_argument("folder", type=Path)
+    report.add_argument("--out", type=Path, required=True)
+
+    args = parser.parse_args(argv)
+    print(args.command, args.folder)
+    return 0</code></pre>
+        <p>One subcommand per job, one parser per subcommand. <code>argparse</code> converts strings to typed values and generates <code>--help</code>. Return 0 for success and non-zero for failure; check the help screen after every change.</p>
+
+        <h4>9. A first pytest test</h4>
+        <pre><code># tests/test_text.py
+from docpipe.text import tokenize
+
+def test_tokenize_lowercases_and_drops_punctuation():
+    assert tokenize("Context, context!") == ["context", "context"]</code></pre>
+        <pre><code>python -m pytest -q</code></pre>
+        <p>A <strong>test</strong> is a claim about behavior that runs without a human. Arrange the input, act by calling the function, assert the result. A test that cannot fail proves nothing.</p>
+
+        <h4>Why global installs are a trap</h4>
+        <p><code>pip install</code> without an active environment writes into a shared interpreter. Two projects that need different versions then fight, the project has no record of what it needs, and permission errors tempt you toward <code>sudo pip</code>, which can overwrite packages the operating system manages. Create a venv per project, activate it, and record development tools such as pytest in a <code>requirements-dev.txt</code>. Even for a standard-library project, the venv makes <code>python</code> mean one known thing.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="concepts">
+        <h2>Key concepts</h2>
+        <dl class="concept-grid">
+          <div class="concept">
+            <dt>Interpreter</dt>
+            <dd>The program that runs Python code. The system interpreter and a venv interpreter are different installations.</dd>
+          </div>
+          <div class="concept">
+            <dt>Virtual environment</dt>
+            <dd>A private folder with its own interpreter and packages, created per project so versions do not collide.</dd>
+          </div>
+          <div class="concept">
+            <dt>Function</dt>
+            <dd>A named block that takes inputs, does one job, and returns a value to callers and tests.</dd>
+          </div>
+          <div class="concept">
+            <dt>Type</dt>
+            <dd>The kind of value — <code>str</code>, <code>int</code>, <code>dict</code>. Type hints document intent but are not enforced at runtime.</dd>
+          </div>
+          <div class="concept">
+            <dt>Dict and list</dt>
+            <dd>A dict maps keys to values for lookup; a list keeps order. They correspond to JSON objects and arrays.</dd>
+          </div>
+          <div class="concept">
+            <dt>JSON</dt>
+            <dd>A text format for structured data. It is the interchange format for APIs, reports, and config.</dd>
+          </div>
+          <div class="concept">
+            <dt>Path</dt>
+            <dd>An object representing a file or folder. <code>pathlib.Path</code> joins, reads, writes, and resolves locations.</dd>
+          </div>
+          <div class="concept">
+            <dt>Exception</dt>
+            <dd>Python’s signal that an operation failed. Catch only what you can handle; let the rest surface.</dd>
+          </div>
+          <div class="concept">
+            <dt>Module and CLI argument</dt>
+            <dd>A module is one Python file; a package runs with <code>python -m</code>. CLI arguments are strings parsed by <code>argparse</code>.</dd>
+          </div>
+          <div class="concept">
+            <dt>Test</dt>
+            <dd>A repeatable claim about behavior. It fails when the behavior breaks and runs without a human or a network.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="foundry">
+        <h2>Where this fits in Microsoft Foundry</h2>
+        <p>The <a href="https://learn.microsoft.com/en-us/azure/foundry/quickstarts/get-started-code">Foundry Python SDK quickstart</a> follows the shape you are learning: install into an environment, read configuration, create a client, make a call, inspect a structured response. Foundry adds identity, deployments, and tracing; it does not remove the code.</p>
+        <p>The habits carry. A CLI with explicit subcommands becomes the shell around a model call in Lesson 04. A deterministic JSON report becomes the corpus manifest for Foundry IQ in Lesson 11. Tests that never touch a network become the fake-client pattern in Lesson 05. Read the <a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/develop/install-cli-sdk">developer environment guide</a> to see the prerequisites, but do not install Azure tooling yet.</p>
+        <div class="callout callout--warn">
+          <span class="callout__label">Reality check</span>
+          <p><strong>SDK versions, package names, and preview features change.</strong> This curriculum targets <code>azure-ai-projects</code> 2.x. Use the current quickstart in Lesson 09 rather than a copied snippet.</p>
+        </div>
+        <p>There is no Azure work in this lesson. No subscription, endpoint, or credential.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="check">
+        <h2>Check your understanding</h2>
+        <p>Answer these before the project. If one is unclear, reread the snippet.</p>
+        <div class="quiz">
+          <details>
+            <summary>1. Why create a virtual environment if <code>docpipe</code> uses only the standard library?</summary>
+            <p>So <code>python</code> and <code>pytest</code> refer to a known interpreter and package set. It keeps tools out of the system Python and makes the project reproducible. Isolation helps even with zero runtime dependencies.</p>
+          </details>
+          <details>
+            <summary>2. What is the difference between printing a value and returning it?</summary>
+            <p>Printing writes text to the terminal. Returning hands a value to the caller so a function or test can use it. A function that prints and returns <code>None</code> is hard to compose.</p>
+          </details>
+          <details>
+            <summary>3. Which Python values can <code>json.dumps</code> serialize, and what happens to a <code>Path</code> or a <code>set</code>?</summary>
+            <p>JSON supports objects, arrays, strings, numbers, booleans, and null, mapping to <code>dict</code>, <code>list</code>, <code>str</code>, <code>int</code>/<code>float</code>, <code>bool</code>, and <code>None</code>. A <code>Path</code> or <code>set</code> is not JSON; convert it first with <code>str(path)</code> or <code>sorted(items)</code>.</p>
+          </details>
+          <details>
+            <summary>4. When should a CLI catch an exception, and when should it fail loudly?</summary>
+            <p>Catch an exception when you can do something useful: skip one file, print a message, or retry once. Let unexpected exceptions surface. At the top level, catch expected errors, print to stderr, and return non-zero.</p>
+          </details>
+          <details>
+            <summary>5. Why does deterministic ordering matter in a report?</summary>
+            <p>Identical input should produce identical output. It makes reports diffable in Git, stable in tests, and comparable across runs. Sort files by relative path and break term-count ties alphabetically.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="project">
+        <h2>Project: <code>docpipe</code></h2>
+
+        <h3>Scenario</h3>
+        <p>A documentation team keeps hundreds of Markdown and text files in nested folders. Before building search, it needs a trustworthy inventory: file count, size, dominant terms, and what could not be read. You will build a CLI that answers those questions without a database, network call, or third-party runtime dependency.</p>
+
+        <h3>What you will build</h3>
+        <p>A package named <code>docpipe</code>, runnable as <code>python -m docpipe</code>, with three subcommands:</p>
+        <pre><code>python -m docpipe scan &lt;folder&gt;
+python -m docpipe report &lt;folder&gt; --out report.json
+python -m docpipe stats &lt;file&gt;</code></pre>
+        <p><code>scan</code> prints per-file word and line counts plus totals. <code>report</code> writes the same data as JSON. <code>stats</code> prints one file’s counts and top terms. Discovery is recursive, limited to <code>.md</code> and <code>.txt</code> in any case, and every list uses a documented sort order.</p>
+
+        <pre><code>project/
+├── README.md
+├── docpipe/
+│   ├── __init__.py
+│   ├── __main__.py        # raises SystemExit(main())
+│   ├── cli.py             # argparse and the three commands
+│   ├── discover.py        # recursive, sandboxed file discovery
+│   ├── text.py            # tokenize, count, top terms
+│   └── report.py          # build and write the report schema
+└── tests/
+    ├── test_text.py
+    └── test_report.py</code></pre>
+
+        <h3>The report schema</h3>
+        <p>Design the schema before the writer. Include <code>schema_version</code> (start at 1), <code>root</code>, <code>files</code>, <code>totals</code>, and <code>skipped</code>. Each file entry has a relative POSIX path, word count, line count, and top terms as <code>{"term", "count"}</code> objects. Each skip has a path and reason. Omit timestamps: they destabilize tests.</p>
+
+        <h3>Requirements</h3>
+        <div class="req">
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Standard library at runtime.</strong><p>Use <code>argparse</code>, <code>pathlib</code>, <code>json</code>, and <code>re</code>. pytest is a test-only dependency; the runtime imports nothing a fresh Python lacks.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Recursive discovery with explicit skips.</strong><p>Find <code>.md</code> and <code>.txt</code> files; skip other extensions and binaries. Record a UTF-8 decode failure in <code>skipped</code> with a reason and continue.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Stay inside the requested root.</strong><p>Resolve every candidate and skip anything outside the resolved root, including symlinks. Never read a file the user did not name by choosing that folder.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Graceful missing and empty folders.</strong><p>A missing folder prints an actionable message to standard error and returns non-zero. An empty folder returns 0 with zero totals.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Deterministic output.</strong><p>Sort files by relative POSIX path; sort terms by count descending, then term ascending. Two runs on unchanged input produce identical bytes.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Tests and a README.</strong><p>Cover tokenization, schema and ordering, the missing-folder path, and one escape attempt. Document commands, schema, and skip rules.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>Output controls.</strong><p>Add <code>--format json|table</code>, <code>--top N</code>, repeatable <code>--exclude</code> globs, and type hints.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>Filtering and caching.</strong><p>Add <code>--since YYYY-MM-DD</code>, or a cache keyed by path, size, and modification time. Document invalidation.</p></div>
+          </div>
+        </div>
+
+        <h3>Milestones</h3>
+        <ul class="timeline">
+          <li><span class="timeline__time">0:30</span><strong>Read.</strong> Run each snippet, change it, and predict the output before running again.</li>
+          <li><span class="timeline__time">2:30</span><strong>Python primer exercises.</strong> Write tokenize, count words, count lines, top terms, and read one file. Create the venv, install pytest, and run one passing test.</li>
+          <li><span class="timeline__time">3:30</span><strong>Build the pipeline.</strong> Implement discovery, three subcommands, skips, the root check, and both output formats. Get <code>scan</code> working end to end.</li>
+          <li><span class="timeline__time">1:00</span><strong>Test the failure paths.</strong> Missing, empty, symlink escape, binary file, deterministic ordering. A failure path without a test is a wish.</li>
+          <li><span class="timeline__time">0:45</span><strong>Freeze the JSON schema.</strong> Write it in the README, add <code>schema_version</code>, and keep the writer as the only code that knows the shape.</li>
+          <li><span class="timeline__time">0:45</span><strong>README and demo.</strong> Document commands from real <code>--help</code> output and record a two-minute walkthrough.</li>
+        </ul>
+
+        <h3>Acceptance criteria</h3>
+        <ul class="checklist">
+          <li><code>scan</code> prints a sorted table and totals for a nested folder.</li>
+          <li><code>report --out report.json</code> writes valid JSON matching the schema.</li>
+          <li>Two report runs produce identical bytes.</li>
+          <li>A missing folder exits non-zero with an actionable message.</li>
+          <li>An empty folder produces zero totals and exit code 0.</li>
+          <li>A symlink outside the folder is skipped; its target is not read.</li>
+          <li><code>python -m pytest</code> passes without network access.</li>
+        </ul>
+
+        <h3>Proof it works</h3>
+        <pre><code>$ python -m docpipe scan docs
+path                    words  lines
+guides/intro.md           812     64
+guides/setup.md           430     38
+notes/glossary.md         600     50
+3 files · 1,842 words · 152 lines
+
+$ python -m docpipe report docs --out report.json
+Wrote report.json (3 files, 1,842 words, 0 skipped)
+
+$ python -m docpipe stats docs/guides/intro.md
+docs/guides/intro.md
+words 812 · lines 64
+top terms: context (12), model (9), token (7)</code></pre>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What good looks like</span>
+          <p><strong>Boring and inspectable.</strong> One function discovers, one counts, one shapes the report, one runs the CLI. The output is stable, and a reviewer can point at the path check.</p>
+        </div>
+
+        <h3>If you get stuck</h3>
+        <ul>
+          <li><strong><code>ModuleNotFoundError</code>.</strong> Run from the folder containing <code>docpipe/</code>, activate the venv, and check <code>__init__.py</code>.</li>
+          <li><strong>Discovery reads the wrong files.</strong> Print each candidate. The bug is often a relative-versus-absolute comparison; resolve both.</li>
+          <li><strong>Output changes between runs.</strong> An unordered dict, set, or timestamp reached the writer. Sort at the boundary.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="agent">
+        <h2>Driving your coding agent</h2>
+        <p>Use the agent after you attempt the step yourself. Compare decompositions and catch cases you missed. Paste the function, traceback, and failing test — not a vague description.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Type this yourself</span>
+          <p><strong>Write the tokenizer, recursive discovery, and path-containment check without the agent.</strong> Those three are the assessed skill. The agent may review them and propose tests; it should not author the logic you must understand.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Plan</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>I am building a standard-library Python CLI called docpipe with three subcommands: scan &lt;folder&gt;, report &lt;folder&gt; --out report.json, and stats &lt;file&gt;. Before any code, propose the function signatures for discovery, tokenization, counting, report building, and CLI dispatch. For each function, state the input type, return type, and one failure it must handle. Do not create or edit files.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> Signatures force the decomposition conversation, and a function that does too much becomes visible.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> You can name the test that exercises each function.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Explain</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Here is a traceback from my docpipe run. Explain it line by line: which line raised, what value was actually passed, and which function should own the fix. Quote the exact lines from my files. Do not rewrite the code yet. Traceback: &lt;paste the full traceback&gt;</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> A traceback is evidence. A line-level explanation builds debugging skill instead of replacing the function.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Apply one change and confirm the traceback is gone for the stated reason.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Test</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Before implementing anything, write a failing test in tests/test_discover.py for this rule: a symlink inside docs that points to a file outside docs must appear in the skipped list and its target must not be read. Use pytest and tmp_path. Run it, show me the failure, and stop. Do not implement the fix.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> The test states the security rule as executable behavior, and the failure proves the test can detect the bug.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> The failure is about missing behavior, not an import error or a typo.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Review docpipe/text.py and docpipe/discover.py for duplicated logic and mixed responsibilities. Classify each finding as bug, risk, or style. For each bug, give a concrete input that triggers it. Do not edit any files. End with the smallest refactor you would make first and why.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> A taxonomy produces actionable findings, and “do not edit” keeps the decision with you.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Reproduce one finding with a test or command before accepting it.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Debug</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>My scan command crashes when a file is not valid UTF-8. Here is the function and the error. Propose the smallest change that records the file in skipped with a reason and continues. Show the diff only; do not apply it. Then list two other unreadable-input cases I should test.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> “Smallest change” prevents a rewrite, and the follow-up extends your failure testing beyond the bug you hit.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Add both cases as tests and confirm each behaves as documented.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Document</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Using only this pasted output of `python -m docpipe --help` and the subcommand help screens, draft the README usage section. Include every flag that actually appears, the report schema, and the skip rules from my code. Do not invent options or example output. Mark anything missing as a question for me.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> Anchoring documentation to real help output prevents flags that exist only in the README.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Run every command exactly as written.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="ship">
+        <h2>Ship it</h2>
+        <ul class="checklist">
+          <li>Folder named <code>docpipe</code> with a <code>.gitignore</code> for <code>.venv/</code>, <code>__pycache__/</code>, and <code>.pytest_cache/</code>.</li>
+          <li>README with the install steps, all three commands, the report schema, and the skip rules.</li>
+          <li><code>python -m pytest</code> passes on a fresh clone after installing pytest.</li>
+          <li>A sample corpus under <code>examples/</code> and one committed report a reviewer can regenerate.</li>
+          <li>At least three meaningful commits if you initialized Git. Lesson 03 turns this into a monorepo.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="reflect">
+        <h2>Reflect &amp; demo</h2>
+        <h3>Write these down</h3>
+        <ol>
+          <li>Which function would change to support PDFs, and which stay untouched? What does that say about your boundaries?</li>
+          <li>What happens to a symlink that leaves the scan folder, and why is that a security decision?</li>
+          <li>Which output would you trust in CI, the table or the JSON, and why?</li>
+        </ol>
+
+        <h3>Your 90-second demo</h3>
+        <p>Run all three commands on one real folder. Open the JSON and point to the schema version, sorted files, and one skipped entry. Explain one failure you tested. Do not read the README aloud.</p>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Interview connection</span>
+          <p><strong>“Tell me about a small tool you built” is a decomposition question in disguise.</strong> Answer with the task, the steps you named, the boundary you chose, the failure you tested, and the output contract. That answer works for a pipeline, a CLI, or an agent.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="resources">
+        <h2>Resources</h2>
+        <ul class="resource-list">
+          <li><a href="https://docs.python.org/3/tutorial/">The Python Tutorial</a><span>Python docs · sections 3–5 and 8</span></li>
+          <li><a href="https://docs.python.org/3/library/pathlib.html">pathlib — Object-oriented filesystem paths</a><span>Python docs · reference</span></li>
+          <li><a href="https://docs.python.org/3/library/argparse.html">argparse — Parser for command-line options</a><span>Python docs · reference</span></li>
+          <li><a href="https://docs.pytest.org/en/stable/">pytest documentation</a><span>pytest docs · get started</span></li>
+          <li><a href="https://packaging.python.org/en/latest/tutorials/packaging-projects/">Packaging Python projects</a><span>Python Packaging Authority · tutorial</span></li>
+        </ul>
+      </section>
+
+      <div data-status-mount></div>
+
+      <nav class="lesson-nav" aria-label="Lesson navigation">
+        <a class="lesson-nav__link" href="../01-mental-model/lesson.html">
+          <span>Previous lesson</span>
+          <strong>01 · How AI Applications Actually Work</strong>
+        </a>
+        <a class="lesson-nav__link lesson-nav__link--next" href="../03-git-and-agentic-coding/lesson.html">
+          <span>Next lesson</span>
+          <strong>03 · Git, GitHub &amp; Directing a Coding Agent</strong>
+        </a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <span>Foundry Foundations · Lesson 02 of 15</span>
+    <span><a href="../../index.html">Curriculum home</a> · <a href="../../index.html#progress">Progress</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/progress.js"></script>
+<script>
+  FoundryProgress.mountLesson({
+    id: '02',
+    title: 'Python for AI Builders',
+    hours: 9
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en" data-lesson-id="14" data-lesson-hours="12">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 14 · Production Engineering &amp; CI/CD · Foundry Foundations</title>
+<meta name="description" content="Harden an AI CLI into something someone else can run at 3 a.m.: packaging, configuration, structured logs, retries, offline tests, CI, azd deployment, a smoke test, and a runbook.">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body class="phase-5">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand__mark" aria-hidden="true">F</span>
+      <span>Foundry Foundations</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="../../index.html#pathway">Pathway</a>
+      <a href="../../index.html#schedule">Schedule</a>
+      <a href="../../index.html#lessons">Lessons</a>
+      <a href="../../index.html#setup">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="lesson-shell">
+
+  <header class="lesson-hero phase-5">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="../../index.html">Curriculum</a> <span>/</span>
+        <span>Phase 5 · Ship</span> <span>/</span>
+        <span>Lesson 14</span>
+      </div>
+      <div class="lesson-hero__meta">
+        <span class="phase-tag">Phase 5 · Ship</span>
+        <span class="pill">12 hours</span>
+        <span class="status-chip" data-lesson-chip>Not started</span>
+      </div>
+      <h1>Production Engineering &amp; CI/CD</h1>
+      <p class="lede">Production is the set of decisions that let someone else run your system at 3 a.m. without you. This lesson turns a laptop script into an installable, tested, deployable, diagnosable service.</p>
+      <div class="lesson-hero__facts">
+        <div><span>Project</span><strong>shipkit</strong></div>
+        <div><span>Prerequisites</span><strong>Lessons 11 and 12</strong></div>
+        <div><span>Stack</span><strong>Python packaging, GitHub Actions, azd, hosted agents</strong></div>
+        <div><span>You will ship</span><strong>A deployed agent or a documented blocker</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap lesson-layout">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#why">Why this lesson exists</a></li>
+        <li><a href="#model">The mental model</a></li>
+        <li><a href="#concepts">Key concepts</a></li>
+        <li><a href="#foundry">Where Foundry fits</a></li>
+        <li><a href="#check">Check your understanding</a></li>
+        <li><a href="#project">Project: shipkit</a></li>
+        <li><a href="#agent">Driving your coding agent</a></li>
+        <li><a href="#ship">Ship it</a></li>
+        <li><a href="#reflect">Reflect &amp; demo</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ol>
+    </aside>
+
+    <article class="lesson-body">
+
+      <!-- ================================================================ -->
+      <section id="why">
+        <h2>Why this lesson exists</h2>
+        <p>“It works on my machine” describes a system that includes your laptop: virtual environment, shell exports, a desktop file, a cached credential, and a package you patched six weeks ago. None of it is in the repository, so none of it reaches the person who deploys.</p>
+        <p>The failure mode is quiet. A pull request passes on the author’s machine, the deploy succeeds, and the on-call engineer cannot find a log line, read the configuration error, or roll back because the previous version was never tagged.</p>
+        <p>This lesson makes the system portable. You will package an earlier project, declare its configuration, test without network access, build a pipeline that runs on a clean checkout, deploy a hosted agent with <code>azd</code>, and write the runbook someone else needs at 3 a.m.</p>
+        <div class="callout callout--why">
+          <span class="callout__label">The one idea</span>
+          <p><strong>Production is a contract at the system boundary.</strong> Everything crossing that boundary — package, config, logs, errors, deploy, health, rollback — must be explicit enough for a stranger to operate.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="model">
+        <h2>The mental model: hand over the shop</h2>
+        <p>Imagine handing a shop to a night manager. They need labeled switches, a closing checklist, an alarm list, a back-door key, and the number of the person who fixes the freezer. Production is that handover, written down.</p>
+
+        <h3>“Works on my machine” is a configuration problem</h3>
+        <p>Configuration is every input that is not source code: variables, paths, model names, endpoints, flags, credentials, and versions. If those inputs are not declared and reproducible, you have one system per laptop. The fix is a package that declares dependencies and a configuration layer that names every input, its default, and whether it is required.</p>
+
+        <figure class="diagram">
+          <div class="flow">
+            <div class="flow__node"><strong>1 · Source</strong>repo + pyproject</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--tool"><strong>2 · CI</strong>lint, test, build</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--model"><strong>3 · Deploy</strong>azd up</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>4 · Smoke</strong>real endpoint</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--data"><strong>5 · Operate</strong>logs, traces, runbook</div>
+          </div>
+          <figcaption>Each arrow is a contract. If a step depends on something only your laptop has, the chain breaks at that arrow.</figcaption>
+        </figure>
+
+        <h3>Configuration precedence and secrets</h3>
+        <p>Use one rule everywhere: a CLI argument beats an environment variable, which beats a config file, which beats a default. Print the resolved configuration at startup with secrets redacted, and fail immediately if a required value is missing. Starting with a blank endpoint and failing an hour later is worse than refusing to start.</p>
+        <p>Secrets belong in a secret store or an identity-based credential, never in the repository, a log, or an error message. In Azure, prefer managed identity over a key. If the code needs a secret to start, say which one and where it comes from.</p>
+
+        <h3>Structured logs and an error taxonomy</h3>
+        <p>A <strong>structured log</strong> is a JSON object per event: timestamp, severity, event, correlation id, and operator fields. The correlation id ties one request across CLI, model, and tool. Do not log prompts, documents, or personal data by default; log lengths, ids, and hashes.</p>
+        <p>Classify errors before handling them: <strong>transient</strong> (timeout, rate limit), <strong>permanent</strong> (bad request, invalid schema), <strong>user</strong> (missing file, bad flag), <strong>configuration</strong> (missing endpoint), and <strong>dependency</strong> (a service is down). Retry only transient errors, with exponential backoff, jitter, a maximum attempt count, and a timeout on every call. Retrying a permanent error multiplies the damage.</p>
+        <p>Any side effect — creating a ticket, sending a draft, writing a record — needs an <strong>idempotency key</strong>. A retry with the same key must not create a second copy. If the tool cannot support that, do not retry the write.</p>
+
+        <h3>Tests that do not need the network</h3>
+        <p>Unit tests cover pure logic: parsing, validation, routing. Integration tests cover wiring to an adapter. Contract tests assert the shape expected from a model or tool. Mock at the seam: define a small client interface, then a fake that returns canned responses, malformed JSON, and timeouts on demand.</p>
+        <p>A test that calls a real model is slow, costs money, fails when the network blinks, and cannot run on a fork. Keep one opt-in integration test; make the default suite offline. The fake is where you prove failures you cannot trigger on demand.</p>
+
+        <h3>CI and the artifact you deploy</h3>
+        <p>A clean checkout should install, lint, type-check, test, and build with no secrets. Run the same command locally that CI runs, and fail on the first broken step. Build once and deploy that artifact, not a rebuild from another commit.</p>
+
+        <h3>Environments, smoke tests, and observability</h3>
+        <p>Separate development, staging, and production by configuration, not branches. Provision with infrastructure as code so environments are reproducible. After every deploy, run a <strong>smoke test</strong> against the real endpoint: shape, status, and latency budget. Observability means answering “is it working?” from outside your laptop.</p>
+
+        <h3>Versioning, rollback, and cost</h3>
+        <p>Version with semantic versioning and put the git commit in the artifact. Tag every deploy. A <strong>rollback</strong> is a tested operation: know the previous version, the restoring command, and whether a migration makes rollback unsafe. Add a budget alert, token cap, or rate limit before the first bill.</p>
+
+        <h3>The 3 a.m. test</h3>
+        <p>Someone who has never met you should detect a failure, find the log, identify the failing dependency, mitigate it, and roll back. If any step needs your memory, it is not production.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="concepts">
+        <h2>Key concepts</h2>
+        <dl class="concept-grid">
+          <div class="concept">
+            <dt>Configuration precedence</dt>
+            <dd>A fixed order for resolving settings: CLI flag, environment variable, config file, default.</dd>
+          </div>
+          <div class="concept">
+            <dt>Secret</dt>
+            <dd>A credential that must not appear in source, logs, or errors. Store it in a secret manager or use managed identity.</dd>
+          </div>
+          <div class="concept">
+            <dt>Structured log</dt>
+            <dd>One JSON event per line with timestamp, severity, event, correlation id, and operator fields.</dd>
+          </div>
+          <div class="concept">
+            <dt>Error taxonomy</dt>
+            <dd>Failure classes — transient, permanent, user, configuration, dependency — that determine handling.</dd>
+          </div>
+          <div class="concept">
+            <dt>Idempotency key</dt>
+            <dd>A caller-supplied value that makes a retried write produce one effect, not two.</dd>
+          </div>
+          <div class="concept">
+            <dt>Exponential backoff</dt>
+            <dd>Retrying with growing delays and jitter, bounded by a maximum attempt count and a timeout.</dd>
+          </div>
+          <div class="concept">
+            <dt>Contract test</dt>
+            <dd>A test that asserts the shape your code expects from a model, tool, or service.</dd>
+          </div>
+          <div class="concept">
+            <dt>Smoke test</dt>
+            <dd>A fast post-deploy check against the real endpoint: reachable and correct shape.</dd>
+          </div>
+          <div class="concept">
+            <dt>Runbook</dt>
+            <dd>Written steps for detecting, diagnosing, mitigating, and escalating each known failure.</dd>
+          </div>
+          <div class="concept">
+            <dt>Rollback</dt>
+            <dd>Restoring the previous known-good version and configuration. It must be tested before an incident.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="foundry">
+        <h2>Where this fits in Microsoft Foundry</h2>
+        <p>Foundry Agent Service runs your agent code in a managed runtime, and <code>azd</code> is the development loop around it. A hosted agent is configured in <code>azure.yaml</code>, exposes a protocol — <code>responses</code> or <code>invocations</code> — and the container listens on port 8088.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Lifecycle step</th><th>Command</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td class="table-strong">Scaffold</td><td><code>azd ai agent init</code></td><td>Creates the agent project structure and configuration</td></tr>
+              <tr><td class="table-strong">Run locally</td><td><code>azd ai agent run</code></td><td>Starts the agent on your machine</td></tr>
+              <tr><td class="table-strong">Invoke locally</td><td><code>azd ai agent invoke --local "..."</code></td><td>Sends a request to the local agent</td></tr>
+              <tr><td class="table-strong">Provision and deploy</td><td><code>azd up</code></td><td>Creates Azure resources and deploys the agent</td></tr>
+              <tr><td class="table-strong">Invoke deployed</td><td><code>azd ai agent invoke</code></td><td>Sends a request to the deployed agent</td></tr>
+              <tr><td class="table-strong">Diagnose</td><td><code>azd ai agent doctor</code></td><td>Checks the environment and reports problems</td></tr>
+              <tr><td class="table-strong">Read logs</td><td><code>azd ai agent monitor</code></td><td>Shows logs and runtime information</td></tr>
+              <tr><td class="table-strong">Tear down</td><td><code>azd down</code></td><td>Deletes the provisioned resources</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>The <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/quickstarts/set-up-cicd-hosted-agent">CI/CD quickstart for hosted agents</a> shows the pipeline shape, and <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/observability">Foundry Observability</a> covers the logs and traces you connect after deployment. The <a href="https://learn.microsoft.com/en-us/azure/foundry/control-plane/overview">control plane</a> is where access, policy, and resource governance live. Do not treat a successful <code>azd up</code> as the finish line; run the smoke test and check the logs.</p>
+
+        <div class="callout callout--foundry">
+          <span class="callout__label">Reality check</span>
+          <p><strong>Hosted agent protocols, <code>azure.yaml</code> fields, role assignments, and <code>azd</code> extensions change.</strong> Some capabilities are preview. Confirm the current schema in the linked quickstarts, run <code>azd ai agent doctor</code> when a deploy fails, and record the <code>azd</code> and extension versions in your README.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="check">
+        <h2>Check your understanding</h2>
+        <p>Answer before you build; reread rather than asking an agent.</p>
+        <div class="quiz">
+          <details>
+            <summary>1. Why is “works on my machine” a configuration problem rather than a code problem?</summary>
+            <p>The code is the same; the environment is not. Your machine supplies variables, credentials, paths, and versions the repository never declared. Making them explicit is a configuration and packaging fix.</p>
+          </details>
+          <details>
+            <summary>2. State a configuration precedence order and one rule for secrets.</summary>
+            <p>CLI argument, environment variable, config file, default. Secrets come from a secret store or managed identity, never the repository, logs, or errors.</p>
+          </details>
+          <details>
+            <summary>3. Which errors should you retry, and what bounds the retry?</summary>
+            <p>Transient errors only: timeouts, rate limits, temporary network failures. Bound retries with backoff, jitter, a maximum attempt count, and a per-call timeout. Permanent and configuration errors fail fast.</p>
+          </details>
+          <details>
+            <summary>4. What makes a test offline, and why does that matter?</summary>
+            <p>A fake at a defined seam replaces the model or tool, so no network connection and no secret are needed. Offline tests run on a fork and can simulate malformed output and timeouts.</p>
+          </details>
+          <details>
+            <summary>5. What should a runbook let a stranger do at 3 a.m.?</summary>
+            <p>Detect the failure, find the log or metric, identify the failing component, mitigate it, escalate, and roll back to the last known-good version.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="project">
+        <h2>Project: <code>shipkit</code></h2>
+
+        <h3>Scenario</h3>
+        <p>Choose <code>kb</code> (Lesson 11) or <code>ops-copilot</code> (Lesson 12). It runs from your laptop with a virtual environment, a <code>.env</code> file, and a command you remember. A teammate must install it, a pipeline must test it, and on-call must operate it without you.</p>
+        <p>Harden it into <code>shipkit</code>: installable CLI, declared configuration, real failure behavior, offline tests, green CI, a hosted agent or documented blocker, a smoke test, and a runbook.</p>
+
+        <h3>What you will build</h3>
+        <p>A Python package with a <code>pyproject.toml</code>, a console entry point, and a version. Keep the original command name; examples use <code>kb</code>.</p>
+
+        <pre><code>project/
+├── README.md
+├── pyproject.toml
+├── azure.yaml              # hosted agent configuration
+├── src/shipkit/
+│   ├── cli.py
+│   ├── config.py           # typed settings + precedence
+│   ├── logging.py          # JSON event logs
+│   ├── errors.py           # taxonomy + exit codes
+│   ├── retry.py            # backoff, jitter, timeout
+│   ├── model_client.py     # protocol + real client
+│   └── fakes.py            # offline model and tool fakes
+├── tests/
+│   ├── test_config.py
+│   ├── test_retry.py
+│   └── test_cli.py
+├── scripts/smoke.sh
+├── .github/workflows/ci.yml
+└── docs/runbook.md</code></pre>
+
+        <h3>Requirements</h3>
+        <div class="req">
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Installable package.</strong><p><code>pipx install .</code> succeeds on a clean checkout, the console command runs, and <code>--version</code> prints <code>0.1.0</code>. Dependencies and the entry point are declared.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Typed configuration with precedence.</strong><p>Flag, environment, file, default. A missing required value fails fast with an actionable message. Secrets are redacted from the resolved-config dump.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Structured logs and an error taxonomy.</strong><p>One JSON event per line with timestamp, severity, event, and correlation id. Errors map to documented exit codes; no prompts, documents, secrets, or personal data are logged.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Retries, timeouts, and idempotency.</strong><p>Retry only transient errors with exponential backoff, jitter, a maximum attempt count, and a per-call timeout. Writes use an idempotency key; the runbook names when retry is unsafe.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Offline tests with fakes.</strong><p>The default suite opens no network and needs no secret. Cover malformed output, a timeout, a permanent error that must not retry, and a transient error that succeeds on attempt two.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Green CI with no secrets.</strong><p>GitHub Actions installs the package, runs lint and tests, and runs a mocked smoke test on a clean checkout. A fork with no secrets must pass.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Hosted agent deployed, or a documented blocker.</strong><p>Deploy a hosted agent with <code>azd</code>. If it fails, record the exact command, full error, suspected role or quota gap, and next step. Evidence is required; a vague claim is not.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Smoke test and runbook.</strong><p><code>scripts/smoke.sh</code> calls the deployed endpoint with a safe prompt, asserts shape and latency, and exits non-zero on failure. <code>docs/runbook.md</code> covers five scenarios with detection, action, escalation, and rollback.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Rollback and cost.</strong><p>A rollback plan with the exact command and previous version. A cost estimate with calls per day, tokens per call, price per unit, and a monthly cap.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>Guardrails for the repository.</strong><p>Pre-commit hooks for formatting and secret scanning, a coverage report, and a Python version matrix in CI.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>Progressive delivery and an evaluation gate.</strong><p>A versioned or canary deployment with a rollback trigger, and the Lesson 13 scorecard wired into CI as a required check.</p></div>
+          </div>
+        </div>
+
+        <h3>Milestones</h3>
+        <ul class="timeline">
+          <li><span class="timeline__time">1:00</span><strong>Read and choose.</strong> Pick <code>kb</code> or <code>ops-copilot</code>. List every input and failure point.</li>
+          <li><span class="timeline__time">1:30</span><strong>Package it.</strong> <code>pyproject.toml</code>, package layout, console entry point, <code>pipx install</code>.</li>
+          <li><span class="timeline__time">1:30</span><strong>Configure and observe.</strong> Typed config, precedence, fail-fast validation, JSON logs, exit codes.</li>
+          <li><span class="timeline__time">2:00</span><strong>Tests with fakes.</strong> Model seam; malformed output, timeout, retry, no-retry, all offline.</li>
+          <li><span class="timeline__time">1:30</span><strong>CI.</strong> Lint, test, and mocked smoke on a clean checkout with no secrets.</li>
+          <li><span class="timeline__time">2:00</span><strong>Deploy with azd.</strong> <code>azure.yaml</code>, local loop, <code>azd up</code>, or a precise blocker.</li>
+          <li><span class="timeline__time">1:00</span><strong>Smoke test.</strong> Deployed endpoint, shape and latency assertions.</li>
+          <li><span class="timeline__time">0:45</span><strong>Runbook.</strong> Five scenarios, rollback, escalation, cost cap.</li>
+          <li><span class="timeline__time">0:45</span><strong>Demo.</strong> Clean install, green CI, deploy evidence, smoke run, failure walkthrough.</li>
+        </ul>
+
+        <h3>Acceptance criteria</h3>
+        <ul class="checklist">
+          <li><code>pipx install .</code> succeeds on a clean machine and <code>kb --version</code> prints the version.</li>
+          <li>A missing setting fails with one clear error and a non-zero exit; the secret is absent.</li>
+          <li><code>pytest</code> passes with the network disabled; a transient error retries and a permanent one does not.</li>
+          <li>CI is green on a fork with no secrets.</li>
+          <li>The agent is deployed, or the blocker file has the exact command and error.</li>
+          <li><code>smoke.sh</code> passes against the endpoint and fails when wrong; the runbook covers five failures and rollback.</li>
+          <li>No secret appears in git history or logs.</li>
+        </ul>
+
+        <h3>Proof it works</h3>
+        <pre><code>$ pipx install .
+installed package shipkit 0.1.0, app kb
+$ kb --version
+kb 0.1.0
+
+$ kb ask "What does policy 4.2 require?"
+{"ts":"2026-11-28T10:14:02Z","level":"info","event":"request.start","correlation_id":"c-7f2","config_source":"env"}
+{"ts":"2026-11-28T10:14:03Z","level":"info","event":"model.call","attempt":1,"latency_ms":812}
+{"ts":"2026-11-28T10:14:03Z","level":"info","event":"request.end","status":"ok"}
+
+$ pytest -q
+18 passed in 0.84s
+
+$ scripts/smoke.sh
+status=200 shape=ok latency_ms=914</code></pre>
+
+        <h3>If you get stuck</h3>
+        <ul>
+          <li><strong><code>pipx install .</code> cannot find the package.</strong> Check the build backend and package discovery. Install in a fresh environment to see the error.</li>
+          <li><strong>CI fails only on GitHub.</strong> Tests are reaching the network or a local file. Run with networking disabled and an empty environment.</li>
+          <li><strong><code>azd up</code> fails.</strong> Run <code>azd ai agent doctor</code>, read the full error, and check roles and quota. Record the exact failure.</li>
+          <li><strong>The agent is unreachable.</strong> Confirm the protocol in <code>azure.yaml</code> and port 8088.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="agent">
+        <h2>Driving your coding agent</h2>
+        <p>Use the agent for mechanical work: package metadata, workflow files, test scaffolding, and documentation drafts. Keep the configuration design, failure policy, and runbook judgments as your own.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Before you prompt</span>
+          <p><strong>State the environment and the constraint.</strong> “No network in tests,” “no secrets in the repository,” and “do not change the CLI contract” are testable instructions. Review every diff before accepting it.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Plan</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>I have a working Python project that runs as a script with a .env file. I want to turn it into an installable CLI named kb that works with pipx. Before editing anything, read the repository and propose: the package layout, the pyproject.toml contents, the console entry point, and the files that must move. Ask me three questions about behavior you cannot infer. Do not create or edit files yet.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> Packaging decisions are structural; reviewing a proposed layout before edits prevents a large, hard-to-review diff.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> You can explain why each module moved and what the entry point calls.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Test</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Write .github/workflows/ci.yml for this repository. It must install the package, run lint and tests on Python 3.11 and 3.12, use no repository secrets, and run a mocked smoke test that does not call Azure. Then write a test that proves a permanent 400 error is not retried. Run it, show me the failing output before your fix, then fix the retry classifier and show it passing.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It sets the no-secrets constraint as a requirement and demands a failing test, which proves the retry policy is actually exercised.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Fork the repository or clear the secrets and confirm CI still passes.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Explain</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Show me where the model client is mocked in tests. For one test, trace the call path from the CLI entry point to the fake: quote the exact lines that define the protocol, inject the fake, and return a canned malformed response. Explain why the test cannot reach the network. Do not summarize the test suite; trace one execution.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It verifies the seam exists at the right boundary and that the test proves isolation rather than assuming it.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Disconnect the network, run that test, and confirm it still passes.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Build</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>I want to deploy this agent as a hosted agent with azd. First show me the complete azure.yaml you propose and explain each field, including the protocol and the port. Do not run azd up until I approve the file. After approval, run the local loop with azd ai agent run and azd ai agent invoke --local, and show me the output.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> Configuration review happens before an irreversible cloud operation, and the local loop catches contract errors cheaply.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> The protocol matches your handler, the port is 8088, and the local invocation returns the expected shape.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Document</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Draft docs/runbook.md for this CLI. Cover five failure scenarios: model endpoint unreachable, invalid credentials, schema-invalid model output, tool timeout, and quota or rate limit exceeded. For each, give the symptom, the log event or metric that detects it, the first action, the escalation, and the rollback command. Use only features that exist in the code and commands you have verified. Mark anything uncertain as a question for me.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> The scenario list forces the runbook to be specific, and the “verified commands” rule prevents invented recovery steps.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Run each command in the runbook exactly as written, including the rollback.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Review this repository for 3 a.m. operability. You are the on-call engineer who has never seen the code. Classify each finding as blocker, risk, or style. For every blocker, give the exact command or log line that would fail and what you would need to recover. Do not edit anything. End with the first three changes you would make.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> The on-call persona surfaces missing context that a code review focused on correctness will miss.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Reproduce at least one blocker before accepting it as real.</p>
+        </div>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Type this yourself</span>
+          <p><strong>Write the configuration schema and five runbook scenarios by hand.</strong> They are the assessment: naming every input, failure, and recovery path without an agent guessing.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="ship">
+        <h2>Ship it</h2>
+        <ul class="checklist">
+          <li>Repository named <code>shipkit</code> with a <code>.gitignore</code> for virtual environments, caches, and local configuration.</li>
+          <li>At least ten commits that explain the change, plus a <code>v0.1.0</code> tag.</li>
+          <li>README with install, configuration keys, precedence, exit codes, deployment evidence, and cost assumptions.</li>
+          <li>Green CI on a clean checkout with no secrets.</li>
+          <li>Runbook with five scenarios, rollback, and escalation.</li>
+          <li>No secret, prompt, document, or personal data in git history, logs, or test fixtures.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="reflect">
+        <h2>Reflect &amp; demo</h2>
+        <h3>Write these down</h3>
+        <ol>
+          <li>What is the first thing an on-call engineer sees when your service fails, and does it name the failing dependency?</li>
+          <li>Which configuration default is most dangerous if it is wrong, and why?</li>
+          <li>What would you roll back first after a bad deploy, and what data would make that rollback unsafe?</li>
+        </ol>
+
+        <h3>Your 90-second demo</h3>
+        <p>Install from scratch, run one command, and show the JSON log with a correlation id. Show the CI run and the smoke test. Walk one runbook failure: symptom, log line, mitigation, rollback. End with cost.</p>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Interview connection</span>
+          <p><strong>“How would you ship this?” is the follow-up to every AI project question.</strong> Answer with the artifact boundary, configuration precedence, secret handling, offline tests, CI, smoke test, and rollback. Those six answers separate a demo from a service.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="resources">
+        <h2>Resources</h2>
+        <ul class="resource-list">
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/cli-agent-development">Agent development with azd</a><span>Microsoft Learn</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/quickstarts/quickstart-hosted-agent">Hosted agent quickstart</a><span>Microsoft Learn</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/quickstarts/set-up-cicd-hosted-agent">CI/CD for hosted agents</a><span>Microsoft Learn</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/observability">Foundry observability overview</a><span>Microsoft Learn</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/control-plane/overview">Foundry control plane overview</a><span>Microsoft Learn</span></li>
+          <li><a href="https://packaging.python.org/en/latest/tutorials/packaging-projects/">Packaging Python projects</a><span>Python Packaging Authority</span></li>
+        </ul>
+      </section>
+
+      <div data-status-mount></div>
+
+      <nav class="lesson-nav" aria-label="Lesson navigation">
+        <a class="lesson-nav__link" href="../13-evaluation-observability/lesson.html">
+          <span>Previous lesson</span>
+          <strong>13 · Evaluation, Observability &amp; Safety</strong>
+        </a>
+        <a class="lesson-nav__link lesson-nav__link--next" href="../15-capstone/lesson.html">
+          <span>Next lesson</span>
+          <strong>15 · Enterprise Capstone</strong>
+        </a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <span>Foundry Foundations · Lesson 14 of 15</span>
+    <span><a href="../../index.html">Curriculum home</a> · <a href="../../index.html#progress">Progress</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/progress.js"></script>
+<script>
+  FoundryProgress.mountLesson({
+    id: '14',
+    title: 'Production Engineering & CI/CD',
+    hours: 12
+  });
+</script>
+</body>
+</html>

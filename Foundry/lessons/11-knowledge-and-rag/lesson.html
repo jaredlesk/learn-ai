@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en" data-lesson-id="11" data-lesson-hours="10">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 11 · Knowledge, RAG &amp; Foundry IQ · Foundry Foundations</title>
+<meta name="description" content="Build a retrieval supply chain: a synthetic corpus, a Foundry IQ knowledge base, cited answers, and an evaluation that measures citation accuracy and unsupported claims.">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body class="phase-4">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand__mark" aria-hidden="true">F</span>
+      <span>Foundry Foundations</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="../../index.html#pathway">Pathway</a>
+      <a href="../../index.html#schedule">Schedule</a>
+      <a href="../../index.html#lessons">Lessons</a>
+      <a href="../../index.html#setup">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="lesson-shell">
+
+  <header class="lesson-hero phase-4">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="../../index.html">Curriculum</a> <span>/</span>
+        <span>Phase 4 · Enterprise</span> <span>/</span>
+        <span>Lesson 11</span>
+      </div>
+      <div class="lesson-hero__meta">
+        <span class="phase-tag">Phase 4 · Enterprise</span>
+        <span class="pill">10 hours</span>
+        <span class="status-chip" data-lesson-chip>Not started</span>
+      </div>
+      <h1>Knowledge, RAG &amp; Foundry IQ</h1>
+      <p class="lede">A grounded answer is only as good as the evidence that reaches the context window. This lesson builds the retrieval supply chain, then measures it with citations, distractors, and a comparison you can defend.</p>
+      <div class="lesson-hero__facts">
+        <div><span>Project</span><strong>kb</strong></div>
+        <div><span>Prerequisites</span><strong>Lessons 09 and 10</strong></div>
+        <div><span>Stack</span><strong>Python · Foundry IQ · Azure AI Search</strong></div>
+        <div><span>You will ship</span><strong>A cited, evaluated knowledge assistant</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap lesson-layout">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#why">Why this lesson exists</a></li>
+        <li><a href="#model">The mental model</a></li>
+        <li><a href="#concepts">Key concepts</a></li>
+        <li><a href="#foundry">Where Foundry fits</a></li>
+        <li><a href="#check">Check your understanding</a></li>
+        <li><a href="#project">Project: kb</a></li>
+        <li><a href="#agent">Driving your coding agent</a></li>
+        <li><a href="#ship">Ship it</a></li>
+        <li><a href="#reflect">Reflect &amp; demo</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ol>
+    </aside>
+
+    <article class="lesson-body">
+
+      <!-- ================================================================ -->
+      <section id="why">
+        <h2>Why this lesson exists</h2>
+        <p>An HR assistant answers “How much parental leave do I get?” with a confident number and a citation to a policy memo. The memo is real, the citation looks authoritative, and the answer is wrong: the policy was replaced last quarter. Nobody edited the model. The retrieval pipeline delivered an obsolete document and the model wrote a polished answer around it.</p>
+        <p>Retrieval-augmented generation, or <strong>RAG</strong>, is a supply chain: chunk, index, retrieve, rerank, cite. Every link can fail. A bad chunk splits an exception from its rule; a missing metadata field removes the filter that would have excluded the old policy; a weak retriever returns a near-duplicate distractor; a reranker promotes fluency over relevance. The model receives whatever survives, and its answer is capped by that evidence.</p>
+        <p>You will build a synthetic corpus with traps, a Foundry IQ knowledge base connected to an agent, and a three-mode measurement of citation accuracy and unsupported claims. The goal is not a demo that answers one question well; it is knowing where the chain breaks.</p>
+        <div class="callout">
+          <span class="callout__label">The one idea</span>
+          <p><strong>Retrieval is a supply chain, and the answer is only as good as the evidence that reaches the context window.</strong> Debug the links, not the prose.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="model">
+        <h2>The mental model: evidence before prose</h2>
+
+        <h3>A research desk, not an oracle</h3>
+        <p>An archivist fetches folders; a researcher writes a memo from whatever arrives. If the folder holds last year’s policy, the memo is well organized and wrong. The researcher is not lying; the supply chain failed upstream.</p>
+        <p>The model is the writer; retrieval is the archivist. Design the archive, the request, the filters, and the citation check so the right folder arrives — and so you can tell when it did not.</p>
+
+        <figure class="diagram">
+          <div class="flow">
+            <div class="flow__node"><strong>Question</strong>user intent</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--model"><strong>Plan</strong>queries + sources</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--data"><strong>Retrieve</strong>parallel searches</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>Rerank</strong>best evidence first</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--tool"><strong>Answer</strong>claims + citations</div>
+          </div>
+          <figcaption>Each arrow is a place the chain can fail. A citation check sends you back to the retrieve and rerank stages, not to the model’s writing style.</figcaption>
+        </figure>
+
+        <h3>Parametric knowledge and its limits</h3>
+        <p><strong>Parametric knowledge</strong> is what a model absorbed during training: broad, fluent, and frozen. It cannot know last quarter’s policy change, your customer’s contract, or this morning’s upload. <strong>Retrieved knowledge</strong> is supplied at inference time: current, private, and inspectable.</p>
+        <p>Hallucination persists because a model predicts plausible text, not truth. Thin context invites fluent gap-filling. Retrieval changes the failure rather than removing it: good evidence permits grounded, checkable claims; bad evidence produces confident grounding in the wrong source. Evaluate citations, not fluency.</p>
+
+        <h3>Embeddings, chunks, and metadata</h3>
+        <p>An <strong>embedding</strong> is a list of numbers representing meaning. Similar text lands close together in that space. <strong>Vector similarity</strong> finds stored chunks nearest the question’s embedding. It is a similarity score, not a truth score: a near-duplicate can be extremely similar and still wrong.</p>
+        <p>A <strong>chunk</strong> is the unit you index: a paragraph, a section, or a window of text. <strong>Chunking</strong> decides what can be retrieved together. Split a table from its heading and the numbers lose meaning; split an exception from its rule and the retriever delivers a confident half-policy. <strong>Metadata</strong> — source, title, date, owner, status — lets you filter by currency. A superseded document should carry a <code>status=superseded</code> field, not a date in the footer.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Stage</th><th>Typical failure</th><th>What you can observe</th></tr></thead>
+            <tbody>
+              <tr><td class="table-strong">Chunk</td><td>Rule separated from exception; table split from heading</td><td>Chunk text and boundaries in the index</td></tr>
+              <tr><td class="table-strong">Index</td><td>Missing metadata; stale document still active</td><td>Fields, filters, and document status</td></tr>
+              <tr><td class="table-strong">Retrieve</td><td>Near-duplicate distractor ranks first</td><td>Candidate list and scores before reranking</td></tr>
+              <tr><td class="table-strong">Rerank</td><td>Fluency wins over relevance</td><td>Order before and after reranking</td></tr>
+              <tr><td class="table-strong">Cite</td><td>Citation exists but does not support the claim</td><td>Claim-to-span audit</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Hybrid search and reranking</h3>
+        <p><strong>Hybrid search</strong> combines keyword matching with vector similarity. Keywords catch exact identifiers and error codes that embeddings blur; vectors catch paraphrases that keywords miss. Use both when policy prose mixes with SKUs and section numbers.</p>
+        <p><strong>Reranking</strong> reorders first-stage candidates with a second model that scores the question and each candidate together. Retrieval maximizes recall; reranking improves precision by putting the best evidence first. If the right document never enters the pool, no reranker can save it.</p>
+
+        <h3>Citations are not groundedness</h3>
+        <p>A <strong>citation</strong> is a pointer to evidence: a source file, section, and often a span. <strong>Groundedness</strong> is whether each claim is supported by that evidence. A model can attach a real citation to a claim the passage does not make. An audit checks the claim against the span; a citation count checks only that links exist.</p>
+        <p>Measure both. <strong>Citation accuracy</strong> asks whether the expected source appears for a known-answer question. <strong>Unsupported-claim rate</strong> asks how many claims lack a supporting span. A system can score well on the first and badly on the second, which is the failure a demo hides.</p>
+
+        <h3>RAG, fine-tuning, or long context</h3>
+        <p>These solve different problems. Fine-tuning changes behavior — style, format, task patterns — but not facts that change. Long context works for small, stable corpora, but cost, latency, and attention dilution grow with every token. RAG fits knowledge that changes, must be permissioned, or must be cited.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Approach</th><th>Best for</th><th>Weak at</th></tr></thead>
+            <tbody>
+              <tr><td class="table-strong">RAG</td><td>Changing, private, permissioned knowledge; citations</td><td>Questions that need synthesis across many documents; retrieval quality</td></tr>
+              <tr><td class="table-strong">Fine-tuning</td><td>Behavior, tone, format, narrow task patterns</td><td>Fresh facts, access control, provenance</td></tr>
+              <tr><td class="table-strong">Long context</td><td>Small stable corpora; whole-document reasoning</td><td>Scale, cost, latency, and knowing which passage mattered</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Agentic retrieval</h3>
+        <p><strong>Agentic retrieval</strong> uses a model to run the search instead of embedding one query. It plans queries, breaks compound questions into subqueries, selects sources, runs parallel searches, semantically reranks, and aggregates extractive evidence with citations. “Which plan includes SSO, and what does security policy say?” can become two searches against two sources.</p>
+        <p>This improves coverage on multi-part questions at higher planning cost and latency. It also yields a trace — queries, sources, reranked results — that is the debugging surface for the chain.</p>
+
+        <h3>Knowledge bases, sources, and permissions</h3>
+        <p>A <strong>knowledge base</strong> is a retrieval configuration over one or more <strong>knowledge sources</strong>. Sources can include Azure Blob Storage, SharePoint, OneLake, public web, and others. The knowledge base holds the retrieval behavior; the sources hold the content.</p>
+        <p><strong>Permission-aware retrieval</strong> runs searches with the caller’s identity, so ACLs and Purview sensitivity labels are enforced at query time. If the service searches with a privileged identity and filters later, an unauthorized snippet can reach the model or the answer. Test with two users and record what the platform enforces versus what you must enforce. Some of this is preview.</p>
+
+        <h3>Retrieval reasoning effort</h3>
+        <p><strong>Retrieval reasoning effort</strong> — minimal, low, or medium — is a cost and quality lever. Higher effort allows more planning, subqueries, and synthesis; lower effort is faster and cheaper but may miss multi-hop evidence. Measure citation accuracy and unsupported claims at each level.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="concepts">
+        <h2>Key concepts</h2>
+        <dl class="concept-grid">
+          <div class="concept">
+            <dt>Parametric knowledge</dt>
+            <dd>What a model learned during training and stores in its weights. Broad, fluent, frozen, and impossible to cite.</dd>
+          </div>
+          <div class="concept">
+            <dt>RAG</dt>
+            <dd>Retrieval-augmented generation: retrieve evidence, place it in context, answer from it, and cite it.</dd>
+          </div>
+          <div class="concept">
+            <dt>Embedding</dt>
+            <dd>A numeric representation of meaning. Similar text produces nearby vectors, enabling semantic search.</dd>
+          </div>
+          <div class="concept">
+            <dt>Chunk</dt>
+            <dd>The unit of text you index and retrieve. Chunking decides what evidence can arrive together.</dd>
+          </div>
+          <div class="concept">
+            <dt>Hybrid search</dt>
+            <dd>Combining keyword matching with vector similarity to catch exact terms and paraphrases.</dd>
+          </div>
+          <div class="concept">
+            <dt>Reranking</dt>
+            <dd>A second scoring pass that reorders retrieved candidates by relevance to the question.</dd>
+          </div>
+          <div class="concept">
+            <dt>Citation</dt>
+            <dd>A pointer from a claim to its source and span. Necessary for auditability, not proof of support.</dd>
+          </div>
+          <div class="concept">
+            <dt>Groundedness</dt>
+            <dd>The degree to which factual claims are supported by the retrieved evidence. Measured claim by claim.</dd>
+          </div>
+          <div class="concept">
+            <dt>Agentic retrieval</dt>
+            <dd>An LLM plans queries and sources, runs parallel searches, reranks, and aggregates cited evidence.</dd>
+          </div>
+          <div class="concept">
+            <dt>Knowledge base</dt>
+            <dd>A retrieval configuration over one or more knowledge sources, with behavior and permissions defined.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="foundry">
+        <h2>Where this fits in Microsoft Foundry</h2>
+        <p><strong>Foundry IQ</strong> is the knowledge layer in the Foundry map; Azure AI Search is now Foundry IQ. A knowledge base references one or more knowledge sources — Azure Blob Storage, SharePoint, OneLake, public web, and others — and agentic retrieval uses an LLM to plan queries, select sources, run parallel searches, and aggregate the results. It returns extractive data with citations and can enforce permissions at query time. Foundry Agent Service, Microsoft Agent Framework, and custom applications can call the knowledge base through its REST API or the Azure AI Search SDK libraries.</p>
+        <p>The setup sequence is easy to get wrong: create or connect a search service; create a knowledge base by adding sources; configure retrieval; connect the agent. Read <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/what-is-foundry-iq">What is Foundry IQ?</a>, the <a href="https://learn.microsoft.com/en-us/azure/search/agentic-retrieval-overview">agentic retrieval overview</a>, and the <a href="https://learn.microsoft.com/en-us/azure/search/agentic-knowledge-source-overview">knowledge sources overview</a>, then follow the <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/foundry-iq-connect">connect-to-agent guide</a>.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Supply-chain stage</th><th>Foundry IQ surface</th><th>What to record</th></tr></thead>
+            <tbody>
+              <tr><td class="table-strong">Sources</td><td>Knowledge sources (Blob, SharePoint, OneLake, web, others)</td><td>Source type, owner, refresh method, sensitivity</td></tr>
+              <tr><td class="table-strong">Chunk and index</td><td>Knowledge base indexing configuration</td><td>Chunking choices, metadata fields, document status</td></tr>
+              <tr><td class="table-strong">Retrieve and rerank</td><td>Agentic retrieval behavior</td><td>Reasoning effort, query plan, candidate and rerank trace</td></tr>
+              <tr><td class="table-strong">Cite</td><td>Extractive results with citations</td><td>Expected source, cited source, supporting span</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--foundry">
+          <span class="callout__label">Foundry pathway · step 5</span>
+          <p><strong>“Add tools and knowledge” is step 5 of the Foundry developer path.</strong> Lesson 10 gave you an agent with a versioned definition. This lesson gives that agent evidence — and an evaluation that says whether the evidence arrived.</p>
+        </div>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Reality check</span>
+          <p><strong>Some Foundry IQ features are preview, and the API surface is changing.</strong> Permission enforcement, source types, and retrieval controls can differ by region and API version. Trust the linked Microsoft Learn pages over a sample repository. Never put confidential documents in a public web source, and test permission behavior with real identities before you claim it works.</p>
+        </div>
+
+        <p>Cost and security follow the chain. Indexing and storage consume search capacity; agentic retrieval adds model calls for planning and synthesis; higher effort adds more. Set a budget before indexing a large source. Iterate on a small corpus and a fixed question set, keep endpoints and keys in configuration, prefer identity-based access, and label every synthetic document.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="check">
+        <h2>Check your understanding</h2>
+        <p>Answer these before you build. A vague answer here becomes an uninterpretable evaluation later.</p>
+        <div class="quiz">
+          <details>
+            <summary>1. What is the difference between parametric and retrieved knowledge?</summary>
+            <p>Parametric knowledge is stored in the model’s weights during training and is frozen. Retrieved knowledge is supplied in context at inference time and can be current, private, and cited. RAG supplies the second to compensate for the limits of the first.</p>
+          </details>
+          <details>
+            <summary>2. Why does a citation not prove that an answer is grounded?</summary>
+            <p>A citation is a pointer. The cited passage may not support the claim attached to it. Groundedness requires checking each claim against the cited span; citation accuracy only checks that the expected source was cited.</p>
+          </details>
+          <details>
+            <summary>3. When does hybrid search beat vector-only retrieval?</summary>
+            <p>When the question depends on exact terms — product names, error codes, section numbers, identifiers — that embeddings blur. Vectors still help with paraphrases, so combining both covers more cases.</p>
+          </details>
+          <details>
+            <summary>4. Why must permission-aware retrieval use the caller’s identity?</summary>
+            <p>If retrieval runs as a privileged service and filters results later, unauthorized content can enter the model’s context or the answer. Enforcing ACLs and sensitivity labels at query time with the caller’s identity prevents that leak.</p>
+          </details>
+          <details>
+            <summary>5. What does agentic retrieval add over a single embedding query?</summary>
+            <p>Query planning, subqueries, source selection, parallel searches, semantic reranking, and aggregation with citations. It improves coverage on compound questions and yields a richer trace, at higher latency and cost.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="project">
+        <h2>Project: <code>kb</code></h2>
+
+        <h3>Scenario</h3>
+        <p>Halcyon Systems is a fictional company whose policy, HR, security, and product documents live on a shared drive. New hires ask the same questions, and answers change when a policy is revised. Build a knowledge assistant that cites its evidence and refuses when evidence is missing — then show where retrieval works and where it fails.</p>
+
+        <h3>What you will build</h3>
+        <pre><code>project/
+├── README.md
+├── corpus/                  # 20–40 synthetic .md files, all labeled SYNTHETIC
+│   └── manifest.csv         # id, title, owner, date, status, supersedes
+├── eval/
+│   └── questions.jsonl      # 10 questions: expected_source, distractor_source
+├── docs/
+│   └── rag-evaluation.md    # method, metrics, 3-mode comparison, failures
+├── kb/
+│   ├── __main__.py          # CLI: ingest, ask, eval, compare
+│   ├── ingest.py            # upload corpus + report index status
+│   ├── ask.py               # query with citations
+│   ├── eval.py              # per-question citation and claim checks
+│   ├── compare.py           # model-only vs full-context vs Foundry IQ
+│   └── report.py            # metrics and tables
+└── tests/
+    └── test_eval.py</code></pre>
+
+        <h3>The corpus is a test fixture</h3>
+        <p>Assemble 20–40 synthetic documents for Halcyon Systems across policy, HR, security, and product. You may use an agent to draft them, but you must review every file and label each one at the top: <code>SYNTHETIC — for evaluation only</code>. Include a manifest with title, owner, date, status, and a <code>supersedes</code> field.</p>
+        <p>Then add deliberate traps: a 2025 leave policy superseded by a 2026 policy, a near-duplicate with a similar title but a different region, a security exception isolated in a separate section, and a product limit that differs between a pricing page and a changelog. These are the retrieval cases your evaluation must distinguish.</p>
+
+        <h3>The CLI</h3>
+        <ul>
+          <li><code>kb ingest ./corpus</code> — upload the corpus to your configured source, report the document count and index status, and refuse to continue if any file lacks the synthetic label.</li>
+          <li><code>kb ask "..." --cite</code> — ask the connected Foundry agent and print the answer, each cited source file, and the supporting snippet. If no evidence is returned, say so explicitly.</li>
+          <li><code>kb eval</code> — run the 10-question set and report citation accuracy and unsupported-claim rate with per-question results.</li>
+          <li><code>kb compare</code> — run the same questions in three modes: model only, full-context stuffing, and Foundry IQ retrieval.</li>
+        </ul>
+        <p>For the knowledge base, follow the Foundry IQ setup path: create or connect the search service, add sources, configure retrieval, connect the agent. Use the portal for the first pass if that is clearest, wrap what can be automated in <code>ingest.py</code>, and record manual steps. A README that claims automation it lacks is a defect.</p>
+
+        <h3>The evaluation</h3>
+        <p>Write 10 questions in <code>eval/questions.jsonl</code>, each with a question, <code>expected_source</code>, <code>distractor_source</code>, and key fact. Include compound questions that need two documents, paraphrased questions, and one where the distractor is more similar to the question than the correct source.</p>
+        <p>For each mode, record whether the expected source was cited, whether the distractor was cited, whether the key fact appears, and whether each factual claim has a supporting span. <strong>Citation accuracy</strong> is the fraction of questions citing the expected source; <strong>unsupported-claim rate</strong> is unsupported factual claims divided by total claims. State how you judged support; a manual audit is acceptable if you show the spans.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Mode</th><th>What it tests</th><th>What a good result looks like</th></tr></thead>
+            <tbody>
+              <tr><td class="table-strong">Model only</td><td>Parametric knowledge and guessing</td><td>Low citation accuracy; fluent but unsupported answers</td></tr>
+              <tr><td class="table-strong">Full-context stuffing</td><td>All documents in one prompt</td><td>Sometimes correct; distractor confusion and high token use</td></tr>
+              <tr><td class="table-strong">Foundry IQ retrieval</td><td>Indexed, agentic retrieval with citations</td><td>Higher citation accuracy and lower unsupported claims on answerable questions</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Requirements</h3>
+        <div class="req">
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A Foundry IQ knowledge base connected to a Foundry agent.</strong><p>Create or connect the search service, add sources, configure retrieval, and connect the agent. Record resource names and manual steps.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Answers with inspectable citations.</strong><p><code>kb ask --cite</code> prints the answer, source file, and supporting snippet. A no-evidence result is reported as no evidence, not filled with model knowledge.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A 10-question evaluation with expected sources and distractors.</strong><p><code>kb eval</code> reports citation accuracy and unsupported-claim rate per question and in aggregate. The method for judging support is documented.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A three-mode comparison.</strong><p>Model only, full-context stuffing, and Foundry IQ retrieval run on the same questions. <code>docs/rag-evaluation.md</code> contains the table plus a paragraph interpreting it.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A permission note.</strong><p>Describe the caller identity path, which ACLs or labels are enforced at query time, what is preview or unverified, and what your application must enforce. Include a two-user test plan.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>No secrets and no real data.</strong><p>Endpoints and keys live in environment variables, never commits. Every corpus file is labeled synthetic. Retrieval failure produces a visible error or abstention, not a fabricated answer.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>One retrieval experiment.</strong><p>Change chunk size or overlap, or compare two retrieval reasoning effort levels. Report the effect on citation accuracy, unsupported claims, latency, and cost.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>A failure analysis.</strong><p>Pick three questions that failed and trace the cause: missing chunk, stale document, distractor, permission filter, or rerank order. Include the evidence from the retrieval trace.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>An enterprise source or a second consumer.</strong><p>Add a Blob or SharePoint source and document the change; run an ACL-aware test with two identities; or connect the same knowledge base to a different agent and compare answers.</p></div>
+          </div>
+        </div>
+
+        <h3>Milestones</h3>
+        <ul class="timeline">
+          <li><span class="timeline__time">0:45</span><strong>Read and design.</strong> Read the Foundry IQ and agentic retrieval pages. Draw the supply chain and decide your corpus structure, source type, and metrics.</li>
+          <li><span class="timeline__time">1:30</span><strong>Corpus.</strong> Generate and review 20–40 synthetic documents with the manifest, near-duplicates, contradictions, and a superseded policy. Label every file.</li>
+          <li><span class="timeline__time">2:00</span><strong>Knowledge base.</strong> Create or connect the search service, add sources, configure retrieval, connect the agent, and verify a hand-written question returns a citation.</li>
+          <li><span class="timeline__time">2:00</span><strong>CLI.</strong> Implement <code>ingest</code>, <code>ask --cite</code>, and the no-evidence path. Print enough of the retrieval trace to debug later.</li>
+          <li><span class="timeline__time">1:30</span><strong>Evaluation set.</strong> Write 10 questions with expected sources and distractors, then implement <code>kb eval</code> and its metrics.</li>
+          <li><span class="timeline__time">1:00</span><strong>Comparison.</strong> Implement the three modes and run them on identical questions. Build the table and write the interpretation.</li>
+          <li><span class="timeline__time">0:45</span><strong>Failure analysis.</strong> Trace three failures to a specific link in the chain. Note what a change would fix and what it would cost.</li>
+          <li><span class="timeline__time">0:30</span><strong>Docs.</strong> Finish <code>docs/rag-evaluation.md</code>, the README, and the permission note. Rerun every documented command.</li>
+        </ul>
+
+        <h3>Acceptance criteria</h3>
+        <ul class="checklist">
+          <li><code>kb ingest ./corpus</code> rejects unlabeled files and reports index status.</li>
+          <li><code>kb ask "..." --cite</code> returns a source file and supporting snippet, or an explicit no-evidence result.</li>
+          <li><code>kb eval</code> produces per-question and aggregate citation accuracy and unsupported-claim rate.</li>
+          <li><code>kb compare</code> runs all three modes on the same 10 questions.</li>
+          <li><code>docs/rag-evaluation.md</code> contains the table, interpretation, method, and three traced failures.</li>
+          <li>The permission note separates platform-enforced controls from application responsibilities.</li>
+          <li>No secrets or real company data are committed, and every corpus file is labeled synthetic.</li>
+          <li>A retrieval outage or empty result produces a visible failure, not a fabricated answer.</li>
+        </ul>
+
+        <h3>Proof it works</h3>
+        <pre><code>$ kb ask "How many weeks of parental leave do I get?" --cite
+Answer: 16 weeks for the primary caregiver, per the 2026 policy.
+Sources:
+  hr/parental-leave-2026.md   status=active    span: "16 weeks ..."
+  hr/parental-leave-2025.md   status=superseded
+Evidence complete: yes
+
+$ kb eval
+mode=foundry_iq  questions=10  citation_accuracy=0.90  unsupported=0.07
+mode=stuff       questions=10  citation_accuracy=0.60  unsupported=0.22
+mode=model       questions=10  citation_accuracy=0.10  unsupported=0.48
+
+$ kb ask "What is the sabbatical policy?" --cite
+Answer: No supported answer. The corpus has no sabbatical policy.
+Sources: none above threshold</code></pre>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What good looks like</span>
+          <p><strong>The evaluation explains the demo.</strong> A reviewer sees which questions retrieval got right, which distractor won, which citation was hollow, and which setting you changed. A perfect score on questions written after seeing the answers is not evidence.</p>
+        </div>
+
+        <h3>If you get stuck</h3>
+        <ul>
+          <li><strong>Every answer cites the same document.</strong> Check chunking and metadata first. A single large chunk or a missing status field can dominate retrieval.</li>
+          <li><strong>The right document is never retrieved.</strong> Inspect the candidate list before reranking. If it is absent, the problem is chunking, indexing, or the query — not the reranker.</li>
+          <li><strong>The agent answers without citations.</strong> The prompt may be inviting general knowledge, or the retrieval call may be failing silently. Make the no-evidence path explicit and fail loudly.</li>
+          <li><strong>Permission behavior is unclear.</strong> Record what you tested, with which identities, and mark untested claims as unverified. Do not describe preview behavior as guaranteed.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="agent">
+        <h2>Driving your coding agent</h2>
+        <p>Use the agent to generate corpus material, instrument retrieval, and audit citations. Keep the question set and evidence judgments in your hands; those are assessed.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Before you prompt</span>
+          <p><strong>Name the files and the edit permission.</strong> For review and audit cards, say “do not edit.” For corpus generation, require synthetic labeling and a manifest entry for every file.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Design</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Draft 20–40 synthetic policy, HR, security, and product documents for a fictional company called Halcyon Systems. Every file must begin with "SYNTHETIC — for evaluation only". Include a manifest with id, title, owner, date, status, and supersedes. Add deliberate near-duplicates, one superseded leave policy, and one contradiction between a pricing page and a changelog. Do not use real company names, people, or data. Propose the file list before writing files.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It makes the traps part of the specification instead of an accident, and the file list review happens before 30 files exist.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Read every file; confirm the labels, the manifest rows, and that each contradiction is intentional and documented.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Test</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Design a 10-question groundedness set for the Halcyon corpus. For each question give the expected source file, a plausible distractor source, the key fact, and whether it requires one or two documents. Include paraphrase questions and one compound question. Do not edit the corpus or the code. Explain why each distractor is hard but wrong.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> The distractor rationale is the test design; a question without a credible wrong answer does not measure retrieval.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> For each question, confirm the expected source actually contains the key fact and the distractor does not.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Debug</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Instrument kb/ask.py to print the retrieval trace for one question: the planned queries, selected sources, candidate chunks with scores, reranked order, and the citations returned. Do not change the corpus or the retrieval settings. Then walk me through the trace line by line and identify the first stage where the correct evidence was lost or the distractor entered.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It produces an explanation tied to specific fields and lines, and it forbids changing the system before the failure is understood.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Rerun the question and confirm the trace fields match the code and the observed answer.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Test</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Write a failing test that asserts the model-only mode fails the citation checks, then implement the full-context and model-only modes in kb/compare.py so all three modes run the same 10 questions and metrics. Run the test and show the failing rows before proposing any fix. Do not tune the prompts to improve results yet.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It creates a failing baseline and preserves comparability, which is the whole point of a three-mode experiment.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Confirm the three modes use identical questions and the metric code is shared, not reimplemented per mode.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Audit the latest kb eval output for unsupported claims. For each answer, list every factual claim, the cited span, and whether the span supports the claim. Classify unsupported claims as no citation, wrong citation, or citation that does not contain the claim. Do not edit files. End with the three questions that most undermine the evaluation.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It separates citation existence from claim support and gives you a concrete audit trail.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Spot-check three claims against the source text yourself before accepting the audit.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Review the permission model for kb. Identify the caller identity used for retrieval, where ACLs or sensitivity labels are enforced, which behaviors are preview or untested, and what the application must enforce itself. Do not edit anything. Give a two-user test plan with one user who should see an HR document and one who should not.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> Permission-aware retrieval fails silently and invisibly; a review prompt that demands evidence of enforcement exposes the gap.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Run the two-user test if the environment supports it; otherwise label the behavior unverified in the permission note.</p>
+        </div>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Type this yourself</span>
+          <p><strong>Write the 10 questions, expected sources, and distractors by hand.</strong> That is the evaluation design being assessed: deciding what evidence should win and what plausible wrong answer should lose. An agent can draft candidates; you decide which ones measure the chain.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="ship">
+        <h2>Ship it</h2>
+        <ul class="checklist">
+          <li>Folder <code>kb</code> with <code>.gitignore</code> for <code>.venv/</code>, <code>.env</code>, <code>__pycache__/</code>, and local index output.</li>
+          <li>At least six commits covering corpus, knowledge base, CLI, evaluation, comparison, and failure analysis.</li>
+          <li>README with setup, the four commands, source configuration, and every manual portal step.</li>
+          <li><code>docs/rag-evaluation.md</code> with method, metrics, the three-mode table, interpretation, and three traced failures.</li>
+          <li>Permission note covering caller identity, ACLs, sensitivity labels, preview status, and unverified behavior.</li>
+          <li>Corpus and manifest committed with synthetic labels; no real company data.</li>
+          <li>No endpoints, keys, or connection strings committed.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="reflect">
+        <h2>Reflect &amp; demo</h2>
+        <h3>Write these down</h3>
+        <ol>
+          <li>Which link in the supply chain caused your worst failure, and what did the trace show that the final answer hid?</li>
+          <li>Which mode would you ship, and what evidence would you need before raising retrieval reasoning effort?</li>
+          <li>What would you refuse to claim about permissions until you have tested with two real identities?</li>
+        </ol>
+
+        <h3>Your 90-second demo</h3>
+        <p>Show one question answered with a citation, one distractor that lost, one unsupported claim caught by the audit, and the three-mode table. Explain the failure by pointing at the retrieval stage, not at the model’s tone. Finish with the no-evidence case.</p>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Interview connection</span>
+          <p><strong>“Why does your RAG system hallucinate?” is answered with a supply chain, not a prompt tweak.</strong> Cite the chunk, the retrieval candidate, the rerank order, and the claim audit. You now have a measured example for each.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="resources">
+        <h2>Resources</h2>
+        <ul class="resource-list">
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/what-is-foundry-iq">What is Foundry IQ?</a><span>Microsoft Learn · 12 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/search/agentic-retrieval-overview">Agentic retrieval overview</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/search/agentic-knowledge-source-overview">Knowledge sources overview</a><span>Microsoft Learn · 8 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/foundry-iq-connect">Connect Foundry IQ to an agent</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">Foundry product and capability map</a><span>Microsoft Learn · 10 min</span></li>
+        </ul>
+      </section>
+
+      <div data-status-mount></div>
+
+      <nav class="lesson-nav" aria-label="Lesson navigation">
+        <a class="lesson-nav__link" href="../10-foundry-agents/lesson.html">
+          <span>Previous lesson</span>
+          <strong>10 · Agents in Foundry</strong>
+        </a>
+        <a class="lesson-nav__link lesson-nav__link--next" href="../12-tools-mcp-workflows/lesson.html">
+          <span>Next lesson</span>
+          <strong>12 · Tools, MCP &amp; Workflows</strong>
+        </a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <span>Foundry Foundations · Lesson 11 of 15</span>
+    <span><a href="../../index.html">Curriculum home</a> · <a href="../../index.html#progress">Progress</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/progress.js"></script>
+<script>
+  FoundryProgress.mountLesson({
+    id: '11',
+    title: 'Knowledge, RAG & Foundry IQ',
+    hours: 10
+  });
+</script>
+</body>
+</html>

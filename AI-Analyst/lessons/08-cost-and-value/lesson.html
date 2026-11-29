@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en" data-lesson-id="08" data-lesson-hours="10">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 08 · Cost, Value &amp; Operating Model · From Opportunity to Pilot</title>
+<meta name="description" content="Build a cost-per-case model, a three-year TCO, a payback and sensitivity case, and an operating model for a Harborline AI pilot.">
+<link rel="icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body class="phase-3">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand__mark" aria-hidden="true">A</span>
+      <span>From Opportunity to Pilot</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="../../index.html#pathway">Pathway</a>
+      <a href="../../index.html#schedule">Schedule</a>
+      <a href="../../index.html#lessons">Modules</a>
+      <a href="../../index.html#setup">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="lesson-shell">
+
+  <header class="lesson-hero phase-3">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="../../index.html">Curriculum</a> <span>/</span>
+        <span>Phase 3 · Validate</span> <span>/</span>
+        <span>Module 08</span>
+      </div>
+      <div class="lesson-hero__meta">
+        <span class="phase-tag">Phase 3 · Validate</span>
+        <span class="pill">10 hours</span>
+        <span class="status-chip" data-lesson-chip>Not started</span>
+      </div>
+      <h1>Cost, Value &amp; Operating Model</h1>
+      <p class="lede">A license quote is not a business case. This module teaches you to price one unit of work, follow the benefit to a budget line, and name the person who runs the system after the pilot ends.</p>
+      <div class="lesson-hero__facts">
+        <div><span>Artifact</span><strong>Cost model + business case</strong></div>
+        <div><span>Case</span><strong>Harborline Logistics</strong></div>
+        <div><span>Decision</span><strong>Fund it, and on what conditions?</strong></div>
+        <div><span>Prerequisites</span><strong>Module 07 evaluation plan</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap lesson-layout">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#why">Why this module exists</a></li>
+        <li><a href="#model">The cost model</a></li>
+        <li><a href="#concepts">Key concepts</a></li>
+        <li><a href="#foundry">Where Foundry fits</a></li>
+        <li><a href="#check">Check your understanding</a></li>
+        <li><a href="#project">Project: cost model + business case</a></li>
+        <li><a href="#agent">Working with your AI analyst</a></li>
+        <li><a href="#ship">Ship it</a></li>
+        <li><a href="#reflect">Reflect &amp; defend</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ol>
+    </aside>
+
+    <article class="lesson-body">
+
+      <!-- ================================================================ -->
+      <section id="why">
+        <h2>Why this module exists</h2>
+        <p>In 2025, Harborline bought a driver-support chatbot as a tool, not as a business case. The chatbot answered 31% of policy questions incorrectly, cited no sources, and told at least one driver the wrong per-diem rate. Drivers abandoned it in six weeks. The subscription stayed on the invoice for a year.</p>
+        <p>The obvious lesson is that the model was not good enough. The expensive lesson is that nobody owned the cost. There was no cost per answered question, no line for the rework created by a wrong answer, no named operator, and no exit clause. The CFO could see the invoice but not the unit economics. When the pilot failed, no one had the authority or the trigger to stop paying. The 2026 customs RPA pilot repeated a smaller version: it reduced manual entry by 12%, then broke whenever a form changed. The pilot measured the entry reduction, not the cost of a form change.</p>
+        <p>This module gives you the decision Karen Liu, the CFO, will ask you to support: fund the opportunity, fund it with conditions, or decline. You will price one case, scale it to volume, separate hard benefits from soft ones, test half adoption, compare build, buy, and partner, and name the operating model. The default opportunity is <strong>O1, exception triage and response</strong>, the workflow you evaluated in Module 07.</p>
+        <p>In an AI-analyst internship, the business case often decides whether the work continues. If you cannot defend a cost per case or a payback range, someone else, usually the vendor, will write the number for you.</p>
+
+        <div class="callout callout--why">
+          <span class="callout__label">The one idea</span>
+          <p><strong>License price is not unit cost, and the benefit must follow the work.</strong> Cost per case includes model usage, retrieval, tools, human review, integration, run and support, rework, change, and exit, divided by volume. A benefit is real only when it changes a budget line or a named risk. If dispatch time falls but customer-service time rises by the same amount, the saving is fictional.</p>
+        </div>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What you will be able to do</span>
+          <p>After this module, you can build a cost model that survives a CFO review: a sourced baseline, a per-case cost stack, monthly and annual cost at volume, a three-year TCO, a benefits table that does not double count, a payback range, a sensitivity table, a build/buy/partner comparison, and an operating model with a named owner and an exit cost.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="model">
+        <h2>The cost model: follow one case all the way through</h2>
+
+        <h3>One case, every cost</h3>
+        <p>The mental model is one sentence: <strong>cost per case is every cost the case touches divided by the number of cases, and a benefit is real only when it changes a budget line or a named risk.</strong> The vendor quote is one line in that calculation, usually a small one. Start with the denominator: Harborline handles 1,200 exceptions a day on average and 1,800 at peak. Its cost per shipment is $142 and its operating margin is 6.1%, so small changes in labor, detention, and rework matter. Model pilot volume and scale volume separately, and staff for peak, because that is where overtime, rework, and SLA misses live.</p>
+
+        <div class="diagram" role="img" aria-label="The per-case cost stack: model and token usage, retrieval, tools, human review, integration and run, rework and change, and exit all contribute to cost per case.">
+          <div class="flow">
+            <div class="flow__node flow__node--model"><strong>Model &amp; tokens</strong><span>Prompt size, output length, retries, model tier.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--data"><strong>Retrieval</strong><span>Knowledge lookups, search calls, index refresh.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--tool"><strong>Tools</strong><span>TMS, CRM, mailbox, and telematics calls.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--tool"><strong>Human review</strong><span>Minutes to check, correct, and approve.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--data"><strong>Run, change &amp; exit</strong><span>Support, corrections, prompt changes, export, deletion.</span></div>
+          </div>
+        </div>
+
+        <p>In shorthand, cost per case = (model and tokens + retrieval + tools + human review + integration + run and support + rework + change + exit) ÷ cases. Split those lines into fixed, variable, and step costs. Fixed costs do not move with case volume: integration, security and legal review, evaluation setup, training design. Variable costs rise with each case: model and retrieval calls, tool calls, review minutes, rework. Step costs jump at a threshold, such as a second support person at peak. If a line has no owner, it will be unpaid or invisible until it becomes an incident.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Cost line</th><th>Type</th><th>Harborline example</th><th>Question to ask</th></tr></thead>
+            <tbody>
+              <tr><td>Model and token usage</td><td>Variable</td><td>One or more calls per exception, longer prompts at peak</td><td>What is the measured token profile per case, including retries?</td></tr>
+              <tr><td>Retrieval and knowledge</td><td>Variable plus fixed refresh</td><td>SOPs, customer tier, historical resolutions</td><td>How many lookups per case, and who keeps the index current?</td></tr>
+              <tr><td>Tool and API calls</td><td>Variable</td><td>TMS read, CRM read, mailbox read</td><td>What is rate-limited, and what happens when a system is down?</td></tr>
+              <tr><td>Human review</td><td>Variable per case</td><td>Dispatcher checks evidence, edits, sends</td><td>How many minutes per draft, and who pays for that time?</td></tr>
+              <tr><td>Integration and build</td><td>Fixed</td><td>Read-only TMS, mailbox, and CRM connections</td><td>Is this a one-time build or a permanent integration team?</td></tr>
+              <tr><td>Run and support</td><td>Fixed plus step</td><td>Named owner, 2 a.m. coverage, incident response</td><td>Who is on call, and what is the escalation path?</td></tr>
+              <tr><td>Rework and change</td><td>Variable plus fixed</td><td>Corrections, prompt changes, policy updates</td><td>What change volume do we expect, and who approves it?</td></tr>
+              <tr><td>Exit</td><td>One-time</td><td>Export, deletion, contract unwind</td><td>What does leaving cost, and how long does it take?</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>The baseline is a claim, not a fact</h3>
+        <p>Finance estimates the current cost per exception at $18 fully loaded. Karen does not fully trust it, and neither should you. It includes labor and overtime but may exclude rework and the customer-service calls that follow a bad update. If the pilot reduces dispatch time but moves the work to customer service, the benefit is a transfer, not a saving. Use the $18 as the finance estimate, then add the omitted lines: rework at the 22% rate, customer-service minutes per repeat call, and service credits from missed SLAs. Label each unsourced line <code>[assumption]</code> with a validation method.</p>
+
+        <h3>Hard, soft, and risk-avoided benefits</h3>
+        <p><strong>Hard benefits</strong> change a budget line: overtime removed, rework labor reduced, service credits avoided, headcount not added. <strong>Soft benefits</strong> are real but unbudgeted: time saved, faster response, better CSAT. <strong>Risk-avoided benefits</strong> are costs that might have happened: a penalty, a retention loss, an audit finding. Never count the same work twice. A 3-minute handle-time saving cannot also appear as reduced customer-service calls, and retained revenue cannot also appear as a dollar-valued CSAT gain. Start from the 4.1 CSAT baseline; if faster updates improve it, that is a soft benefit unless you can tie it to a retention budget line.</p>
+        <p>Convert time to money carefully. At 1,200 exceptions a day and a 12-minute average handle time, the queue consumes 240 dispatcher-hours a day. The O1 hypothesis, 12 to 9 minutes, would free 60 hours a day. That is a capacity change, not automatically a saving. It becomes a hard benefit only if the hours reduce overtime, avoid hiring, or are redeployed to work with measurable value. Otherwise, label it soft.</p>
+
+        <h3>Payback, sensitivity, and the assumption that flips the case</h3>
+        <p>Payback is one-time investment divided by monthly net benefit. Report base, downside, and upside. The downside is not a cosmetic haircut: it is half adoption, no handle-time improvement, rework unchanged, and unit cost at the top of its range. If the case only works at full adoption and perfect quality, it does not work. Sensitivity varies one input at a time — adoption, handle time, rework, unit cost, volume — and finds the threshold at which payback crosses Karen's nine-month expectation. “The case turns on adoption above 55% and a 3-minute reduction” is more useful than a single payback number.</p>
+
+        <h3>TCO, the operating model, and the build choice</h3>
+        <p>TCO is the one-time build plus three years of run, support, change, evaluation, and vendor management, plus exit. Include the people who review outputs and the owner who keeps quality from drifting. The operating model is part of the cost: business owner, technical owner, support path, change control for prompts and thresholds, evaluation cadence, vendor management. The 2025 chatbot had a license and a login but no owner; that is how a failed tool stays on the invoice for a year. Build the TCO, payback, and sensitivity before the one-page case; the case is a summary of the model, not a substitute for it.</p>
+        <p>Build, buy, and partner are strategic choices with different cost shapes. Compare them on time to value, control, unit cost at scale, support burden, differentiation, and exit. Harborline's CFO prefers predictable unit costs over seat licenses; the CIO prefers composition over a single platform. Your recommendation must respect both or explain why one should move.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">The per-seat trap</span>
+          <p><strong>A per-seat price that looks cheap in a 12-person pilot becomes a growth tax at 45 dispatchers.</strong> Model the price at pilot volume, national volume, and 1,800-exception peak days. Ask what happens when the vendor changes the tier, the seat definition, or the usage cap. A price that cannot be forecast is a risk, not a cost line.</p>
+        </div>
+
+        <h3>How to use it</h3>
+        <ol>
+          <li><strong>Set the denominator.</strong> Use pilot volume and scale volume; state operating days and peak assumptions.</li>
+          <li><strong>List every cost line.</strong> Mark fixed, variable, or step. Include review, integration, run, rework, change, and exit.</li>
+          <li><strong>Scale it.</strong> Compute monthly and annual cost at pilot and national volume.</li>
+          <li><strong>Classify benefits.</strong> Hard, soft, or risk-avoided; name the budget line or risk.</li>
+          <li><strong>Test payback.</strong> Base, half adoption, upside; then vary five inputs one at a time.</li>
+          <li><strong>Name the operating model and exit.</strong> Owner, support, change approval, and cost of leaving.</li>
+        </ol>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="concepts">
+        <h2>Key concepts</h2>
+        <dl class="concept-grid">
+          <div class="concept">
+            <dt>Cost per case</dt>
+            <dd>All costs attributable to one unit of work divided by the number of units. It is not the license price or the model call alone.</dd>
+          </div>
+          <div class="concept">
+            <dt>Fixed cost</dt>
+            <dd>A cost that does not move with case volume: integration, security review, training design, evaluation setup. It must be amortized, not ignored. A one-time cost is not free.</dd>
+          </div>
+          <div class="concept">
+            <dt>Variable cost</dt>
+            <dd>A cost that rises with each case: model tokens, retrieval, tool calls, review minutes, rework. It is where volume risk hides, and it is not a flat subscription.</dd>
+          </div>
+          <div class="concept">
+            <dt>Total cost of ownership</dt>
+            <dd>Build, integrate, run, support, change, evaluate, and exit over the full life of the system. It is not the pilot budget; the pilot is a fraction of it.</dd>
+          </div>
+          <div class="concept">
+            <dt>Hard benefit</dt>
+            <dd>A benefit that changes a budget line: overtime removed, rework reduced, service credits avoided, headcount not added. It survives an audit and is not a projection.</dd>
+          </div>
+          <div class="concept">
+            <dt>Soft benefit</dt>
+            <dd>A real but unbudgeted improvement: time saved, faster response, higher CSAT. It informs the decision but does not pay the invoice.</dd>
+          </div>
+          <div class="concept">
+            <dt>Risk-avoided benefit</dt>
+            <dd>A cost that might have occurred and now does not: a penalty, a retention loss, an audit finding. It needs a probability and an owner, not just a scary number.</dd>
+          </div>
+          <div class="concept">
+            <dt>Payback</dt>
+            <dd>The time for net benefits to cover the investment. A single payback number is marketing; a base, downside, and upside range is analysis.</dd>
+          </div>
+          <div class="concept">
+            <dt>Sensitivity analysis</dt>
+            <dd>Testing how the decision changes when one assumption moves. It identifies the assumption that flips the case; it is not a forecast.</dd>
+          </div>
+          <div class="concept">
+            <dt>Operating model</dt>
+            <dd>The owner, support path, change control, evaluation cadence, and vendor management that keep the system working. It is a cost line, not an afterthought.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="foundry">
+        <h2>Where this fits in Microsoft Foundry</h2>
+        <p>Microsoft Foundry is a platform for composing AI applications from models, agents, tools, and knowledge, with evaluation, observability, and governance around them. It does not produce a cost model for you, and it cannot make a business case true. It can give your engineer the measurements the model needs: what was called, how often, how long it took, and what usage it consumed.</p>
+        <p>The <a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">Foundry overview</a> describes the capabilities. Use this mapping to turn a cost question into a question an engineer can answer with evidence.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Business question</th><th>Foundry capability to discuss</th><th>Question to ask an engineer</th></tr></thead>
+            <tbody>
+              <tr><td>What drives cost per case?</td><td>Foundry Models and deployment choices; usage and tracing data</td><td>What is the measured token and call profile per exception, including retries and peak prompts?</td></tr>
+              <tr><td>Does retrieval add cost or latency?</td><td>Foundry IQ knowledge bases and agentic retrieval</td><td>How many retrieval calls happen per case, and what is the latency when the index is cold?</td></tr>
+              <tr><td>Do tool calls change unit cost?</td><td>Foundry Agent Service; Toolbox and MCP connections</td><td>Which calls are rate-limited or billable, and what happens when a tool times out?</td></tr>
+              <tr><td>Can we compare quality and cost?</td><td>Foundry Evaluations against a test set</td><td>Can we run the same evaluation across model variants and see quality, latency, and usage together?</td></tr>
+              <tr><td>Can we see usage after launch?</td><td>Foundry Observability: traces and monitoring</td><td>Can usage be broken down by case type and exported into our FinOps process?</td></tr>
+              <tr><td>Who can operate and change it?</td><td>RBAC and the control plane</td><td>Which role can change a prompt, model, or threshold, and is that change logged and reviewed?</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--foundry">
+          <span class="callout__label">The Foundry pathway, from the analyst's seat</span>
+          <p><strong>You compose and question; you do not build.</strong> You will not provision a Foundry resource, deploy a model, or quote a price in this curriculum. You will ask what the platform can measure, what the engineer must test, and which costs are fixed, variable, or unknown. Until a measurement exists, use an <code>[assumption]</code> range with a validation method. The platform can produce evidence; it cannot guarantee a payback.</p>
+        </div>
+
+        <p>Read the <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">product and capability map</a> with a cost lens. Most of the platform is about operating the loop: identity, evaluation, tracing, policy, and monitoring. Those are exactly the cost lines a vendor quote tends to omit.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="check">
+        <h2>Check your understanding</h2>
+        <p>Answer these before you build the model. If you cannot answer one, reread the section rather than asking an agent for the answer.</p>
+        <div class="quiz">
+          <details>
+            <summary>1. Why is a license price not a unit cost?</summary>
+            <p>A license is one input. Cost per case also includes model usage, retrieval, tools, human review, integration, run and support, rework, change, and exit, divided by volume. A quote that omits review or integration can make an expensive workflow look cheap.</p>
+          </details>
+          <details>
+            <summary>2. Which O1 costs are fixed, and which are variable?</summary>
+            <p>Fixed: integration build, security and legal review, evaluation setup, training design, support ownership. Variable: model and retrieval calls, tool calls, dispatcher review minutes, rework. Support becomes a step cost when volume requires another person.</p>
+          </details>
+          <details>
+            <summary>3. What does “the benefit must follow the work” mean?</summary>
+            <p>If a task disappears from dispatch but reappears in customer service, the organization has not saved the time; it has moved it. A benefit counts only when the work stops, the budget line falls, or a named risk is reduced. Otherwise, label it soft.</p>
+          </details>
+          <details>
+            <summary>4. Why is half-adoption sensitivity more useful than a single payback number?</summary>
+            <p>It tests the case against a plausible failure: dispatchers do not use the tool enough to produce the benefit. If payback only works at full adoption, the case is fragile. The sensitivity shows the adoption threshold the pilot must prove.</p>
+          </details>
+          <details>
+            <summary>5. Why did the 2025 chatbot stay on the invoice for a year?</summary>
+            <p>It had no named owner, no run plan, no evaluation cadence, and no exit trigger. The organization could see the subscription but not the cost per answer or the cost of being wrong. A license without an operating model is a recurring charge with no decision attached.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="project">
+        <h2>Project: cost model + business case</h2>
+
+        <h3>Scenario</h3>
+        <p>Karen Liu has your Module 07 evaluation plan. She knows what you intend to measure and how you intend to test it. Now she wants the money question answered before she funds a 12-week, single-region pilot: what does one exception cost to handle with the tool, what does the pilot cost, what is the benefit, when does it pay back, what happens at half adoption, and who operates it afterward.</p>
+        <p>You will build a cost model and a one-page business case for your chosen opportunity. The default is <strong>O1</strong> in the Pacific Northwest with 12 dispatchers. You do not have a signed vendor quote and must not invent one. Build from the case pack, use <code>[assumption]</code> ranges for anything you cannot source, and give each range a validation method.</p>
+
+        <h3>What you will produce</h3>
+        <p>A cost model plus business case, with a source log and an assumption log. The artifact lives in <code>project/cost-model.md</code>. Start from <a href="project/TEMPLATE.md"><code>project/TEMPLATE.md</code></a> and check your work against <a href="project/RUBRIC.md"><code>project/RUBRIC.md</code></a>.</p>
+
+        <pre><code>project/
+├── README.md
+├── cost-model.md       # the artifact
+├── sources.md          # every number traced to a case source
+└── assumptions.md      # every range, with a validation method</code></pre>
+
+        <h3>Requirements</h3>
+        <div class="req">
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A sourced volume and baseline.</strong><p>Use 1,200 exceptions a day, 1,800 at peak, 22% rework, the $18 finance estimate, 12-minute average handle time, 47-minute median first update, and the 30-minute Tier 1 SLA. Separate pilot volume from scale volume.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A complete per-case cost stack.</strong><p>Model and tokens, retrieval, tools, human review, integration, run and support, rework, change, and exit. Mark each fixed, variable, or step. Source it or label it <code>[assumption]</code>.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Monthly, annual, and three-year cost.</strong><p>Show both volumes, including peak staffing, then a TCO with run, support, change, evaluation, and exit. The pilot budget alone is not a TCO.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Hard, soft, and risk-avoided benefits.</strong><p>One bucket per benefit, a named budget line or risk, and no double counting. If dispatch time falls but customer-service time rises, show the transfer.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Payback and sensitivity.</strong><p>Base, downside at half adoption, and upside. Vary adoption, handle time, rework, unit cost, and volume. Name the assumption that flips the recommendation.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Build/buy/partner, operating model, and exit.</strong><p>Compare the three on control, unit cost at scale, support, and exit. Name business owner, technical owner, support path, change control, evaluation cadence, and exit cost.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>A benefit realization plan.</strong><p>For each hard benefit, name the budget line, the person who controls it, and the date it should appear. A benefit with no budget line is a soft benefit wearing a suit.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>A process-change-only comparison.</strong><p>Price a prioritized queue, a standard template, or a rule change. If the simpler intervention captures most of the benefit at a fraction of the cost, say so.</p></div>
+          </div>
+        </div>
+
+        <h3>Milestones</h3>
+        <ul class="timeline">
+          <li><span class="timeline__time">1:00</span><strong>Read and baseline.</strong> Read the Module 07 plan, process notes, and CFO interview. Write pilot volume, scale volume, and the cost-per-exception range.</li>
+          <li><span class="timeline__time">1:15</span><strong>Build the cost stack.</strong> List every cost line and mark fixed, variable, or step. Add a source or assumption.</li>
+          <li><span class="timeline__time">1:00</span><strong>Scale it.</strong> Compute monthly and annual cost at pilot and national volume, including peak staffing.</li>
+          <li><span class="timeline__time">1:00</span><strong>Build the TCO.</strong> Add three years of run, support, change, evaluation, and exit. Find costs with no owner.</li>
+          <li><span class="timeline__time">1:15</span><strong>Classify benefits.</strong> Separate hard, soft, and risk-avoided. Map each hard benefit to a budget line and remove double counting.</li>
+          <li><span class="timeline__time">1:15</span><strong>Payback and sensitivity.</strong> Compute base, half-adoption downside, and upside. Vary five inputs and find the flip point.</li>
+          <li><span class="timeline__time">1:00</span><strong>Options and operating model.</strong> Compare build, buy, and partner; name owners, support, change control, evaluation, and exit.</li>
+          <li><span class="timeline__time">1:00</span><strong>Draft the one-page case.</strong> Put the decision, cost per case, benefit, payback range, top assumptions, risk, and ask on one page.</li>
+          <li><span class="timeline__time">1:15</span><strong>Challenge and package.</strong> Run the CFO review, fix the weakest assumption, complete the logs, and update the README.</li>
+        </ul>
+
+        <h3>Acceptance criteria</h3>
+        <ul class="checklist">
+          <li>The first page states the decision, per-case cost, payback range, and recommendation.</li>
+          <li>At least six baseline numbers are sourced; every other number is <code>[assumption]</code> with a validation method.</li>
+          <li>The cost stack includes human review, integration, run, rework, change, and exit, not only the license.</li>
+          <li>Monthly and annual costs appear at pilot and scale volume, including peak staffing.</li>
+          <li>The three-year TCO includes run, support, change, evaluation, and exit.</li>
+          <li>Benefits are separated into three buckets, with no double counting and a budget line for each hard benefit.</li>
+          <li>Payback is base, downside at half adoption, and upside, with the assumption that flips the case.</li>
+          <li>The operating model names a business owner, technical owner, support path, change process, and exit cost.</li>
+        </ul>
+
+        <h3>Proof it works</h3>
+        <p>This excerpt uses the illustrative cost set from the case pack's <a href="../../case-pack/example-evidence.md">example evidence</a>. It is a sample assumption set, not a vendor quote:</p>
+        <div class="callout callout--tip">
+          <span class="callout__label">Example opening</span>
+          <p><strong>Decision requested:</strong> Fund a 12-week Pacific Northwest pilot for exception triage, capped at $93K <code>[assumption: illustrative case-pack cost set]</code>. <strong>Volume:</strong> 1,200 exceptions a day at 250 operating days <code>[assumption: validate against the TMS calendar]</code> equals 300,000 cases a year. <strong>Unit cost:</strong> $174K annual run <code>[assumption: illustrative]</code> divided by 300,000 cases is $0.58 per case in platform, support, and review before dispatcher time; the full cost per case must be compared with the $18 baseline. <strong>Benefit:</strong> a 3-minute handle-time reduction frees 60 dispatcher-hours a day, but it is hard only if those hours reduce overtime or avoid hiring. <strong>Payback:</strong> base 8 months, 14 months at half adoption <code>[assumption: illustrative]</code>. <strong>Recommendation:</strong> fund with a named process owner, a 55% adoption threshold, and a rework guardrail at 24% (two-point tolerance over the 22% baseline).</p>
+        </div>
+        <p>Notice what the excerpt does not do: it does not present the license as the cost, compare a partial tool cost with the full $18 baseline, or hide the adoption assumption.</p>
+
+        <h3>If you get stuck</h3>
+        <ul>
+          <li><strong>No vendor price.</strong> Build ranges. Price what you control, label the vendor line <code>[assumption]</code>, and show the price at which the case stops working.</li>
+          <li><strong>The benefit will not show in a budget.</strong> It is soft. Keep it, label it, and do not use it to pay back the pilot.</li>
+          <li><strong>The operating model has no name.</strong> Assign the role, then ask the sponsor to confirm the person before funding.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="agent">
+        <h2>Working with your AI analyst</h2>
+        <p>You will use an AI assistant as an analyst's apprentice: to extract cost facts, challenge assumptions, build the model, and review the case as a CFO. You are responsible for the judgment. Every prompt has a source boundary, a no-invention rule, and a verification step because a fabricated cost line is worse than a missing one.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Before you prompt</span>
+          <p><strong>Give the assistant the case pack and your draft, not a vague request.</strong> Tell it which files are in scope, that it may not add numbers, and that every missing value must be labeled <code>[assumption]</code>. Do not paste real customer, driver, or vendor data into any tool.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Frame</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Act as Karen Liu, CFO of Harborline Logistics. I am deciding whether to recommend funding a 12-week exception-triage pilot. Using only the attached cost-model draft and the case pack, ask me five questions that test the funding decision. Cover baseline, cost per case, payback, half adoption, hidden run costs, and exit cost. Do not propose a model, vendor, or technology. For each question, tell me what answer would make you decline. Do not invent data; label any missing value [assumption].</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It puts the learner in front of the actual funding gate and forces the case to answer the six questions Karen already asks in the case pack.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each question maps to a section of your artifact. If a question has no answer, it is an evidence gap or a missing cost line.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Research</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Using only company-brief.md, process-notes.md, interview-transcripts.md, and example-evidence.md, build a cost and volume evidence table for Harborline exception triage. Columns: claim, exact source file and section, type (fact, estimate, opinion), confidence, and what would verify it. Include at least three contradictions or gaps, including what the $18 cost per exception may exclude. Produce a source log that traces every row. Do not add any number that is not in the files; label any missing value [assumption] with a validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It separates facts from estimates, surfaces the $18 caveat, and requires a traceable source log instead of a plausible summary.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Pick five rows at random and open the cited file. If a row cannot be traced, delete it or relabel it as an assumption.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Challenge</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Argue against my current recommendation to fund the exception-triage pilot. Make the strongest case that the benefit is soft, double-counted, or too small to matter, that human review and rework erase the savings, and that run or exit costs are understated. Use only the attached cost model and case pack. For each counterargument, name the assumption that would have to be true, the evidence you would accept, and the threshold that would make you say no. Do not invent numbers; label missing values [assumption] with a validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It steel-mans the opposite of your recommendation and turns each objection into a testable threshold rather than a generic worry.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> At least two counterarguments should require a change to the model. If every objection is easy to dismiss, the prompt was too gentle.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Draft</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Draft a one-page business case for the exception-triage pilot using this structure: decision and ask; baseline and volume; cost per case; monthly and annual cost; three-year TCO; hard, soft, and risk-avoided benefits; payback base, downside, and upside; top three assumptions; operating model; exit cost; recommendation with conditions. Use only the attached cost model and case pack. Every number must carry a source tag or an [assumption] label with a validation method. Do not invent data, name a vendor, or invent a price. After the draft, list the five sentences you are least confident in.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> The fixed structure matches Karen's one-page request, and the confidence list turns the draft into a review queue.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Trace every number to the cost model or the case pack. If a sentence cannot be traced, cut it or label it as an assumption.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Model</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Build a cost-per-case and sensitivity model for the exception-triage pilot using only the attached cost model. Show fixed, variable, and step costs; monthly and annual cost at pilot and scale volume; and payback at base, half adoption, and upside. Then vary adoption, average handle time, rework, unit cost, and volume one at a time. For each scenario, show which assumption flips the recommendation and what evidence would validate it. Do not invent data; label every assumed value [assumption] and cite the source for every fact.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It makes the model's logic explicit and tests robustness one variable at a time, exactly how a CFO finds the weak point.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Recompute one scenario by hand. If the flip point does not match, the model has an arithmetic or assumption error.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Review this business case as Karen Liu. She has seen three AI business cases this year and two relied on soft benefits. Argue against funding it, then decide: accept, accept with conditions, or reject. Identify the weakest assumption, any double-counted benefit, any missing run cost, any per-seat growth risk, the exit cost, and the one number you would test first. Return five fixes ordered by impact. Do not rewrite the case for me. Do not invent data; label missing values [assumption].</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It combines a specific stakeholder's history with a forced accept/conditional/reject decision, so the critique ends in a funding judgment.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each critique points to a line or table in the artifact. If it does not, it is generic feedback.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="ship">
+        <h2>Ship it</h2>
+        <ul class="checklist">
+          <li><code>project/cost-model.md</code> opens with the decision, cost per case, payback range, and recommendation.</li>
+          <li>The volume and baseline use the case pack, and the $18 estimate is shown with what it may exclude.</li>
+          <li>The cost stack includes model, retrieval, tools, human review, integration, run, rework, change, and exit.</li>
+          <li>Monthly, annual, and three-year costs appear at pilot and scale volume, including peak staffing.</li>
+          <li>Benefits are separated into hard, soft, and risk-avoided, each hard benefit has a budget line, and nothing is counted twice.</li>
+          <li>Payback is base, downside at half adoption, and upside, with a sensitivity table and the flip assumption.</li>
+          <li>The build/buy/partner comparison and operating model name the owner, support path, change control, evaluation cadence, and exit cost.</li>
+          <li>The source and assumption logs are complete, and no vendor or Foundry price is presented as fact.</li>
+        </ul>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What good looks like</span>
+          <p><strong>One page a CFO can audit.</strong> The decision and the number are visible in the first paragraph. The cost per case includes the work around the model. The benefit follows the work to a budget line or is honestly labeled soft. The payback has a downside. The operating model has a name. The exit cost is not a surprise.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="reflect">
+        <h2>Reflect &amp; defend</h2>
+        <h3>Questions a stakeholder will ask</h3>
+        <ol>
+          <li>What is the cost per case, and what is included and excluded?</li>
+          <li>Which benefits are hard, which are soft, and which budget line changes?</li>
+          <li>What is payback at the base case, and what happens at half adoption?</li>
+          <li>Which assumption, if wrong, kills the case?</li>
+          <li>What are the hidden run costs, and who owns them after the pilot?</li>
+          <li>Why build, buy, or partner rather than the other two?</li>
+          <li>What does it cost to exit if we stop?</li>
+        </ol>
+
+        <h3>Your 90-second readout</h3>
+        <p>Record yourself or present to a friend. Cover the decision, per-case cost, one hard benefit, one soft benefit, the payback range, the assumption that flips the case, and the operating owner. Practice saying “I recommend funding this pilot, conditional on…” and then name the condition and the kill date.</p>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Interview connection</span>
+          <p><strong>“Walk me through a business case you built” is a test of unit economics, not finance trivia.</strong> The strongest answer names the denominator, the cost lines everyone forgot, the benefit that turned out to be a transfer, and the assumption that decided the case. Keep this model; it shows you can talk to a CFO without hiding behind a vendor deck.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="resources">
+        <h2>Resources</h2>
+        <ul class="resource-list">
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">What is Microsoft Foundry?</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">Foundry product and capability map</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/">Azure Well-Architected Framework: cost optimization</a><span>Microsoft Learn · 20 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/cloud-computing/finops/">FinOps overview</a><span>Microsoft Learn · 15 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai/">AI adoption framework</a><span>Microsoft Learn · 20 min</span></li>
+          <li><a href="../../case-pack/example-evidence.md">Example evidence: cost model and executive summary</a><span>Local · 15 min</span></li>
+          <li><a href="../../case-pack/process-notes.md">Harborline process notes: volumes and baseline</a><span>Local · 15 min</span></li>
+        </ul>
+      </section>
+
+      <div data-status-mount></div>
+
+      <nav class="lesson-nav" aria-label="Module navigation">
+        <a class="lesson-nav__link" href="../../index.html">
+          <span>Back to</span>
+          <strong>Curriculum overview</strong>
+        </a>
+        <a class="lesson-nav__link lesson-nav__link--next" href="../09-risk-and-governance/lesson.html">
+          <span>Next module</span>
+          <strong>09 · Risk, Governance &amp; Responsible AI</strong>
+        </a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <span>From Opportunity to Pilot · Module 08 of 13</span>
+    <span><a href="../../index.html">Curriculum home</a> · <a href="../../index.html#progress">Progress</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/progress.js"></script>
+<script>
+  AnalystProgress.mountLesson({
+    id: '08',
+    title: 'Cost, Value & Operating Model',
+    hours: 10
+  });
+</script>
+</body>
+</html>

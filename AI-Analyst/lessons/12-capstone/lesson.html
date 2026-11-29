@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en" data-lesson-id="12" data-lesson-hours="10">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 12 · Capstone: The Investment Committee · From Opportunity to Pilot</title>
+<meta name="description" content="Integrate the Harborline artifacts into one pilot-ready funding package and defend it before an investment committee: evidence chain, pilot charter, evaluation, cost, risk, human role, kill criteria, and a 15-minute pitch with 10 minutes of Q&amp;A.">
+<link rel="icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body class="phase-4">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand__mark" aria-hidden="true">A</span>
+      <span>From Opportunity to Pilot</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="../../index.html#pathway">Pathway</a>
+      <a href="../../index.html#schedule">Schedule</a>
+      <a href="../../index.html#lessons">Modules</a>
+      <a href="../../index.html#setup">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="lesson-shell">
+
+  <header class="lesson-hero phase-4">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="../../index.html">Curriculum</a> <span>/</span>
+        <span>Phase 4 · Pitch</span> <span>/</span>
+        <span>Module 12</span>
+      </div>
+      <div class="lesson-hero__meta">
+        <span class="phase-tag">Phase 4 · Pitch</span>
+        <span class="pill">10 hours</span>
+        <span class="status-chip" data-lesson-chip>Not started</span>
+      </div>
+      <h1>Capstone: The Investment Committee</h1>
+      <p class="lede">The committee does not want a summary of eleven modules. It wants a bet it can approve, bound, and stop. This capstone turns your artifacts into one coherent funding package and rehearses the fifteen-minute pitch and ten-minute defense that decide whether the pilot happens.</p>
+      <div class="lesson-hero__facts">
+        <div><span>Artifact</span><strong>Pilot-ready capstone package + defense</strong></div>
+        <div><span>Case</span><strong>Harborline Logistics</strong></div>
+        <div><span>Decision</span><strong>Would we fund this pilot, under what conditions, and what would stop it?</strong></div>
+        <div><span>Prerequisites</span><strong>Modules 01-11 artifacts</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap lesson-layout">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#why">Why this module exists</a></li>
+        <li><a href="#model">The funding decision model</a></li>
+        <li><a href="#concepts">Key concepts</a></li>
+        <li><a href="#foundry">Where Foundry fits</a></li>
+        <li><a href="#check">Check your understanding</a></li>
+        <li><a href="#project">Project: capstone package</a></li>
+        <li><a href="#agent">Working with your AI analyst</a></li>
+        <li><a href="#ship">Ship it</a></li>
+        <li><a href="#reflect">Reflect &amp; defend</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ol>
+    </aside>
+
+    <article class="lesson-body">
+
+      <!-- ================================================================ -->
+      <section id="why">
+        <h2>Why this module exists</h2>
+        <p>At the November investment committee, the exception-triage team brought a stack of documents and no decision. The evaluation plan described a 12-dispatcher pilot; the cost model priced the full 1,200-exception daily volume; the risk register named a compliance owner who had never seen it; the handoff pack had no exit path. The memo asked the committee to approve a number the cost table did not support.</p>
+        <p>Karen Liu spent the opening minutes reconciling the documents. Priya asked who owned the audit trail and got two different answers. Sam asked what happened at pilot exit and got a slide about scale. Elena finally said, “You have given me answers and no question.” The committee deferred, the Q4 window closed, and the team spent the next month rebuilding documents instead of running a pilot.</p>
+        <p>The failure was not a missing analysis. Every module had done its job. The failure was integration: the artifacts did not agree, the weakest assumption was never named, and no one had rehearsed the decision under challenge. A capstone is the test of whether you can make eleven artifacts behave like one case.</p>
+
+        <div class="callout callout--why">
+          <span class="callout__label">The one idea</span>
+          <p><strong>A funding decision is a bet with a stop condition, not a summary of work.</strong> The committee needs one evidence chain from problem to decision, one ask, one set of conditions, and one answer to “what would make us stop?” If the package cannot survive that question, it is not ready for money.</p>
+        </div>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What you will be able to do</span>
+          <p>After this module, you can assemble a pilot-ready package for one opportunity, trace every claim to its source, name the weakest assumption, pre-commit go/no-go and kill criteria, deliver a 15-minute funding pitch, and defend it for 10 minutes of hostile questions from the CFO, COO, compliance, and IT. In an internship, that is the difference between producing analysis and being trusted with a decision.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="model">
+        <h2>The funding decision model: one chain, one ask, one stop condition</h2>
+
+        <blockquote>A funding decision is a bet with a stop condition: the committee is not buying your analysis, it is buying a bounded experiment with a named owner and a date.</blockquote>
+
+        <p>The capstone integrates the evidence chain you have built across the curriculum. Each link answers one question, and each link must agree with the others on scope, population, and time window. When the evaluation plan says 12 dispatchers but the cost model says 1,200 exceptions a day, the chain is broken even if both numbers are individually correct.</p>
+
+        <div class="diagram" role="img" aria-label="The capstone evidence chain: problem, baseline, data, pattern, blueprint, evaluation, cost, risk, handoff, decision">
+          <div class="flow">
+            <div class="flow__node flow__node--start"><strong>Problem</strong><span>Whose decision, how often, why now?</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--data"><strong>Baseline</strong><span>47 minutes, 22% rework, 40% proactive.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>Data</strong><span>D1, D2, D5; read-only; PII.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--model"><strong>Pattern</strong><span>Classify, draft, human sends.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>Blueprint</strong><span>Trigger to outcome; one screen.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--tool"><strong>Evaluation</strong><span>Primary metric, guardrails, test set.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>Cost</strong><span>Per exception, pilot, payback.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>Risk</strong><span>Owner, control, residual.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>Handoff</strong><span>Owner, support, exit.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--end"><strong>Decision</strong><span>Fund, fund with conditions, or stop.</span></div>
+          </div>
+        </div>
+
+        <h3>One chain, not eleven documents</h3>
+        <p>Every link in the chain has a source artifact and a one-line claim. The problem statement comes from Module 01 or 02. The baseline comes from the process notes. The data readiness comes from Module 03. The pattern and blueprint come from Modules 05 and 06. The evaluation comes from Module 07. The cost comes from Module 08. The risk comes from Module 09. The handoff comes from Module 10. The communication comes from Module 11. The capstone adds the only thing none of them can add alone: a decision.</p>
+        <p>The test is consistency. The pilot population in the charter must match the evaluation sample. The volume in the cost model must match the pilot scope, not the national volume. The risk owners must be the people who will actually carry the pager. The handoff owner must be named in the change plan. If two sections disagree, the committee will find it, and the meeting will become a reconciliation exercise.</p>
+
+        <h3>The committee has four vetoes</h3>
+        <p>Harborline's investment committee is not a single audience. Each member can stop the pilot for a different reason, and each wants a different piece of evidence. Your package has to earn a yes from all four, plus the customer and frontline voices in the room.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Member</th><th>Veto</th><th>The question they will ask</th><th>Section that answers it</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Karen Liu, CFO</strong></td><td>Funding</td><td>What does one exception cost, what is payback at half adoption, and which assumption flips the case?</td><td>Cost and benefit, sensitivity, weakest assumption</td></tr>
+              <tr><td><strong>Elena Ruiz, COO</strong></td><td>Operating scope and rollout</td><td>Which region, which dispatchers, what happens when the model is wrong, and when do we kill it?</td><td>Pilot charter, human role, kill criteria</td></tr>
+              <tr><td><strong>Priya Nair, Compliance</strong></td><td>Data and legal</td><td>Who approves the output, where is the audit trail, and what does the regulator see?</td><td>Human role, data flow, risk controls</td></tr>
+              <tr><td><strong>Sam Patel, CIO</strong></td><td>Technical</td><td>What is the system of record, what identity does it use, and how do we exit?</td><td>One-page architecture, handoff, exit plan</td></tr>
+              <tr><td><strong>Marcus Chen, Customer Service</strong></td><td>Customer trust</td><td>Does this reduce repeat calls or move them, and who owns the customer conversation?</td><td>Evaluation, failure story, escalation path</td></tr>
+              <tr><td><strong>Tasha Brooks, Dispatch</strong></td><td>Adoption</td><td>How many clicks, can I see why, and can I override it?</td><td>Workflow, change plan, override and audit</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>A bet needs a stop condition</h3>
+        <p>Three devices turn a proposal into a bet. <strong>Conditions precedent</strong> are what must be true before the pilot starts: read-only TMS access approved, a data processing agreement signed, the pilot cohort trained, a named process owner. If a condition is not met, the pilot does not start; it does not start late with a workaround.</p>
+        <p><strong>Go/no-go criteria</strong> are the thresholds reviewed at each gate. For O1, the primary metric is the proactive update rate, moving from about 40% to a target of 80%. Guardrails are rework (baseline 22%; threshold 24%), CSAT (4.1), and handle time (12 minutes). A pilot that hits the primary metric while breaching a guardrail has not succeeded; it has moved the cost.</p>
+        <p><strong>Kill criteria</strong> are the conditions that stop the pilot before the end date. They must be measurable, pre-agreed, and owned. “If it doesn't work” is not a kill criterion. “If proactive updates are below 55% at week 6, or rework exceeds 26% for two consecutive weeks, stop” is a decision rule <code>[assumption: thresholds to confirm with Karen and Elena before the pilot]</code>.</p>
+        <p>The <strong>weakest assumption</strong> is the one that deserves the most attention. For most AI pilots it is not model accuracy; it is adoption. If only four of twelve dispatchers use the tool, the pilot cannot answer the business question, and the cost per exception never materializes. Name the weakest assumption, say how the pilot tests it early, and say what you will do if it fails.</p>
+
+        <h3>The pitch is a decision rehearsal</h3>
+        <p>Fifteen minutes is enough to make the case if you lead with the decision. Spend two minutes on the decision and ask, five on the evidence chain and the pilot design, three on cost and risk, two on the failure story and the control, and three on the conditions and the stop rule. The ten-minute Q&amp;A is not a formality; it is where the committee tests whether you understand your own case. A pitch that only survives the scripted slides is a term paper with a timer.</p>
+        <p>Include a failure story. Not a hypothetical disclaimer, but a specific case where the model is wrong and the system catches it: the carrier email says the trailer is down, the TMS says on time, the draft cites the conflict, the dispatcher refuses to promise an ETA, and the override is logged. That story does more for the funding decision than a benchmark, because it shows the committee what happens after they say yes.</p>
+
+        <h3>How to use this model</h3>
+        <ol>
+          <li><strong>Lay out the chain.</strong> Put each link on one page with its claim, source, and owning artifact. Mark every place where two links disagree on population, scope, or time window.</li>
+          <li><strong>Write the decision and the ask.</strong> One sentence each. Name the amount, the scope, the owner, and the date. If the ask is “support the pilot,” rewrite it.</li>
+          <li><strong>Name the weakest assumption.</strong> Write the one assumption that, if wrong, makes the case fail. Then write the earliest, cheapest test of it.</li>
+          <li><strong>Pre-commit the conditions and the stop rule.</strong> Conditions precedent, gate metrics, kill criteria, and the person who declares the stop.</li>
+          <li><strong>Build the Q&amp;A bank before the pitch.</strong> Fifteen questions, at least five hostile, each with a short answer and the artifact that supports it.</li>
+          <li><strong>Rehearse the 15 and the 10.</strong> Present to a partner who plays the committee. Cut every slide that does not help a member decide.</li>
+          <li><strong>Red-team the package.</strong> Ask an AI analyst or a peer to find the broken link, the unsourced number, the risk without an owner, and the kill criterion that cannot be measured. Fix those before the real room.</li>
+        </ol>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">The summary trap</span>
+          <p><strong>A capstone that summarizes Modules 01-11 has failed.</strong> The committee can read the artifacts. What it cannot do is make a decision from four documents that disagree. Your job is to resolve the disagreements, choose the scope, name the assumption, and put a decision in front of the room.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="concepts">
+        <h2>Key concepts</h2>
+        <dl class="concept-grid">
+          <div class="concept">
+            <dt>Evidence chain</dt>
+            <dd>The linked argument from problem to baseline, data, pattern, blueprint, evaluation, cost, risk, handoff, and decision. It is not a folder of artifacts; it is one argument whose parts agree.</dd>
+          </div>
+          <div class="concept">
+            <dt>Funding decision</dt>
+            <dd>A choice to commit money, people, and operating attention to a bounded experiment. It is not an endorsement of a technology or a reward for completed analysis.</dd>
+          </div>
+          <div class="concept">
+            <dt>Conditions precedent</dt>
+            <dd>What must be true before the pilot starts: access, legal review, training, a named owner. They are not risks to monitor; they are gates that block the start.</dd>
+          </div>
+          <div class="concept">
+            <dt>Go/no-go criteria</dt>
+            <dd>Pre-agreed thresholds reviewed at a gate that determine whether the pilot continues, changes, or stops. They are not a narrative judgment after the fact.</dd>
+          </div>
+          <div class="concept">
+            <dt>Kill criteria</dt>
+            <dd>The measurable conditions that stop the pilot before its end date. They protect the organization from sunk cost and the analyst from defending a bad idea. They are not a request for more time.</dd>
+          </div>
+          <div class="concept">
+            <dt>Weakest assumption</dt>
+            <dd>The belief that, if wrong, makes the case fail. It is usually adoption, data access, or the baseline, not model accuracy, and it is not the assumption you find most interesting.</dd>
+          </div>
+          <div class="concept">
+            <dt>What would change my mind</dt>
+            <dd>A written list of evidence that would flip the recommendation. It is a sign of intellectual honesty, not indecision.</dd>
+          </div>
+          <div class="concept">
+            <dt>Pilot charter</dt>
+            <dd>The scope contract: users, region, duration, sample, roles, data access, success metrics, guardrails, and stop rule. It is not a project plan.</dd>
+          </div>
+          <div class="concept">
+            <dt>Decision rehearsal</dt>
+            <dd>A timed pitch and hostile Q&amp;A that tests whether the case survives the room. It is not a presentation rehearsal for slide transitions.</dd>
+          </div>
+          <div class="concept">
+            <dt>Integrated package</dt>
+            <dd>One set of documents that agree on scope, numbers, owners, and dates. It is not a bundle of prior deliverables with a new cover page.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="foundry">
+        <h2>Where this fits in Microsoft Foundry</h2>
+        <p>Microsoft Foundry is the platform layer that may host the pilot: models, agents, tools, knowledge, evaluation, observability, and governance. The committee does not fund Foundry. It funds a bounded test, and Foundry is one way to compose the evidence and controls that test requires. The <a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">Foundry overview</a> and the <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">capability map</a> are the references for what the platform can and cannot produce.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Evidence the committee wants</th><th>Foundry capability that may produce it</th><th>Question to ask an engineer</th></tr></thead>
+            <tbody>
+              <tr><td>“Show me the pilot can be evaluated against a baseline.”</td><td>Foundry Evaluations: test sets, quality and groundedness metrics</td><td>What is the test set, what is the pass threshold, and can we see the failed cases?</td></tr>
+              <tr><td>“Trace a wrong output to its source.”</td><td>Foundry Observability: traces across model calls, retrieval, and tools</td><td>Does the trace include the cited source, the model version, and the approval step?</td></tr>
+              <tr><td>“Show me the human gate cannot be bypassed.”</td><td>Agent Service with a draft-only or approval-gated workflow</td><td>Where is approval recorded, and what prevents a direct send?</td></tr>
+              <tr><td>“Tell me who can see customer data.”</td><td>Control plane: RBAC, policy, networking, and logging</td><td>What identity, what logs, what retention, and how is access revoked?</td></tr>
+              <tr><td>“Keep the knowledge current and cited.”</td><td>Foundry IQ: knowledge bases, retrieval, citations</td><td>Are citations permission-aware, and who owns content freshness?</td></tr>
+              <tr><td>“Show me we can leave.”</td><td>Foundry Models catalog; model and evaluation assets</td><td>Can we swap the model and reconstruct the workflow elsewhere?</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--foundry">
+          <span class="callout__label">The Foundry pathway, from the analyst's seat</span>
+          <p><strong>The committee package names capabilities and questions, not a provisioning plan.</strong> You do not create a Foundry resource, write SDK code, or promise that the platform guarantees an outcome. You ask the engineer which capability produces the evidence the committee needs, what it costs to operate, and what happens if it is unavailable. The one-page architecture in your package is a composition sketch for a conversation, not a build order.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="check">
+        <h2>Check your understanding</h2>
+        <p>Answer these before you assemble the package. If you cannot answer one, reread the section rather than asking an agent.</p>
+        <div class="quiz">
+          <details>
+            <summary>1. What makes a capstone different from a summary of Modules 01-11?</summary>
+            <p>A summary restates the artifacts. A capstone resolves their disagreements, chooses one scope, names the weakest assumption, and puts a funding decision with conditions and a stop rule in front of the committee.</p>
+          </details>
+          <details>
+            <summary>2. Why is the weakest assumption usually adoption rather than model accuracy?</summary>
+            <p>If dispatchers do not use the tool, the pilot cannot test the business question, and the cost per exception never moves. Model accuracy matters, but it is measurable in a test set; adoption is the assumption that determines whether the test happens at all.</p>
+          </details>
+          <details>
+            <summary>3. How is a condition precedent different from a kill criterion?</summary>
+            <p>A condition precedent blocks the start: no read-only access, no pilot. A kill criterion stops the pilot after it starts: rework above a threshold for two weeks, proactive updates below a threshold at week six. One protects the launch; the other protects the decision.</p>
+          </details>
+          <details>
+            <summary>4. What must every high-severity risk in the package have?</summary>
+            <p>An owner, a control, and a residual rating. A high-severity risk without an owner is a gap the committee will find; a control without a named person is a wish.</p>
+          </details>
+          <details>
+            <summary>5. Why include a failure story in a funding pitch?</summary>
+            <p>It shows the committee what happens after they say yes when the model is wrong: the source citation, the human override, the approval gate, and the audit record. That is the evidence that the risk is contained, not denied.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="project">
+        <h2>Project: the capstone package and defense</h2>
+
+        <h3>Scenario</h3>
+        <p>Harborline's investment committee meets in December. Elena has sponsored O1 for a 90-day, single-region pilot. Karen has the funding veto, Priya has the customs and data veto, Sam has the technical veto, and Marcus and Tasha are in the room as the customer and frontline voices. You have fifteen minutes to pitch and ten minutes to answer questions. The committee can fund the pilot, fund it with conditions, defer it, or stop it.</p>
+        <p>Your job is to bring one package the committee can act on. The default is <strong>O1 — exception triage and response copilot</strong>: 12 dispatchers in the Pacific Northwest, 12 weeks, read-only TMS, draft-only customer updates, human send. If you use another opportunity, adapt the scope and evidence but keep the same standard.</p>
+
+        <h3>What you will produce</h3>
+        <p>A capstone package, a pitch, and a Q&amp;A bank. Start from <a href="project/TEMPLATE.md"><code>project/TEMPLATE.md</code></a> and check your work against <a href="project/RUBRIC.md"><code>project/RUBRIC.md</code></a>.</p>
+
+        <pre><code>project/
+├── README.md
+├── capstone-package.md   # the integrated package
+├── pitch.md              # 15-minute pitch with timings
+├── qa-prep.md            # 15 questions and answers
+├── sources.md            # every number and quote traced
+└── assumptions.md        # assumptions, confidence, validation, owner</code></pre>
+
+        <h3>Requirements</h3>
+        <div class="req">
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>One decision, one ask, one owner, one date.</strong><p>The executive summary opens with the funding request: amount, scope, population, duration, and what the committee is asked to approve. The ask names the decision owner and the date.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A complete evidence chain.</strong><p>Problem, baseline, data, pattern, blueprint, evaluation, cost, risk, handoff, decision. Each link cites the artifact and source it comes from. Mark the weakest link and say why.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A pilot charter that matches the evaluation.</strong><p>12 dispatchers, Pacific Northwest, 12 weeks, read-only TMS, draft-only updates, human send. Roles, sample, data access, primary metric, guardrails, and the stop rule all agree with the evaluation plan.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Cost, benefit, and sensitivity.</strong><p>Pilot cost, cost per exception against the $18 baseline, payback view, hard versus soft benefits, and a sensitivity case at half adoption. Every number sourced or labeled <code>[assumption]</code>.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A risk summary with owners and controls.</strong><p>At least five risks, including customer-facing error, PII exposure, automation bias, adoption below threshold, and vendor lock-in. Each has a cause, consequence, control, residual rating, and named owner.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Conditions precedent, go/no-go criteria, and kill criteria.</strong><p>What must be true before the pilot starts, what is reviewed at each gate, and what stops it early. The kill criteria are measurable and have an owner.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A 15-minute pitch and a 10-minute Q&amp;A bank.</strong><p>The pitch includes the decision, the evidence, the pilot design, cost and risk, a failure story with the control, and the stop rule. The Q&amp;A bank has 15 questions, at least five hostile, each with a short answer and the supporting artifact.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A 90-day pilot plan.</strong><p>Phases, gates, owners, the decision date, and the stop rule. The plan must agree with the pilot charter and the evaluation window.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A one-page architecture.</strong><p>The system of record, the AI step, the human check, the data path, and the exit on one page a committee member can follow.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>A pre-mortem and an appendix index.</strong><p>Write five reasons the pilot fails and the early signal for each. Add a one-page index of the appendix so a committee member can find the cost model, sensitivity, data flow, and exit plan quickly.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>Two full committee simulations and a recorded pitch.</strong><p>Run the CFO and COO simulations from the case pack, then a joint committee session. Record the hardest questions and your answers, then record the 15-minute pitch and review it against the rubric.</p></div>
+          </div>
+        </div>
+
+        <h3>Milestones</h3>
+        <ul class="timeline">
+          <li><span class="timeline__time">0:30</span><strong>Audit the artifacts.</strong> Lay out Modules 01-11. List every disagreement in scope, population, numbers, owners, and dates.</li>
+          <li><span class="timeline__time">1:00</span><strong>Write the decision and ask.</strong> Amount, scope, owner, date, and what the committee gets for a yes.</li>
+          <li><span class="timeline__time">1:00</span><strong>Build the evidence chain.</strong> Ten links, each with a claim, source, and owning artifact. Mark the weakest link.</li>
+          <li><span class="timeline__time">1:00</span><strong>Write the pilot charter and evaluation summary.</strong> Users, duration, sample, roles, metrics, guardrails, and stop rule. Make them agree.</li>
+          <li><span class="timeline__time">1:00</span><strong>Integrate cost and risk.</strong> Reconcile the cost model with the pilot volume. Add owners and residual ratings to every high-severity risk.</li>
+          <li><span class="timeline__time">1:00</span><strong>Write the human role and handoff.</strong> Draft-only, source citation, approval, override, audit, process owner, technical owner, exit.</li>
+          <li><span class="timeline__time">1:00</span><strong>Write the assumptions, conditions, and kill criteria.</strong> Name what would change your mind and what would stop the pilot.</li>
+          <li><span class="timeline__time">1:00</span><strong>Build the Q&amp;A bank.</strong> Fifteen questions, five hostile. One short answer and one artifact per question.</li>
+          <li><span class="timeline__time">1:00</span><strong>Build the pitch.</strong> Fifteen minutes with timings. Include the failure story and the control.</li>
+          <li><span class="timeline__time">1:00</span><strong>Rehearse and red-team.</strong> Deliver the pitch and Q&amp;A to a partner or an AI committee. Fix the weakest link, then time it again.</li>
+          <li><span class="timeline__time">0:30</span><strong>Package and proofread.</strong> One package, one source log, one assumption log. No contradictions.</li>
+        </ul>
+
+        <h3>Acceptance criteria</h3>
+        <ul class="checklist">
+          <li>The executive summary opens with the funding request, the amount, the scope, the owner, and the date.</li>
+          <li>The evidence chain has ten links, each sourced, and names the weakest link with a test.</li>
+          <li>The pilot charter and evaluation summary agree on population, duration, primary metric, and guardrails.</li>
+          <li>Cost per exception, pilot cost, payback, and a half-adoption sensitivity case appear, with sources or <code>[assumption]</code> labels.</li>
+          <li>Every high-severity risk has an owner, a control, and a residual rating.</li>
+          <li>Conditions precedent, go/no-go criteria, and kill criteria are measurable and have a named decision owner.</li>
+          <li>The 90-day plan has phases, gates, owners, the decision date, and the stop rule.</li>
+          <li>The pitch includes a failure story and the control, and runs within 15 minutes; the Q&amp;A bank has 15 questions, including 5 hostile.</li>
+          <li>The source log and assumption log let a reviewer audit every number without asking you.</li>
+        </ul>
+
+        <h3>Proof it works</h3>
+        <p>A strong answer to the committee's hardest question sounds like this (not a full script):</p>
+        <div class="callout callout--tip">
+          <span class="callout__label">Example Q&amp;A answer</span>
+          <p><strong>Karen: “Why fund this instead of waiting for the peak to pass?”</strong> “Waiting is not free. It preserves the 47-minute median first update and 22% rework through Q4, when volume rises from 1,200 to 1,800 exceptions a day and two top customers enforce the 30-minute Tier 1 SLA. The pilot is capped at $93K <code>[source: example-evidence.md]</code> and stops at week 6 if proactive updates are below 55% <code>[assumption: confirm threshold with Karen before the committee]</code>. If the evidence is bad, we stop before the peak and the run cost is bounded. If it is good, we have a tested workflow for the scale decision.”</p>
+        </div>
+        <p>The answer names the cost of inaction, the number that bounds the bet, the stop condition, and the decision it enables. It does not describe the model. That is the standard for every Q&amp;A answer.</p>
+
+        <h3>If you get stuck</h3>
+        <ul>
+          <li><strong>The package reads like a summary.</strong> Delete every section that restates an artifact without making a claim. The package is the argument that connects them.</li>
+          <li><strong>The numbers disagree.</strong> Pick the pilot scope and recompute. A national volume in a 12-dispatcher pilot is a category error, not a rounding issue.</li>
+          <li><strong>You cannot name the weakest assumption.</strong> Ask which assumption, if wrong, would make Karen say no. That is the one.</li>
+          <li><strong>The Q&amp;A answers are essays.</strong> Cut each to three sentences: the answer, the number, the artifact. The committee will ask a follow-up if it wants more.</li>
+          <li><strong>The pitch runs 25 minutes.</strong> Cut the technology and the methodology. Keep the decision, the evidence, the failure story, the cost, the risk, and the stop rule.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="agent">
+        <h2>Working with your AI analyst</h2>
+        <p>Use an AI assistant as a capstone sparring partner: to assemble the evidence chain, challenge the funding case, build the sensitivity model, and red-team the pitch. You are still the analyst who owns the recommendation. Every prompt has a source boundary and a verification step because a capstone built on invented evidence is worse than no capstone.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Before you prompt</span>
+          <p><strong>Attach the case pack and your artifacts; do not describe them from memory.</strong> Tell the assistant which files are in scope, whether it may edit, and that it must label missing data as <code>[assumption]</code>. Do not paste real customer, driver, or employee data into any tool. This case is synthetic; keep it that way.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Frame</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Act as the chair of Harborline's investment committee. I am bringing a funding request for a 12-week, 12-dispatcher exception-triage pilot in the Pacific Northwest. Ask me seven questions that determine whether this is a fundable bet rather than a summary of work: what exactly is being funded, what the committee gets for a yes, what must be true before the start, what would stop it early, and what happens if the committee says no. For each question, tell me what answer would make you vote no. Do not propose a solution or a slide order. Do not invent case facts; label missing data as [assumption] with a validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It forces the package to become a bounded bet with conditions and a stop rule before the writing starts, and the “vote no” clause surfaces the committee's real thresholds.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each question should map to a section of the package. Any question you cannot answer from the case pack or your artifacts becomes a condition precedent or an <code>[assumption]</code>.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Research</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Using only the Harborline case pack and my attached artifacts, assemble the evidence chain for the O1 capstone: problem, baseline, data, pattern, blueprint, evaluation, cost, risk, handoff, decision. For each link, give the claim, the exact source file and section, the owning artifact, confidence (high/medium/low), and the gap that remains. Flag every place where two links disagree on population, scope, volume, or time window. End with a source log tracing every number and quote. Do not add a fact or number that is not in the files; label any inference as [assumption] with a validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It turns eleven artifacts into one auditable argument and makes contradictions visible instead of averaging them away. The source log makes hallucination easy to catch.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Pick five links at random and open the cited file. If a claim cannot be traced, reject the chain and rerun with a stricter boundary.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Challenge</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Act as the full Harborline investment committee: Karen Liu (CFO), Elena Ruiz (COO), Priya Nair (compliance), and Sam Patel (CIO). Argue against funding this pilot. Give five reasons, each grounded in a specific case fact: unit economics, adoption, customer trust, auditability, and exit. For each, state the evidence you would accept and the threshold that would change your vote. Then name the one condition that, if unmet, should block funding entirely. Do not be polite. Do not invent numbers; label missing data as [assumption] with a validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It simulates the four vetoes at once and asks for thresholds rather than opinions, which is how a real committee behaves under pressure.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each objection should point to a package line and a case fact. If an objection is generic, attach the artifact and rerun.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Draft</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Draft the one-page executive summary and a section-by-section outline for the full O1 capstone package. Structure: decision requested; why now; evidence in three numbers; what the pilot will test; cost and return; main risk and control; conditions precedent; ask with owner and date. Use only the attached evidence chain and case pack. Every number must carry a source tag; every missing number must be labeled [assumption] with a validation method. Do not name a vendor or model. Do not invent data. After the draft, list the three claims you are least confident in and the evidence that would fix each.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It produces a decision-first summary with auditable numbers, and the confidence list becomes the agenda for the next revision rather than a finished answer.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Trace every number to the evidence chain. Check that the ask names an amount, a scope, a person, and a date. If it does not, rewrite the ask before editing prose.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Model</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Build a funding sensitivity model for the O1 pilot using only case-pack numbers. Do not invent data. Variables: adoption (low/base/high), handle-time reduction, rework change, proactive-update improvement, pilot cost, and run cost. Show cost per exception, monthly cost at pilot volume, payback, and the threshold for each variable at which the recommendation flips from fund to do not fund. Use 1,200 exceptions/day and the $18 baseline; label every other input as [assumption] with a validation method. Show the arithmetic and state which single assumption is the weakest.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It turns the business case into a decision surface: which assumption flips the answer, and by how much. That is the question a CFO actually asks.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Recompute one scenario by hand. If the arithmetic does not reproduce, reject the model. Confirm that the “flip” threshold is plausible against the pilot design.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Red-team this capstone package and pitch as a committee member who wants to vote no. Find: the broken link in the evidence chain, the unsourced or inconsistent number, the high-severity risk without an owner, the condition precedent that is really a hope, the kill criterion that cannot be measured, the Q&amp;A answer that dodges the question, and the part of the pitch that summarizes instead of deciding. Return a ten-item fix list ordered by impact, with the artifact and line each item refers to. Do not rewrite the package. Do not invent data; label missing data as [assumption].</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It attacks the package from the committee's side and asks for specific fixes rather than a replacement, so the analyst keeps ownership and the real meeting becomes the second attempt, not the first.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Every fix should point to a line or a missing section. If a critique cannot be located, it is generic. Fix the top five, then reread the executive summary in two minutes.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="ship">
+        <h2>Ship it</h2>
+        <ul class="checklist">
+          <li><code>project/capstone-package.md</code> opens with a decision, an amount, a scope, an owner, and a date.</li>
+          <li>The evidence chain has ten links, each sourced, and names the weakest link with the test that would resolve it.</li>
+          <li>The pilot charter and evaluation summary agree on 12 dispatchers, 12 weeks, the primary metric, and the guardrails.</li>
+          <li>Cost per exception, pilot cost, payback, and a half-adoption case are sourced or labeled <code>[assumption]</code>.</li>
+          <li>Every high-severity risk has an owner, a control, and a residual rating.</li>
+          <li>Conditions precedent, go/no-go criteria, and kill criteria are measurable and owned.</li>
+          <li><code>project/pitch.md</code> runs within 15 minutes and includes a failure story and the control; <code>project/qa-prep.md</code> has 15 questions, including 5 hostile.</li>
+          <li>One committee simulation has been run, and the hardest questions and answers are recorded.</li>
+        </ul>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What good looks like</span>
+          <p><strong>One package, one argument, one decision.</strong> A good capstone lets Karen find the unit economics in one place, lets Elena see the region, the dispatchers, and the kill date, lets Priya audit the human approval, lets Sam trace the data path and the exit, and lets Tasha recognize the workflow she will use. The committee can say yes, yes with conditions, or no — and every answer is defensible from the same page.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="reflect">
+        <h2>Reflect &amp; defend</h2>
+        <h3>Questions the committee will ask</h3>
+        <ol>
+          <li><strong>Karen, CFO:</strong> What is the cost per exception, what is the payback at half adoption, and which assumption flips the case?</li>
+          <li><strong>Elena, COO:</strong> Which region, which dispatchers, what happens when the model is wrong, and who declares the stop?</li>
+          <li><strong>Priya, Compliance:</strong> Who approves a customer-facing output, what does the audit trail contain, and where does the data live?</li>
+          <li><strong>Sam, CIO:</strong> What is the system of record, what identity does the service use, and what is the exit cost?</li>
+          <li><strong>Marcus, Customer Service:</strong> Does this reduce repeat calls or move them, and who owns the customer conversation when the model is uncertain?</li>
+          <li><strong>Tasha, Dispatch:</strong> How many clicks, can I see why, can I override it, and does the night shift get the same workflow?</li>
+          <li><strong>The chair:</strong> What would change your mind, and what would make you stop before the end date?</li>
+        </ol>
+
+        <h3>Your 90-second readout</h3>
+        <p>This is the opening of your pitch, not a separate artifact. Cover: the decision and the amount; the baseline and the target; the weakest assumption; the main risk and the control; the conditions and the kill date; the ask. Practice it until you can say it without notes. If you cannot, the package is still a summary.</p>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Interview connection</span>
+          <p><strong>The capstone is the centerpiece of your portfolio.</strong> In an interview, do not walk through eleven modules. Walk through one decision: the problem, the evidence, the weakest assumption, the conditions, the stop rule, and what you would have done if the committee said no. That story demonstrates the judgment an AI-analyst role is actually hiring for.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="resources">
+        <h2>Resources</h2>
+        <ul class="resource-list">
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">What is Microsoft Foundry?</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">Foundry product and capability map</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai/">AI adoption framework</a><span>Microsoft Learn · 20 min</span></li>
+          <li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI Risk Management Framework</a><span>NIST · reference</span></li>
+          <li><a href="https://oecd.ai/en/ai-principles">OECD AI Principles</a><span>OECD · 10 min</span></li>
+          <li><a href="../../case-pack/rubrics.md">Harborline assessment rubrics and capstone rubric</a><span>Local · 20 min</span></li>
+          <li><a href="../../case-pack/stakeholder-simulations.md">Stakeholder simulations and observer scorecard</a><span>Local · 20 min</span></li>
+          <li><a href="../../case-pack/example-evidence.md">Example evidence: strong executive summary and cost model</a><span>Local · 15 min</span></li>
+        </ul>
+      </section>
+
+      <div data-status-mount></div>
+
+      <nav class="lesson-nav" aria-label="Module navigation">
+        <a class="lesson-nav__link" href="../11-executive-communication/lesson.html">
+          <span>Previous module</span>
+          <strong>11 · Executive Communication &amp; Change</strong>
+        </a>
+        <a class="lesson-nav__link lesson-nav__link--next" href="../13-pilot-shadow/lesson.html">
+          <span>Next module</span>
+          <strong>13 · Pilot Shadow (optional)</strong>
+        </a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <span>From Opportunity to Pilot · Module 12 of 13</span>
+    <span><a href="../../index.html">Curriculum home</a> · <a href="../../index.html#progress">Progress</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/progress.js"></script>
+<script>
+  AnalystProgress.mountLesson({
+    id: '12',
+    title: 'Capstone: The Investment Committee',
+    hours: 10
+  });
+</script>
+</body>
+</html>

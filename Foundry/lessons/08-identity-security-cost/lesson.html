@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en" data-lesson-id="08" data-lesson-hours="8">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 08 · Identity, Security &amp; Cost · Foundry Foundations</title>
+<meta name="description" content="Replace secrets with identity: Entra ID, RBAC, managed identity, Key Vault, DefaultAzureCredential, secret scanning, an audit, and a cost model you can defend.">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body class="phase-3">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand__mark" aria-hidden="true">F</span>
+      <span>Foundry Foundations</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="../../index.html#pathway">Pathway</a>
+      <a href="../../index.html#schedule">Schedule</a>
+      <a href="../../index.html#lessons">Lessons</a>
+      <a href="../../index.html#setup">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="lesson-shell">
+
+  <header class="lesson-hero phase-3">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="../../index.html">Curriculum</a> <span>/</span>
+        <span>Phase 3 · Azure &amp; Foundry</span> <span>/</span>
+        <span>Lesson 08</span>
+      </div>
+      <div class="lesson-hero__meta">
+        <span class="phase-tag">Phase 3 · Azure &amp; Foundry</span>
+        <span class="pill">8 hours</span>
+        <span class="status-chip" data-lesson-chip>Not started</span>
+      </div>
+      <h1>Identity, Security &amp; Cost</h1>
+      <p class="lede">The safest credential is one your code never sees. The cheapest token is the one you do not send. This lesson turns both sentences into working infrastructure and a cost model you can defend.</p>
+      <div class="lesson-hero__facts">
+        <div><span>Project</span><strong>vaultcheck</strong></div>
+        <div><span>Prerequisites</span><strong>Lesson 07</strong></div>
+        <div><span>Stack</span><strong>Azure CLI · Key Vault · Python</strong></div>
+        <div><span>You will ship</span><strong>An identity decision, audit, and cost model</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap lesson-layout">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#why">Why this lesson exists</a></li>
+        <li><a href="#model">The mental model</a></li>
+        <li><a href="#concepts">Key concepts</a></li>
+        <li><a href="#foundry">Where Foundry fits</a></li>
+        <li><a href="#check">Check your understanding</a></li>
+        <li><a href="#project">Project: vaultcheck</a></li>
+        <li><a href="#agent">Driving your coding agent</a></li>
+        <li><a href="#ship">Ship it</a></li>
+        <li><a href="#reflect">Reflect &amp; demo</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ol>
+    </aside>
+
+    <article class="lesson-body">
+
+      <!-- ================================================================ -->
+      <section id="why">
+        <h2>Why this lesson exists</h2>
+        <p>Three failures account for a large share of AI application incidents: a key committed to a repository, an identity with more permission than the task needs, and a token bill nobody modeled. Each is cheap to prevent before deployment and expensive to clean up afterward. A leaked key means rotation, incident review, and a conversation with whoever owns the billing. An overprivileged identity turns one compromised component into a compromised subscription.</p>
+        <p>This lesson replaces a secret with an identity and a guess with a model. You will create a Key Vault, read a secret with the CLI and with Python, compare that path with a <code>.env</code> API key, add a pre-commit scanner that blocks a fake key, audit a repository, and estimate the capstone’s monthly cost from stated assumptions.</p>
+        <p>The Foundry layer matters too. A Foundry project has a managed identity, and the Foundry roles do not assign themselves. This is where you give an application the smallest identity that works and explain why that is safer than a key.</p>
+        <div class="callout callout--why">
+          <span class="callout__label">The one idea</span>
+          <p><strong>Prefer an identity the platform manages over a secret you distribute, and prefer a measured token budget over an unbounded prompt.</strong> Security and cost are architecture decisions, not cleanup tasks.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="model">
+        <h2>The mental model: a badge, a door list, and a meter</h2>
+
+        <h3>Identities in Microsoft Entra</h3>
+        <p><strong>Microsoft Entra ID</strong> is the identity provider for Azure. It knows four kinds of identity that matter here. A <strong>user</strong> is a person. A <strong>group</strong> is a collection of users, used to assign access once instead of per person. A <strong>service principal</strong> is the identity of an application or service. A <strong>managed identity</strong> is a service principal that Azure creates and manages for a resource, with credentials the platform rotates and your code never sees.</p>
+        <blockquote>A useful analogy: an identity is a badge, a role assignment is an entry on the door list, and a token budget is the meter on the wall. The badge says who you are. The door list says which doors open. The meter says what the visit costs.</blockquote>
+        <p>The distinction that carries the lesson: a key is something you copy, store, rotate, and eventually leak. A managed identity is something the platform issues to a resource at runtime. If your code runs on an Azure resource that supports managed identity, it can authenticate without a stored secret. If it runs on your laptop, it can use your developer sign-in. Both paths let the same code use <strong>DefaultAzureCredential</strong>, which tries a documented chain of credential sources and uses the first that works.</p>
+
+        <h3>RBAC is role plus scope plus assignment</h3>
+        <p>Azure role-based access control answers three questions. <strong>Role</strong>: which actions are allowed? <strong>Scope</strong>: at which tenant, subscription, resource group, or resource? <strong>Assignment</strong>: which identity receives it? A role assignment is the triple. Effective permissions are the union of every assignment that applies, which is why a broad assignment at the subscription can erase the care you took at the resource.</p>
+        <p><strong>Least privilege</strong> means granting the smallest role at the narrowest scope for the shortest time that still lets the job work. Assign groups for people. Assign managed identities to resources. Avoid personal assignments at subscription scope. Review assignments as part of the audit, not only when something breaks.</p>
+
+        <h3>Control plane and data plane decide different doors</h3>
+        <p>Lesson 07 introduced the distinction. Here it becomes concrete. Being able to see a Key Vault, read its properties, or delete it is control-plane access. Reading a secret from it is data-plane access. A role that can manage the vault does not necessarily let you read the secret, and a role that can read the secret does not let you change the firewall. When a request fails with “forbidden,” identify which plane you are on before changing roles.</p>
+
+        <h3>Key Vault, keys, and identity</h3>
+        <p><strong>Azure Key Vault</strong> stores secrets, cryptographic keys, and certificates in a service with its own audit trail and access model. It supports two authorization models: vault access policies and Azure RBAC. Use Azure RBAC so permissions live in the same role-assignment system as the rest of Azure.</p>
+        <p>“Keys versus identity” is a design choice, not a preference. A key is a bearer credential: anyone who copies it can use it, and rotation means updating every holder. An identity is bound to a workload and authorized by a role assignment; there is no secret to copy. Use identity for service-to-service access when both ends support it. Use a secret when a third-party system cannot accept an identity, and then store it in Key Vault with a narrow data-plane role and a rotation plan.</p>
+
+        <h3>DefaultAzureCredential’s chain</h3>
+        <p><code>DefaultAzureCredential</code> is a convenience, not a single credential. It tries a documented sequence: environment-based credentials, workload identity, managed identity, and developer sign-ins such as the Azure CLI, Azure PowerShell, or <code>azd</code>, with an interactive browser option depending on configuration. On your laptop after <code>az login</code>, it usually succeeds through the CLI credential. On an Azure resource with a managed identity, it succeeds through that identity. The exact order is documented; read the page rather than assuming it.</p>
+        <p>When it fails, the error lists which sources were attempted. That list is the fastest way to distinguish “not signed in” from “signed in to the wrong tenant” from “the managed identity has no role assignment.”</p>
+
+        <h3>.env hygiene and secret scanning</h3>
+        <p>A <code>.env</code> file is a local convenience with a short safe life. Keep it out of version control, commit a <code>.env.example</code> with variable names and no values, and never load it in a deployed environment where an identity is available. Secrets also leak through logs, traces, screenshots, URLs, error messages, and shell history; a repository scan finds only one path.</p>
+        <p>A <strong>secret scanner</strong> is a backstop. It matches known key formats and high-entropy strings before a commit leaves your machine. A pre-commit hook that blocks a fake key is evidence that the backstop works. It is not evidence that the repository is clean: false negatives exist, and a secret that was committed once remains in history after deletion. If a real key leaks, rotate it first; cleaning the file is not enough.</p>
+
+        <h3>Exposure, content safety, and residency</h3>
+        <p>Network exposure is part of identity. A Key Vault reachable from the public internet with a broad role is a different risk from one restricted to a private endpoint or a known network. Decide who can reach the service, not only who can authenticate. For AI workloads, add content safety: Foundry guardrails and content filters are a layer above permissions. They do not replace access control, and access control does not make generated content safe.</p>
+        <p><strong>Data residency</strong> is a region decision. Where prompts, documents, and outputs are stored and processed depends on the service and the region you choose. If a workload has a residency requirement, write it down before provisioning, then verify the service’s current commitments in the documentation.</p>
+
+        <h3>Cost is an architecture decision</h3>
+        <p>Token cost is a product of four numbers: input tokens per request, output tokens per request, requests per day, and the current input and output prices for the model and deployment type. Input and output are often priced differently, so a single blended rate hides the variable you can control. A monthly estimate is a model with assumptions, not a promise. State each assumption and its source date.</p>
+        <p>Five levers move the result. A smaller model lowers the per-token price. A token budget and context trimming reduce the tokens sent. Caching repeated prompt prefixes can reduce cost and latency where the provider supports it. Provisioned capacity trades pay-as-you-go pricing for reserved throughput when demand is predictable. Scale-to-zero removes idle compute cost where the service supports it. Each lever has a quality, latency, or operational trade-off; name it.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="concepts">
+        <h2>Key concepts</h2>
+        <dl class="concept-grid">
+          <div class="concept">
+            <dt>Microsoft Entra ID</dt>
+            <dd>The identity provider for Azure. It holds users, groups, service principals, and managed identities.</dd>
+          </div>
+          <div class="concept">
+            <dt>Service principal</dt>
+            <dd>The identity of an application or service. It can be assigned roles like a user, without being a person.</dd>
+          </div>
+          <div class="concept">
+            <dt>Managed identity</dt>
+            <dd>A service principal created and rotated by Azure for a resource. Your code obtains a token without storing a secret.</dd>
+          </div>
+          <div class="concept">
+            <dt>RBAC</dt>
+            <dd>Role-based access control: a role, a scope, and an assignment to an identity. Effective permissions are the union of assignments.</dd>
+          </div>
+          <div class="concept">
+            <dt>Scope</dt>
+            <dd>Where a role applies: tenant, subscription, resource group, or resource. Narrower is safer when it still works.</dd>
+          </div>
+          <div class="concept">
+            <dt>Least privilege</dt>
+            <dd>The smallest role at the narrowest scope for the shortest time that lets the task succeed.</dd>
+          </div>
+          <div class="concept">
+            <dt>Key Vault</dt>
+            <dd>A managed store for secrets, keys, and certificates, with RBAC or access-policy authorization and an audit trail.</dd>
+          </div>
+          <div class="concept">
+            <dt>DefaultAzureCredential</dt>
+            <dd>A credential chain that tries environment, workload identity, managed identity, and developer sign-ins until one works.</dd>
+          </div>
+          <div class="concept">
+            <dt>Secret scanning</dt>
+            <dd>Detecting key-like strings before they are committed. A backstop, not a substitute for keeping secrets out of the repo.</dd>
+          </div>
+          <div class="concept">
+            <dt>Token budget</dt>
+            <dd>A cap on input and output tokens per request or per run, used to control cost and latency.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="foundry">
+        <h2>Where this fits in Microsoft Foundry</h2>
+        <p>A Foundry project has a managed identity, and access to the project is granted with Foundry roles at a scope. The <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry">Foundry RBAC page</a> is the authority for the current role names and permissions. The roles you will meet are Foundry Agent Consumer, Foundry User, Foundry Project Manager, Foundry Account Owner, and Foundry Owner.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Role</th><th>Intended use</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td class="table-strong">Foundry Agent Consumer</td><td>Callers who only invoke agents</td><td>Narrower than a developer role</td></tr>
+              <tr><td class="table-strong">Foundry User</td><td>The least-privilege developer role</td><td>Role definition ID <code>53ca6127-db72-4b80-b1b0-d745d6d5456d</code></td></tr>
+              <tr><td class="table-strong">Foundry Project Manager</td><td>Manage projects, build and develop, conditionally assign Foundry User</td><td>Broader than Foundry User</td></tr>
+              <tr><td class="table-strong">Foundry Account Owner</td><td>Full access to manage projects and resources</td><td>Can conditionally assign Foundry User</td></tr>
+              <tr><td class="table-strong">Foundry Owner</td><td>Full access to manage and build</td><td>Highly privileged; use sparingly</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Two facts cause most of the confusion. CLI-created Foundry resources do not automatically assign Foundry User to the creator; assign it explicitly. The roles were recently renamed from Azure AI User, Azure AI Owner, Azure AI Account Owner, and Azure AI Project Manager. Role IDs did not change, so an old tutorial using a display name may still map to the same role; use the ID from the current page.</p>
+
+        <div class="callout callout--foundry">
+          <span class="callout__label">Foundry project identity</span>
+          <p><strong>The project’s managed identity is the identity your deployed code should use.</strong> Give it the smallest role that lets it read what it needs, and keep developer roles separate. Lesson 09 provisions the project and assigns Foundry User to you; Lesson 10 makes the project identity part of the agent design.</p>
+        </div>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Reality check</span>
+          <p>Role names, permissions, and preview features change. Verify the role on the <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry">Foundry RBAC page</a> before you assign it, and use the role definition ID when a display name is ambiguous. The rename history above is current as of this curriculum, not a permanent guarantee.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="check">
+        <h2>Check your understanding</h2>
+        <p>Answer these before you build. If you cannot answer one, reread the section rather than asking an agent for the answer.</p>
+        <div class="quiz">
+          <details>
+            <summary>1. What is the difference between a service principal and a managed identity?</summary>
+            <p>A service principal is the identity of an application or service. A managed identity is a service principal that Azure creates and manages for a resource, including credential rotation. Both can receive role assignments; the managed identity removes the secret you would otherwise store.</p>
+          </details>
+          <details>
+            <summary>2. Write the three parts of an RBAC assignment and explain least privilege in one sentence.</summary>
+            <p>Role, scope, and assignee. Least privilege is the smallest role at the narrowest scope for the shortest time that still lets the task succeed.</p>
+          </details>
+          <details>
+            <summary>3. You can see a Key Vault in the portal but cannot read a secret. What is the likely cause?</summary>
+            <p>You have control-plane access but not data-plane access. Reading a secret requires a Key Vault data-plane role; managing the vault does not grant it. Check which plane the failing operation belongs to.</p>
+          </details>
+          <details>
+            <summary>4. What does DefaultAzureCredential do differently on your laptop versus in Azure?</summary>
+            <p>It tries a documented chain and uses the first source that works. On a laptop after <code>az login</code>, the developer CLI credential is usually the source. On an Azure resource with a managed identity, that identity is usually the source. The exact order is documented.</p>
+          </details>
+          <details>
+            <summary>5. Why does a clean secret scan not prove the repository is safe?</summary>
+            <p>The scanner can miss formats or high-entropy strings, and a secret committed once remains in history after the file is edited. If a real key leaked, rotate it. Scanning is a backstop, not a guarantee.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="project">
+        <h2>Project: <code>vaultcheck</code></h2>
+
+        <h3>Scenario</h3>
+        <p>You inherit a repository with a <code>.env</code> file, a hardcoded API key in a script, and a contributor with Owner at the subscription for convenience. Before the capstone, replace the credential path with identity, prove a fake key cannot be committed, and write the audit and cost model a reviewer will ask for.</p>
+
+        <h3>Step 1: create a Key Vault with RBAC authorization</h3>
+        <pre><code>az keyvault create \
+  --name &lt;vault-name&gt; \
+  --resource-group rg-foundry-lab-dev \
+  --location eastus \
+  --enable-rbac-authorization true</code></pre>
+        <p>The vault name must be globally unique. If Lesson 07’s resource group is gone, recreate it first. After creation, assign yourself a data-plane role that can read secrets, such as Key Vault Secrets Officer, through Access control (IAM). Role assignments can take a few minutes to propagate.</p>
+
+        <h3>Step 2: store and retrieve a fake secret</h3>
+        <pre><code>az keyvault secret set \
+  --vault-name &lt;vault-name&gt; \
+  --name demo-secret \
+  --value "not-a-real-secret"
+
+az keyvault secret show \
+  --vault-name &lt;vault-name&gt; \
+  --name demo-secret \
+  --query value \
+  --output tsv</code></pre>
+        <p>Use a clearly fake value: the goal is to prove the path, not store anything sensitive. The <code>show</code> command is data plane; if it fails while the vault is visible, revisit the role assignment.</p>
+
+        <h3>Step 3: retrieve it from Python</h3>
+        <pre><code>pip install azure-identity azure-keyvault-secrets</code></pre>
+        <pre><code>from azure.identity import DefaultAzureCredential
+from azure.keyvault.secrets import SecretClient
+
+vault_url = "https://&lt;vault-name&gt;.vault.azure.net/"
+credential = DefaultAzureCredential()
+client = SecretClient(vault_url=vault_url, credential=credential)
+secret = client.get_secret("demo-secret")
+print(secret.value)</code></pre>
+        <p>Run it locally after <code>az login</code>. The code contains no secret; the credential comes from your developer sign-in. If the call fails, read the chain’s error before changing the code.</p>
+
+        <h3>Step 4: compare the key path with the identity path</h3>
+        <p>Write <code>docs/identity-decision.md</code> comparing a <code>.env</code> API key with identity-based retrieval: who holds the credential, how it rotates, what happens when it leaks, what a reviewer can audit, and which path fits a deployed service versus a local prototype. State the decision and the exception.</p>
+
+        <h3>Step 5: add a pre-commit secret scanner</h3>
+        <p>Write a small Python hook that scans staged files for key-like patterns and exits non-zero on a match, or use <code>gitleaks</code> if available. Wire it as a pre-commit hook. Stage a fake key that matches the pattern and prove the commit is blocked; remove it and prove the commit succeeds. The hook must not print the secret.</p>
+
+        <h3>Step 6: audit the repository</h3>
+        <p>Audit the repository for secrets, over-privileged roles, public exposure, and missing rotation. Produce <code>docs/audit.md</code> with a table: finding, severity, evidence, fix. Include at least one role and one secret issue, each tied to the file, command, or portal page that proves it.</p>
+
+        <h3>Step 7: build the capstone cost model</h3>
+        <p>Write <code>docs/cost-model.md</code> with the formula and assumptions: input and output tokens per request, requests per day, days per month, and current prices. Do not invent a price; use the Azure pricing page or mark it “check current pricing.” List five levers and their trade-offs.</p>
+        <pre><code>monthly = requests_per_day × 30 × (
+    input_tokens  / 1_000_000 × input_price_per_million  +
+    output_tokens / 1_000_000 × output_price_per_million
+)</code></pre>
+
+        <h3>Step 8: document the identity</h3>
+        <p>Show a system-assigned managed identity’s <code>principalId</code> and one role assignment with the narrowest useful scope. Add a scope diagram: identity, role, scope, resource. This bridges to the project identity in Lesson 09.</p>
+
+        <h3>Deliverable layout</h3>
+        <pre><code>project/
+├── README.md
+├── scripts/
+│   ├── read_secret.py
+│   └── secret_scan.py
+├── docs/
+│   ├── identity-decision.md
+│   ├── audit.md
+│   ├── cost-model.md
+│   └── scope-diagram.md
+└── .pre-commit-config.yaml   # or your hook wiring</code></pre>
+
+        <h3>Requirements</h3>
+        <div class="req">
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A working Key Vault demo.</strong><p>RBAC authorization enabled, a fake secret stored, retrieved with the CLI and with Python using <code>SecretClient</code> and <code>DefaultAzureCredential</code>.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>No secrets in the repository.</strong><p>No real or realistic key values, connection strings, or credentials. A <code>.env.example</code> may list names only; the real <code>.env</code> is ignored.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A working pre-commit hook.</strong><p>The scanner blocks a staged fake key with a non-zero exit, does not echo the value, and allows the commit after removal.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>An audit table.</strong><p>Finding, severity, evidence, and fix, including at least one over-privileged role and one secret-handling finding.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A cost model with stated assumptions.</strong><p>Tokens per request, requests per day, input and output prices, monthly estimate, and five levers with trade-offs. No invented prices.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>A managed identity and a role assignment.</strong><p>Show the system-assigned identity’s <code>principalId</code> and the narrowest useful role assignment at a specific scope.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>A scope diagram.</strong><p>Identity → role → scope → resource, with one sentence explaining why the scope is no broader than necessary.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>Rotate the secret.</strong><p>Create a new version, update the consumer, disable the old version, and prove the old value no longer works. Record the sequence.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>Least-privilege custom role discussion.</strong><p>Explain when a built-in role is too broad and what a custom role would need. Do not create one unless you can justify every action.</p></div>
+          </div>
+        </div>
+
+        <h3>Milestones</h3>
+        <ul class="timeline">
+          <li><span class="timeline__time">0:45</span><strong>Read and map.</strong> Draw the identity chain, the RBAC triple, and the control-plane/data-plane split before touching Azure.</li>
+          <li><span class="timeline__time">1:30</span><strong>Key Vault.</strong> Create the vault with RBAC, assign the data-plane role, store the fake secret, and retrieve it.</li>
+          <li><span class="timeline__time">1:15</span><strong>Identity versus key.</strong> Retrieve the secret from Python and write <code>docs/identity-decision.md</code> with a recommendation and exception.</li>
+          <li><span class="timeline__time">1:00</span><strong>Scanner and hook.</strong> Build the scanner, wire the hook, and prove both the blocked fake key and the clean commit.</li>
+          <li><span class="timeline__time">1:15</span><strong>Audit.</strong> Produce the finding table, including the over-privileged role and secret-handling issues, with evidence.</li>
+          <li><span class="timeline__time">1:15</span><strong>Cost model.</strong> Build the formula, state assumptions, source or mark prices, and list five levers.</li>
+          <li><span class="timeline__time">1:00</span><strong>Docs and cleanup.</strong> Scope diagram, README, and removal of lab secrets; confirm no key material remains.</li>
+        </ul>
+
+        <h3>Acceptance criteria</h3>
+        <ul class="checklist">
+          <li>The Key Vault was created with <code>--enable-rbac-authorization true</code>.</li>
+          <li>The fake secret is readable with the CLI and the Python script.</li>
+          <li>The Python script contains no credential; it uses <code>DefaultAzureCredential</code>.</li>
+          <li>The pre-commit hook blocks a staged fake key and permits the commit after removal.</li>
+          <li><code>docs/audit.md</code> includes finding, severity, evidence, and fix for one role and one secret issue.</li>
+          <li><code>docs/cost-model.md</code> states every assumption and does not invent a price.</li>
+          <li><code>docs/identity-decision.md</code> recommends identity for deployed services and names when a key is still required.</li>
+          <li>The repository contains no real secret; the README says which files are ignored.</li>
+        </ul>
+
+        <h3>Proof it works</h3>
+        <pre><code>$ python scripts/read_secret.py
+not-a-real-secret
+
+$ git commit -m "add scanner"
+secret_scan: blocked 1 potential secret in scripts/config.py:3
+# commit refused with exit code 1
+
+$ git commit -m "add scanner"
+secret_scan: no findings
+[main 4a1c2d3] add scanner</code></pre>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">If a real key leaks</span>
+          <p><strong>Rotate first, clean second.</strong> Revoke or rotate the credential at the source, check the audit log for use, then remove it from the working tree and history. Deleting the line does not revoke the key, and a scanner result does not prove the key was unused.</p>
+        </div>
+
+        <h3>If you get stuck</h3>
+        <ul>
+          <li><strong>Key Vault returns forbidden.</strong> Confirm you are on the data plane and that your identity has a secret-read role at the vault scope. New assignments can take a few minutes; retry after checking.</li>
+          <li><strong>DefaultAzureCredential picks the wrong identity.</strong> Read the error’s attempted-credentials list, confirm the tenant and subscription with the CLI, and prefer an explicit credential only after you understand which source should have worked.</li>
+          <li><strong>The scanner blocks everything.</strong> Your pattern is too broad or it is scanning generated files. Narrow it, exclude build output, and keep the test key in a fixture.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="agent">
+        <h2>Driving your coding agent</h2>
+        <p>Security review is a good use of an agent: it is fast at pattern matching, tireless at checklists, and willing to ask the naive question. Keep the decision and the credential handling in your hands. Never paste a real secret into a prompt, a trace, or a screenshot.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Before you prompt</span>
+          <p><strong>Redact before you share.</strong> Replace real values with obvious fakes, name the files in scope, and say whether the agent may edit. A review agent that can edit the scanner can weaken the control it is reviewing.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Test</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Audit this repository for secret-handling and identity problems. Do not edit any files during the audit. For each finding, give the file and line, the risk, the severity, and the smallest fix; mark anything you cannot verify as “needs human check.” Then write tests/test_secret_scan.py that stages a fake key in a temporary file and asserts the scanner exits non-zero, prints no secret value, and names the file. Show the test failing against the current scanner, then fix only the behavior it exposes. Use a clearly fake value, never a real key.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> The audit stays read-only, while the scanner gets an executable regression test that must fail before it passes; a security control without a failing test is a claim.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Open every cited line and confirm the finding, then inspect the fake value and confirm the scanner’s output does not echo it.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Explain</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Explain DefaultAzureCredential’s chain on my machine, using the actual environment variables and sign-in state you can see. For each source in the documented order, say whether it is available here, what evidence you used, and which source should win. Then trace scripts/read_secret.py line by line and quote the lines that create the credential and call the vault. Do not change any code.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It turns a vague “it uses your login” into an evidence-based trace, which is what you need when the credential chain fails in a deployed environment.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Compare the answer with the official chain documentation and with the error you get when you deliberately sign out.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Design</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Design the least-privilege identity setup for this app: the project identity, the developer, and any CI runner. For each, name the role, the exact scope, the justification, and what would break if the scope were one level broader. Use only roles documented on the linked Microsoft Learn pages. Do not create assignments or edit files; produce a table and three questions I should answer before approving it.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> Asking what would break at the next scope up exposes over-permission that a role name alone hides.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Confirm each role on the RBAC page and check the effective assignment in the portal or CLI.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Challenge my cost model in docs/cost-model.md. For each assumption, state whether it is measured, estimated, or unknown, and what evidence would raise confidence. Recompute the monthly estimate under a pessimistic and an optimistic case. Identify the three levers with the largest effect and the quality or latency trade-off each one makes. Do not invent current prices; mark any price for me to verify.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> A cost model improves through adversarial review of assumptions, not through a more precise-looking spreadsheet.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Recompute one scenario by hand and confirm the agent’s arithmetic and unit conversions.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Review my Key Vault setup for over-permission and exposure. Check the authorization model, the data-plane role, the scope of each assignment, public network access, purge protection, and who can change the vault. Classify each finding by severity and give the smallest fix. Do not change the vault or any role assignment; list the commands you would run and wait for my approval.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It separates the diagnosis from the privileged action, which is exactly the approval discipline the project is teaching.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Inspect the vault’s IAM page and network settings yourself before accepting a finding.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Document</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Write the first 30 minutes of an incident runbook for a leaked API key in this repository. Include detection, containment, rotation, audit-log review, notification, and the evidence to preserve. Use placeholders for names and channels rather than inventing contacts. End with the three decisions a human must make and the order they must make them in.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> An incident is a sequence with irreversible steps; writing the order before the incident is how you avoid cleaning evidence before rotating the key.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Walk the runbook against the fake-key test and confirm the rotation step happens before history cleanup.</p>
+        </div>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Type this yourself</span>
+          <p>Write the Python Key Vault client, the scanner rule, and the cost formula yourself. Those are the three artifacts you will be asked to explain in an interview. Use the agent to attack them, not to author them unseen.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="ship">
+        <h2>Ship it</h2>
+        <ul class="checklist">
+          <li>Repository named <code>vaultcheck</code> with <code>scripts/</code>, <code>docs/</code>, and a README.</li>
+          <li>At least six commits, including the blocked-fake-key evidence and the clean commit after removal.</li>
+          <li>README with setup, the Key Vault demo, the scanner instructions, and the identity decision summary.</li>
+          <li><code>docs/audit.md</code>, <code>docs/cost-model.md</code>, and <code>docs/identity-decision.md</code> complete and internally consistent.</li>
+          <li>No real secret, credential, or personal identifier in the repository or in the git history you push.</li>
+          <li>A short <code>docs/agent-workflow.md</code> naming which prompts you used and one finding you rejected after checking.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="reflect">
+        <h2>Reflect &amp; demo</h2>
+        <h3>Write these down</h3>
+        <ol>
+          <li>Which identity will your capstone use in production, and what is the narrowest scope that still lets it work?</li>
+          <li>What is the most expensive assumption in your cost model, and what measurement would replace it?</li>
+          <li>If the fake secret in this lab were real and had been committed, what would you do in the first ten minutes, and in what order?</li>
+        </ol>
+
+        <h3>Your 90-second demo</h3>
+        <p>Show the vault with RBAC enabled, run the Python retrieval, then run the scanner against a staged fake key and show the blocked commit. End with one line from the cost model and the lever with the largest effect. Do not show a real secret on screen.</p>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Interview connection</span>
+          <p><strong>“How do you handle secrets?” is a seniority filter.</strong> The strong answer starts with identity, names Key Vault and RBAC, describes DefaultAzureCredential without claiming a fixed order, and includes rotation and incident steps. “I put it in .env” is the answer the question is designed to catch.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="resources">
+        <h2>Resources</h2>
+        <ul class="resource-list">
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry">Foundry RBAC</a><span>Microsoft Learn · 12 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview">Managed identities overview</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/key-vault/general/overview">Azure Key Vault overview</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/role-based-access-control/overview">Azure RBAC overview</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/cost-management-billing/">Cost Management overview</a><span>Microsoft Learn · 10 min</span></li>
+        </ul>
+      </section>
+
+      <div data-status-mount></div>
+
+      <nav class="lesson-nav" aria-label="Lesson navigation">
+        <a class="lesson-nav__link" href="../07-azure-foundations/lesson.html">
+          <span>Previous lesson</span>
+          <strong>07 · Azure Foundations</strong>
+        </a>
+        <a class="lesson-nav__link lesson-nav__link--next" href="../09-foundry-orientation/lesson.html">
+          <span>Next lesson</span>
+          <strong>09 · Microsoft Foundry Orientation</strong>
+        </a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <span>Foundry Foundations · Lesson 08 of 15</span>
+    <span><a href="../../index.html">Curriculum home</a> · <a href="../../index.html#progress">Progress</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/progress.js"></script>
+<script>
+  FoundryProgress.mountLesson({
+    id: '08',
+    title: 'Identity, Security & Cost',
+    hours: 8
+  });
+</script>
+</body>
+</html>

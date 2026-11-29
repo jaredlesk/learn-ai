@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en" data-lesson-id="10" data-lesson-hours="10">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 10 · Handoff &amp; Vendor Evaluation · From Opportunity to Pilot</title>
+<meta name="description" content="Turn a Harborline blueprint, evaluation plan, cost model, and risk register into a handoff pack, failure-case demo, and weighted vendor scorecard.">
+<link rel="icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body class="phase-4">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand__mark" aria-hidden="true">A</span>
+      <span>From Opportunity to Pilot</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="../../index.html#pathway">Pathway</a>
+      <a href="../../index.html#schedule">Schedule</a>
+      <a href="../../index.html#lessons">Modules</a>
+      <a href="../../index.html#setup">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="lesson-shell">
+
+  <header class="lesson-hero phase-4">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="../../index.html">Curriculum</a> <span>/</span>
+        <span>Phase 4 · Pitch</span> <span>/</span>
+        <span>Module 10</span>
+      </div>
+      <div class="lesson-hero__meta">
+        <span class="phase-tag">Phase 4 · Pitch</span>
+        <span class="pill">10 hours</span>
+        <span class="status-chip" data-lesson-chip>Not started</span>
+      </div>
+      <h1>Handoff &amp; Vendor Evaluation</h1>
+      <p class="lede">A demo is a sample, not evidence. This module teaches you to turn the blueprint, evaluation plan, and risk register into a contract for outcomes — and to choose a vendor who can prove they can operate it.</p>
+      <div class="lesson-hero__facts">
+        <div><span>Artifact</span><strong>Handoff pack + vendor scorecard</strong></div>
+        <div><span>Case</span><strong>Harborline Logistics</strong></div>
+        <div><span>Decision</span><strong>Who builds it, and against what contract?</strong></div>
+        <div><span>Prerequisites</span><strong>Module 09 risk register</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap lesson-layout">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#why">Why this module exists</a></li>
+        <li><a href="#model">The handoff model</a></li>
+        <li><a href="#concepts">Key concepts</a></li>
+        <li><a href="#foundry">Where Foundry fits</a></li>
+        <li><a href="#check">Check your understanding</a></li>
+        <li><a href="#project">Project: handoff pack + scorecard</a></li>
+        <li><a href="#agent">Working with your AI analyst</a></li>
+        <li><a href="#ship">Ship it</a></li>
+        <li><a href="#reflect">Reflect &amp; defend</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ol>
+    </aside>
+
+    <article class="lesson-body">
+
+      <!-- ================================================================ -->
+      <section id="why">
+        <h2>Why this module exists</h2>
+        <p>In 2025, Harborline bought a driver-support chatbot without a failure-case demo or acceptance criteria. The evaluation never tested a wrong per-diem, a missing citation, a question the policy did not cover, or what happened when a driver disputed the answer. Harborline had no way to score the vendor beyond the pitch, so the pitch won. Drivers left after six weeks, and the invoice stayed for a year.</p>
+        <p>The 2026 customs RPA pilot shows the same handoff gap in a different form. The requirement was “reduce manual entry,” not “handle a changed form without breaking.” When the form changed, the automation stopped. A requirement without a failure path is a wish, and a contract without acceptance criteria cannot enforce one.</p>
+        <p>This module gives you the decision Sam Patel, Priya Nair, Karen Liu, and Tasha Brooks will each test in their own way: who builds the pilot, against what requirements, and how do we know they can run it at 2 a.m. and let us leave. You will turn your Module 06 blueprint, Module 07 evaluation plan, Module 08 cost model, and Module 09 risk register into a handoff pack and a weighted vendor scorecard. The default is <strong>O1, exception triage and response</strong>, a read-only TMS pilot with 12 dispatchers in the Pacific Northwest.</p>
+        <p>In an AI-analyst internship, you will sit in vendor demos and be asked whether the tool is any good. The analyst who asks for the failure case, the data-flow diagram, and the 2 a.m. support path changes the room.</p>
+
+        <div class="callout callout--why">
+          <span class="callout__label">The one idea</span>
+          <p><strong>A handoff is a contract for outcomes, not a wish list.</strong> Requirements pyramid: outcome, user stories, acceptance criteria, non-functional requirements, data contracts, demo script, vendor scorecard. If a requirement cannot be tested in a demo or a user acceptance test, it is not a requirement yet.</p>
+        </div>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What you will be able to do</span>
+          <p>After this module, you can write testable user stories and acceptance criteria, set five NFRs, design a failure-case demo, build a weighted scorecard, ask the ten questions a vendor must answer, run a reference check, and write an exit plan a CIO will accept.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="model">
+        <h2>The handoff model: from outcome to a testable contract</h2>
+
+        <h3>A contract, not a wish list</h3>
+        <p>The mental model is one sentence: <strong>a handoff translates the outcome into user stories, acceptance criteria, non-functional requirements, data contracts, a failure-case demo, and a weighted scorecard, so a vendor can be tested rather than believed.</strong> The blueprint says what the workflow should do. The handoff says how a builder will prove it does it — including when it fails.</p>
+
+        <div class="diagram" role="img" aria-label="The requirements pyramid: outcome at the top, then user stories, acceptance criteria, non-functional requirements, data contracts, a demo script, and a weighted vendor scorecard at the base.">
+          <div class="flow">
+            <div class="flow__node flow__node--model"><strong>Outcome</strong><span>The business and user change the pilot must prove.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--data"><strong>User stories</strong><span>Who needs what, and why it matters.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--tool"><strong>Acceptance + NFRs</strong><span>Given/when/then; latency, availability, audit, privacy, support.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--data"><strong>Data contracts</strong><span>Fields, source, identity, retention, owner.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--model"><strong>Demo + scorecard</strong><span>Happy path, failure path, evidence, weights.</span></div>
+          </div>
+        </div>
+
+        <p>The outcome comes from your blueprint and evaluation plan. It is not “use AI for exceptions.” It is a measurable change: raise the proactive-update rate above 80% for Tier 1 shipments without increasing rework above 24% (a two-point tolerance over the 22% baseline) or lowering CSAT below 4.1. The user stories translate that into work a dispatcher can recognize. The acceptance criteria make each story testable. The NFRs cover the qualities a demo rarely shows: latency, availability, audit, privacy, and support. The data contracts define what data moves, from where, under whose identity, for how long. The demo script deliberately includes a failure path. The scorecard weights the evidence so a charming demo cannot outrank a missing security review.</p>
+
+        <h3>Test the failure path, not the happy path</h3>
+        <p>Every vendor will demo the happy path. The analyst's job is to specify the failure path before the meeting. For O1, three scenarios matter. First, a Tier 1 customer's carrier email and TMS disagree about the ETA; the tool must show both, cite the source, and require a human decision. Second, a prompt or log contains customer PII; the tool must redact it before the model or the log sees it, and the reviewer must be able to verify the redaction. Third, the TMS, mailbox, or model is unavailable at 2 a.m.; the dispatcher must have a fallback that does not stop the operation.</p>
+        <p>A demo that cannot show these paths is theater. A vendor that says “we can do that” without showing it gets a score of zero on that criterion. The evidence hierarchy is simple: a demo is a sample, a sandbox test with Harborline's cases is stronger, a reference check is stronger still, a security review is evidence, and a signed contract with acceptance criteria is the only thing that binds. Ask for the highest level of evidence the decision requires, not the highest level the vendor volunteers.</p>
+
+        <h3>Non-functional requirements are where pilots fail</h3>
+        <p>Functional requirements describe what the tool does. Non-functional requirements describe whether it is usable in Harborline's operation. Five categories matter for this pilot: <strong>latency</strong> (how long a draft takes on a peak day), <strong>availability</strong> (what happens during an outage), <strong>audit</strong> (what is logged and for how long), <strong>privacy</strong> (what is redacted, where data lives, who can see it), and <strong>support</strong> (who answers at 2 a.m. and how the issue escalates). Each needs a threshold and a test method. If you do not have a source for the threshold, label it <code>[assumption]</code> and say how the pilot will validate it.</p>
+        <p>This is where Sam Patel will press. “The model is the easy part. The integration, identity, and support model are the hard part. And they never tell you how to leave.” A vendor that cannot explain data flow, identity, support at 2 a.m., and exit is not ready for a pilot, no matter how good the demo looks.</p>
+
+        <h3>The vendor scorecard</h3>
+        <p>A weighted scorecard turns a subjective comparison into a decision. Use six criteria that match Harborline's gates: outcome fit, workflow fit, data and security, evidence quality, support and operability, and commercial and exit. Assign weights that sum to 100. Define what a 0, 1, 2, and 3 look like for each criterion before you meet the vendor. Then score only what you saw or verified, not what the vendor promised.</p>
+        <p>Make the evidence explicit. For data and security, a 0 is no data-flow diagram, a 1 is a diagram only, a 2 is a sandbox test with redaction, and a 3 is a completed security review and a signed data processing agreement. For workflow fit, a 0 is an added tab, a 1 is a separate screen, a 2 is one-screen with a manual copy step, and a 3 is one-screen with no re-keying. Tasha's test is the standard: “If it makes me check two systems, it's not helping.”</p>
+
+        <h3>Build, buy, or partner is a strategic choice</h3>
+        <p>Build, buy, and partner are not moral categories. Build gives control and differentiation at the cost of engineering time and permanent support. Buy gives speed and a vendor roadmap at the cost of lock-in and per-seat growth. Partner gives integration capacity at the cost of coordination and a second margin. Compare them on time to value, control, unit cost at scale, support burden, differentiation, and exit. Harborline's CIO prefers composition over a single platform; the CFO prefers predictable unit costs over seat licenses. Your handoff has to make those preferences testable, not just acknowledged.</p>
+
+        <h3>How to use it</h3>
+        <ol>
+          <li><strong>Write the outcome.</strong> Pull the business metric and guardrails from the evaluation plan. One sentence, one threshold.</li>
+          <li><strong>Write eight user stories.</strong> Name the actor, the job, and the value. Cover the failure and escalation paths, not only the happy path.</li>
+          <li><strong>Make every story testable.</strong> Use given/when/then. If two reviewers can disagree about pass or fail, rewrite it.</li>
+          <li><strong>Set five NFRs.</strong> Latency, availability, audit, privacy, support. Each has a threshold and a test.</li>
+          <li><strong>Write the data contracts.</strong> Fields, source, direction, identity, retention, owner. Mark every copy.</li>
+          <li><strong>Script the demo.</strong> Thirty minutes: happy path, failure path, data-flow walkthrough. Give the vendor the script in advance.</li>
+          <li><strong>Score the evidence.</strong> Six criteria, weights sum 100, scoring guide defined before the demo. No evidence, no points.</li>
+        </ol>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">The polished demo</span>
+          <p><strong>A demo is a sample selected by the vendor.</strong> It is not a test set, a reference check, or a security review. If the vendor will not run Harborline's failure cases, will not show where the data goes, or cannot name who supports the pilot at 2 a.m., the demo is entertainment. Score it accordingly.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="concepts">
+        <h2>Key concepts</h2>
+        <dl class="concept-grid">
+          <div class="concept">
+            <dt>Handoff pack</dt>
+            <dd>The bundle a builder can execute against: outcome, stories, acceptance criteria, NFRs, data contracts, demo script, scorecard, questions, and exit. It is not a slide deck.</dd>
+          </div>
+          <div class="concept">
+            <dt>User story</dt>
+            <dd>A short statement of who needs what and why: “As a dispatcher, I need the source email beside the draft so I can decide whether to send.” It is not a feature name.</dd>
+          </div>
+          <div class="concept">
+            <dt>Acceptance criterion</dt>
+            <dd>A testable condition for done, usually given/when/then. If two reviewers can disagree about pass or fail, it is not acceptance criteria.</dd>
+          </div>
+          <div class="concept">
+            <dt>Non-functional requirement</dt>
+            <dd>A quality the system must meet: latency, availability, audit, privacy, support. It is testable and often decides whether the pilot is usable; it is not a nice-to-have.</dd>
+          </div>
+          <div class="concept">
+            <dt>Data contract</dt>
+            <dd>An agreement on fields, source, direction, identity, retention, and ownership for data exchanged with the system. It is not a data dump.</dd>
+          </div>
+          <div class="concept">
+            <dt>Failure-case demo</dt>
+            <dd>A scripted demonstration of the paths that hurt: wrong ETA, missing source, PII, outage. It is evidence of behavior, not a polished sales sample.</dd>
+          </div>
+          <div class="concept">
+            <dt>Vendor scorecard</dt>
+            <dd>A weighted comparison across six criteria with predefined evidence levels. It is not a gut-feel ranking or a feature checklist.</dd>
+          </div>
+          <div class="concept">
+            <dt>Reference check</dt>
+            <dd>A structured conversation with a customer who has run the vendor in a comparable operation. It is evidence; the vendor's logo wall is not.</dd>
+          </div>
+          <div class="concept">
+            <dt>Exit plan</dt>
+            <dd>The export, deletion, contract unwind, replacement path, time, and cost of leaving. It is a requirement, not a negotiating tactic.</dd>
+          </div>
+          <div class="concept">
+            <dt>Build / buy / partner</dt>
+            <dd>A strategic choice about who builds and operates the system. It is not a default, and it changes control, cost, support, and exit.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="foundry">
+        <h2>Where this fits in Microsoft Foundry</h2>
+        <p>Microsoft Foundry is a platform for composing AI applications from models, agents, tools, and knowledge, with evaluation, observability, and governance around them. A vendor may build on it, or may not. Your job is not to pick a logo; it is to specify the evidence a builder must produce and to ask whether the platform makes that evidence easier to see.</p>
+        <p>The <a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">Foundry overview</a> describes the capabilities. Use this mapping to turn a handoff requirement into a question an engineer or vendor can answer with a test.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Handoff requirement</th><th>Foundry capability to discuss</th><th>Question to ask an engineer or vendor</th></tr></thead>
+            <tbody>
+              <tr><td>Prove quality on Harborline cases</td><td>Foundry Evaluations against a test set</td><td>Can we run our 20-case pilot test set, including failure cases, before we sign? Who reviews the results?</td></tr>
+              <tr><td>Connect data without an uncontrolled copy</td><td>Project connections, Foundry IQ, Toolbox and MCP</td><td>Is data queried in place or copied? Which identity is used, where is it stored, and what is logged?</td></tr>
+              <tr><td>See what the system did</td><td>Foundry Observability: traces and monitoring</td><td>Can traces, tool calls, approvals, and overrides be exported? What is redacted and retained?</td></tr>
+              <tr><td>Control who changes behavior</td><td>RBAC and the control plane</td><td>Which role can change a prompt, model, or threshold? Is the change reviewed and logged?</td></tr>
+              <tr><td>Leave without losing the work</td><td>Exportable assets and standard interfaces</td><td>Can prompts, evaluation data, and configurations be exported? What is the exit cost and time?</td></tr>
+              <tr><td>Operate at 2 a.m.</td><td>Monitoring and the support model</td><td>Who supports the pilot at 2 a.m., what is the escalation path, and what happens during an outage?</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--foundry">
+          <span class="callout__label">The Foundry pathway, from the analyst's seat</span>
+          <p><strong>You specify and question; you do not build or procure by logo.</strong> You will not provision a Foundry resource or run an evaluation in this curriculum. You will write requirements, ask what the platform can prove, and require a sandbox test, a reference check, and a security review. A capability claim is not evidence until it is tested on Harborline's cases.</p>
+        </div>
+
+        <p>Read the <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">product and capability map</a> with a procurement lens. Notice that identity, evaluation, tracing, and policy are platform features — and exactly the areas where a vendor deck is thinnest.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="check">
+        <h2>Check your understanding</h2>
+        <p>Answer these before you write the handoff. If you cannot answer one, reread the section rather than asking an agent for the answer.</p>
+        <div class="quiz">
+          <details>
+            <summary>1. Why is a demo not evidence?</summary>
+            <p>A demo is a sample chosen by the vendor, usually on the happy path. Evidence is a test on Harborline's cases, a reference check with a comparable customer, a security review, and a contract with acceptance criteria. The demo can start a conversation; it cannot close a decision.</p>
+          </details>
+          <details>
+            <summary>2. What makes an acceptance criterion testable?</summary>
+            <p>An observer can say pass or fail without asking the author what they meant. Given/when/then helps: given a Tier 1 exception with a carrier email, when the draft opens, then the source and customer tier are visible without leaving the TMS. Vague adjectives are not criteria.</p>
+          </details>
+          <details>
+            <summary>3. Why do NFRs decide whether a pilot is usable?</summary>
+            <p>A tool can be functionally correct and still fail the operation: too slow at peak, unavailable during an outage, unauditable, or unsupported at 2 a.m. NFRs set the thresholds and the tests for latency, availability, audit, privacy, and support.</p>
+          </details>
+          <details>
+            <summary>4. Why must the demo include a failure path?</summary>
+            <p>The failure path is where trust, safety, and cost are decided. A vendor that only shows the happy path has not shown what happens when the carrier email and TMS disagree, a source is missing, PII appears, or the system is down. Elena's standard is explicit: a demo that only shows the happy path is theater.</p>
+          </details>
+          <details>
+            <summary>5. What must an exit plan include?</summary>
+            <p>Data export, deletion, contract unwind, replacement path, time, and cost, plus who approves the exit. Sam's test is “how do we leave?” A vendor with no exit plan has pricing power over Harborline and a permanent seat in the run budget.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="project">
+        <h2>Project: handoff pack + vendor scorecard</h2>
+
+        <h3>Scenario</h3>
+        <p>The pilot has cleared the cost and risk reviews with conditions. Sam Patel will block a vendor with an uncontrolled data copy or no exit plan. Priya Nair will block a vendor that trains on documents or lacks human sign-off. Karen Liu will challenge per-seat pricing and hidden run costs. Tasha Brooks will reject a tool that adds clicks. The pilot is read-only to the TMS, uses the exception mailbox, and runs with 12 dispatchers in the Pacific Northwest. The exception mailbox is the de facto integration layer, and the broker portal still has no API, so any customs workflow must design the handoff, not just the extraction.</p>
+        <p>You will build a handoff pack and vendor scorecard for your chosen opportunity. The default is <strong>O1, exception triage and response</strong>. Use your Module 06 blueprint, Module 07 evaluation plan, Module 08 cost model, and Module 09 risk register as inputs. The pack must be specific enough that two vendors would build the same thing and a reviewer could score them the same way.</p>
+
+        <h3>What you will produce</h3>
+        <p>A handoff pack plus vendor scorecard, with a source log and an assumption log. The artifact lives in <code>project/handoff-pack.md</code>. Start from <a href="project/TEMPLATE.md"><code>project/TEMPLATE.md</code></a> and check your work against <a href="project/RUBRIC.md"><code>project/RUBRIC.md</code></a>.</p>
+
+        <pre><code>project/
+├── README.md
+├── handoff-pack.md     # the artifact
+├── sources.md          # requirements traced to prior artifacts and case pack
+└── assumptions.md      # NFR targets and vendor judgments, with validation</code></pre>
+
+        <h3>Requirements</h3>
+        <div class="req">
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Eight user stories with testable acceptance criteria.</strong><p>Cover the happy path, the failure path, and escalation. Each criterion is given/when/then and can be judged pass or fail by two reviewers without a debate.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Five non-functional requirements.</strong><p>Latency, availability, audit, privacy, and support. Each has a threshold, a test method, and a source or <code>[assumption]</code> label. “Fast” and “secure” are not requirements.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Three failure-case demo scenarios.</strong><p>Wrong ETA or missing source, PII leakage, and a 2 a.m. outage or fallback. Each has a setup, an expected behavior, and a pass criterion.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A 30-minute demo script.</strong><p>Happy path, failure path, and a data-flow walkthrough. Give the vendor the script in advance and score what they show, not what they promise.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A weighted vendor scorecard.</strong><p>Six criteria, weights sum to 100, and a 0–3 scoring guide defined before the demo. Include outcome fit, workflow fit, data and security, evidence quality, support, and commercial and exit.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Ten engineering questions, reference checks, an RFP outline, and an exit plan.</strong><p>The questions cover data flow, identity, logging, model swap, outage, 2 a.m. support, latency, residency, exit cost, and exit time. The exit plan names export, deletion, unwind, replacement, and owner.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>Data contracts for the TMS, mailbox, and CRM.</strong><p>Fields, direction, identity, refresh, retention, and owner. Mark every copy and every read-only path.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>A two-vendor comparison with a sensitivity check.</strong><p>Score two synthetic vendors, then change one weight by 10 points and show whether the ranking changes. If it does, say which evidence you need before choosing.</p></div>
+          </div>
+        </div>
+
+        <h3>Milestones</h3>
+        <ul class="timeline">
+          <li><span class="timeline__time">1:00</span><strong>Read and scope.</strong> Read the blueprint, evaluation plan, cost model, risk register, and the Sam, Priya, Karen, and Tasha interviews. Write the outcome and pilot boundary.</li>
+          <li><span class="timeline__time">1:00</span><strong>Write the stories.</strong> Eight user stories across happy path, failure, and escalation. Name the actor, job, and value.</li>
+          <li><span class="timeline__time">1:30</span><strong>Write acceptance criteria.</strong> Given/when/then for every story. Remove any criterion two reviewers could dispute.</li>
+          <li><span class="timeline__time">1:00</span><strong>Set NFRs and data contracts.</strong> Five thresholds, five tests, and the field-level data path for TMS, mailbox, and CRM.</li>
+          <li><span class="timeline__time">1:00</span><strong>Design failure demos and the script.</strong> Three scenarios, a 30-minute run of show, and the data-flow walkthrough.</li>
+          <li><span class="timeline__time">1:15</span><strong>Build the scorecard.</strong> Six criteria, weights sum 100, evidence levels 0–3, and a scoring rule for missing evidence.</li>
+          <li><span class="timeline__time">1:00</span><strong>Questions and reference checks.</strong> Ten engineering questions, reference-check prompts, and the RFP outline.</li>
+          <li><span class="timeline__time">0:45</span><strong>Exit plan.</strong> Export, deletion, unwind, replacement, time, cost, and owner. Test it against Sam's questions.</li>
+          <li><span class="timeline__time">1:30</span><strong>Review and package.</strong> Run the Sam/Priya review, fix the weakest criterion, complete the logs, and update the README.</li>
+        </ul>
+
+        <h3>Acceptance criteria</h3>
+        <ul class="checklist">
+          <li>Eight user stories cover the happy path, failure path, and escalation, each with testable acceptance criteria.</li>
+          <li>Five NFRs cover latency, availability, audit, privacy, and support, each with a threshold and a test.</li>
+          <li>Three failure-case demos include a setup, expected behavior, and pass criterion.</li>
+          <li>The 30-minute demo script includes the happy path, the failure path, and a data-flow walkthrough.</li>
+          <li>The scorecard has six criteria, weights that sum to 100, and a 0–3 guide defined before scoring.</li>
+          <li>Ten engineering questions cover data flow, identity, logging, model swap, outage, support, latency, residency, and exit.</li>
+          <li>Reference-check questions and an RFP outline are included.</li>
+          <li>The exit plan names export, deletion, unwind, replacement, time, cost, and owner.</li>
+        </ul>
+
+        <h3>Proof it works</h3>
+        <p>A strong story and criterion are specific enough to demo and to score. This example is illustrative, not a complete answer:</p>
+        <div class="callout callout--tip">
+          <span class="callout__label">Example story</span>
+          <p><strong>Story:</strong> As a dispatcher, I can see the source email and the customer tier beside a draft so I can decide whether to send, edit, or escalate. <strong>Acceptance:</strong> Given a Tier 1 exception with a carrier email, when the draft opens, then the source email and customer tier are visible without leaving the TMS. Given no source is found, when the draft opens, then the send action is blocked and an escalation is suggested. <strong>Demo:</strong> the vendor shows both paths, including the blocked send, and then walks through where the email text is stored and logged.</p>
+        </div>
+        <p>A weak version says “the tool should help dispatchers respond faster.” It cannot be demoed, scored, or enforced. The difference is not detail for its own sake; it is whether the vendor can be held to the outcome.</p>
+
+        <h3>If you get stuck</h3>
+        <ul>
+          <li><strong>The story is too broad.</strong> Narrow to one actor, one decision, and one moment. “Dispatcher reviews a Tier 1 draft” is testable; “improve exception handling” is not.</li>
+          <li><strong>The criterion is untestable.</strong> Add the observable: what appears, what is blocked, what is logged, who approves. If you cannot see it in a demo, it is not a criterion.</li>
+          <li><strong>You do not know an NFR target.</strong> Label it <code>[assumption]</code>, set a pilot test, and name the owner who will confirm it. Do not replace a threshold with an adjective.</li>
+          <li><strong>The vendor will not answer.</strong> Score the criterion zero and record the refusal. A vendor that cannot explain data flow or 2 a.m. support has already failed the handoff.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="agent">
+        <h2>Working with your AI analyst</h2>
+        <p>You will use an AI assistant as an analyst's apprentice: to extract requirements, challenge a vendor's claims, draft stories and criteria, build the scorecard, and review the pack as Sam and Priya. You are responsible for the judgment. Every prompt has a source boundary, a no-invention rule, and a verification step because a requirement invented by an assistant becomes a contract term.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Before you prompt</span>
+          <p><strong>Give the assistant the prior artifacts and the case pack, not a vague request.</strong> Tell it which files are in scope, that it may not add facts or vendor capabilities, and that every missing threshold must be labeled <code>[assumption]</code>. Do not paste real vendor or customer data into any tool.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Frame</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Act as Harborline's procurement lead. I am deciding whether to recommend a build, buy, or partner handoff for a 12-week exception-triage pilot, and which vendor evidence I require before shortlisting. Using only the attached handoff draft and case pack, ask me five questions that test the decision. Cover outcome, testability, data flow, 2 a.m. support, and exit. For each question, tell me what answer would make you reject a vendor. Do not invent data or vendor capabilities; label missing values [assumption].</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It frames the handoff as a procurement decision and forces the learner to name the evidence that disqualifies a vendor, not just the features that impress.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each question maps to a section of the handoff pack. If it does not, the pack is missing a decision criterion.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Research</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Using only the attached Module 06 blueprint, Module 07 evaluation plan, Module 08 cost model, Module 09 risk register, and the Harborline case pack, build a requirement evidence table for the exception-triage handoff. Columns: requirement, source file and section, type (business requirement, NFR, risk control, assumption), test method, and owner. Include at least three contradictions or gaps across the artifacts. Produce a source log that traces every row. Do not invent data, facts, or vendor capabilities; label missing thresholds [assumption] with a validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It traces the handoff back to the prior artifacts and exposes contradictions before they become contract terms.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Pick five rows and open the cited artifact. If a requirement cannot be traced, it is an invention or an assumption.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Challenge</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Argue against my current vendor recommendation and against the evidence I plan to accept. Steel-man the case that the demo is theater, that the vendor will make an uncontrolled data copy, that 2 a.m. support is a slide, that the model cannot be swapped, and that the exit cost is understated. Use only the attached handoff pack and case pack. For each argument, name the evidence I should demand, the acceptance criterion that would catch it, and the scorecard weight that should change. Do not invent data or vendor claims; label missing values [assumption].</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It attacks the evidence standard rather than the vendor's personality, which is where procurement failures actually occur.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> At least two arguments should change the scorecard or the demo script. If every argument is easy to dismiss, the pack was not attached.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Draft</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Draft eight user stories and acceptance criteria for the exception-triage pilot. Cover the happy path, the failure path, and escalation. Use this format for each: story (actor, job, value), then at least two given/when/then criteria, then the demo evidence that would prove it. Use only the attached blueprint, evaluation plan, and risk register. Every factual constraint must cite a source; every threshold without a source must be labeled [assumption] with a test. Do not invent a vendor capability or a Harborline policy. After the draft, list the three criteria you are least confident are testable.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> The format forces observable behavior and a demo path, and the confidence list exposes criteria that are still too vague.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Ask whether two reviewers could disagree on pass or fail. If yes, rewrite the criterion with a visible action, block, or log entry.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Model</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Build a weighted vendor scorecard for the exception-triage pilot with six criteria: outcome fit, workflow fit, data and security, evidence quality, support and operability, and commercial and exit. Weights must sum to 100. Define a 0–3 scoring guide for each criterion before scoring. Score three synthetic vendors, Vendor A, Vendor B, and Vendor C, using only the evidence in the attached handoff pack; give a vendor 0 when evidence is missing. Then change one weight by 10 points and show whether the ranking changes. Do not invent evidence; label every judgment [assumption] with its basis.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It makes the comparison explicit, penalizes missing evidence, and tests whether the winner is an artifact of the weighting.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Recompute one vendor's total by hand. If the ranking changes with a small weight shift, name the evidence you need before choosing.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Review this handoff pack twice. First as Sam Patel: argue against approving the vendor and name every blocker around data copies, identity, logging, model swap, 2 a.m. support, latency, residency, and exit. Then as Priya Nair: argue against approving and name every blocker around training on documents, human sign-off, audit, retention, and correction. Do not rewrite the pack. Return the five fixes that would change your decision, ordered by impact, and the one requirement you would not waive. Do not invent data; label missing values [assumption].</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It forces two veto holders to attack the same contract from different incentives, which is how a real vendor review ends in conditions rather than applause.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each blocker points to a story, NFR, question, or exit term. If it does not, it is generic feedback.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="ship">
+        <h2>Ship it</h2>
+        <ul class="checklist">
+          <li><code>project/handoff-pack.md</code> has eight user stories with testable acceptance criteria, covering happy path, failure, and escalation.</li>
+          <li>Five NFRs cover latency, availability, audit, privacy, and support, each with a threshold and a test.</li>
+          <li>Three failure-case demos and a 30-minute script include the happy path, the failure path, and the data-flow walkthrough.</li>
+          <li>The scorecard has six criteria, weights that sum to 100, and a 0–3 guide defined before scoring.</li>
+          <li>Ten engineering questions, reference-check questions, and an RFP outline are complete.</li>
+          <li>The exit plan names export, deletion, unwind, replacement, time, cost, and owner.</li>
+          <li>The data contracts show fields, source, direction, identity, retention, and owner for TMS, mailbox, and CRM.</li>
+          <li>The source and assumption logs trace every requirement and NFR target, and no vendor capability is presented as fact.</li>
+        </ul>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What good looks like</span>
+          <p><strong>A pack two vendors could build from and one reviewer could score.</strong> The stories are specific. The criteria are testable. The failure path is scripted. The NFRs have numbers. The scorecard rewards evidence and gives zero for a promise. The exit plan is real. A good handoff does not make the vendor look good; it makes the decision defensible.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="reflect">
+        <h2>Reflect &amp; defend</h2>
+        <h3>Questions a stakeholder will ask</h3>
+        <ol>
+          <li>Which requirement proves the tool handles the failure path, not just the demo?</li>
+          <li>Where does the data live, is it copied, and who can revoke access?</li>
+          <li>What happens at 2 a.m. when the carrier sends a PDF and the model is down?</li>
+          <li>Who supports the pilot, and what is the escalation path?</li>
+          <li>How does the scorecard treat missing evidence?</li>
+          <li>Can we swap the model or the vendor, and what does exit cost?</li>
+          <li>Why build, buy, or partner rather than the other two?</li>
+        </ol>
+
+        <h3>Your 90-second readout</h3>
+        <p>Record yourself or present to a friend. Cover the outcome, one story and its acceptance criterion, one NFR and its test, one failure-case demo, the scorecard weights, the exit plan, and the vendor evidence you still need. Do not read the pack aloud. Practice saying “I recommend shortlisting this vendor, conditional on…” and then name the evidence and the date.</p>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Interview connection</span>
+          <p><strong>“How do you evaluate a vendor?” is a judgment question disguised as a process question.</strong> The strongest answer starts with the outcome and the failure path, not the feature list. It names the evidence hierarchy, the scorecard weights, the 2 a.m. support question, and the exit plan. Keep this pack; it shows you can protect a project from a persuasive demo.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="resources">
+        <h2>Resources</h2>
+        <ul class="resource-list">
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">What is Microsoft Foundry?</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">Foundry product and capability map</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/evaluate-generative-ai-app">Evaluate a generative AI application in Foundry</a><span>Microsoft Learn · 25 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/observability">Foundry observability</a><span>Microsoft Learn · 15 min</span></li>
+          <li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI Risk Management Framework</a><span>NIST · reference</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai/">AI adoption framework</a><span>Microsoft Learn · 20 min</span></li>
+          <li><a href="../../case-pack/opportunity-longlist.md">Harborline opportunity longlist: O1 scope and value hypothesis</a><span>Local · 15 min</span></li>
+          <li><a href="../../case-pack/data-inventory.md">Harborline data inventory: access paths and constraints</a><span>Local · 15 min</span></li>
+        </ul>
+      </section>
+
+      <div data-status-mount></div>
+
+      <nav class="lesson-nav" aria-label="Module navigation">
+        <a class="lesson-nav__link" href="../09-risk-and-governance/lesson.html">
+          <span>Previous module</span>
+          <strong>09 · Risk, Governance &amp; Responsible AI</strong>
+        </a>
+        <a class="lesson-nav__link lesson-nav__link--next" href="../11-executive-communication/lesson.html">
+          <span>Next module</span>
+          <strong>11 · Executive Communication &amp; Change</strong>
+        </a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <span>From Opportunity to Pilot · Module 10 of 13</span>
+    <span><a href="../../index.html">Curriculum home</a> · <a href="../../index.html#progress">Progress</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/progress.js"></script>
+<script>
+  AnalystProgress.mountLesson({
+    id: '10',
+    title: 'Handoff & Vendor Evaluation',
+    hours: 10
+  });
+</script>
+</body>
+</html>

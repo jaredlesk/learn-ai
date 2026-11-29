@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en" data-lesson-id="06" data-lesson-hours="10">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 06 · Solution Blueprint &amp; Requirements · From Opportunity to Pilot</title>
+<meta name="description" content="Design a socio-technical blueprint for a Harborline AI solution: trigger, inputs, AI steps, human check, system of record, outcome, and testable requirements.">
+<link rel="icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body class="phase-2">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand__mark" aria-hidden="true">A</span>
+      <span>From Opportunity to Pilot</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="../../index.html#pathway">Pathway</a>
+      <a href="../../index.html#schedule">Schedule</a>
+      <a href="../../index.html#lessons">Modules</a>
+      <a href="../../index.html#setup">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="lesson-shell">
+
+  <header class="lesson-hero phase-2">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="../../index.html">Curriculum</a> <span>/</span>
+        <span>Phase 2 · Define</span> <span>/</span>
+        <span>Module 06</span>
+      </div>
+      <div class="lesson-hero__meta">
+        <span class="phase-tag">Phase 2 · Define</span>
+        <span class="pill">10 hours</span>
+        <span class="status-chip" data-lesson-chip>Not started</span>
+      </div>
+      <h1>Solution Blueprint &amp; Requirements</h1>
+      <p class="lede">A blueprint is not an architecture diagram. It is the agreement about what the solution must contain to work safely: where it starts, what it reads, what the model does, who checks it, where the result lands, and what happens when it fails. Without that agreement, you get a demo that cannot operate.</p>
+      <div class="lesson-hero__facts">
+        <div><span>Artifact</span><strong>Blueprint + requirements</strong></div>
+        <div><span>Case</span><strong>Harborline Logistics</strong></div>
+        <div><span>Decision</span><strong>What must it contain to work safely, and how will we know it is built?</strong></div>
+        <div><span>Prerequisites</span><strong>Module 05 pattern memo</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap lesson-layout">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#why">Why this module exists</a></li>
+        <li><a href="#model">The blueprint model</a></li>
+        <li><a href="#concepts">Key concepts</a></li>
+        <li><a href="#foundry">Where Foundry fits</a></li>
+        <li><a href="#check">Check your understanding</a></li>
+        <li><a href="#project">Project: blueprint and requirements</a></li>
+        <li><a href="#agent">Working with your AI analyst</a></li>
+        <li><a href="#ship">Ship it</a></li>
+        <li><a href="#reflect">Reflect &amp; defend</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ol>
+    </aside>
+
+    <article class="lesson-body">
+
+      <!-- ================================================================ -->
+      <section id="why">
+        <h2>Why this module exists</h2>
+        <p>The 2025 Harborline chatbot had a model, a knowledge base, and a polished demo. It had no citation, no escalation path, no named owner, no evaluation, and no system of record. In the demo, a driver asked a question and got an answer. In operation, a driver asked a question, got a confident wrong per-diem rate, and had no way to know which policy article the answer came from or who to ask when it was wrong. That is <strong>demo architecture</strong>: boxes that look like a solution but have no socio-technical spine.</p>
+        <p>The 2026 customs RPA had the same gap in another form. It cut manual entry by 12%, then broke whenever a form changed. There was no exception path, no owner for the broken state, and no rollback that a specialist could run at the desk. The process had a happy path and a repair queue; when the form changed, the queue became the process.</p>
+        <p>Neither failure was a weak model. Both were missing a design: nobody had written down what happens when the input is ambiguous, which system owns the result, who has authority to approve or override, or how the solution is turned off. A blueprint makes those decisions visible before a build team spends on them.</p>
+        <p>The decision you will be able to make is specific: given a chosen pattern, specify what the solution must contain to work safely, and write requirements a build team can test. In an internship, you sit between business and engineering. An engineer will ask “what should it do when the carrier email and the TMS disagree?” If your answer is “handle it,” you have written a wish, not a requirement. If your answer is “show both, cite both, and route to the dispatcher with the conflict flagged,” you have written a design.</p>
+
+        <div class="callout callout--why">
+          <span class="callout__label">The one idea</span>
+          <p><strong>A blueprint is a socio-technical design, not an architecture diagram.</strong> The diagram is the easy part. The value is in the system of record, the human authority, the exception path, and the exit. If those are missing, the model is a demo with a login.</p>
+        </div>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What you will be able to do</span>
+          <p>You will draw a trigger-to-outcome blueprint, name the system of record for every data element, define the human roles and the exception path, and convert the design into eight testable user stories, five non-functional requirements, a failure-mode table, and a rollback plan. That is the contract a build team can accept or challenge.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="model">
+        <h2>The blueprint model: the spine and the line below it</h2>
+
+        <blockquote>A blueprint is the trigger-to-outcome spine of the work plus everything below the line that makes it safe: data sources, tools, guardrails, metrics, owners, and the exception path.</blockquote>
+
+        <p>The spine has six boxes, in this order: <strong>Trigger → Inputs → AI step(s) → Human check → System of record → Outcome</strong>. The order matters because it forces you to start with the event that begins the work and end with the result the business can see. Most weak designs start with the model and work backward, which is why they cannot explain how the work begins or where it lands.</p>
+
+        <div class="diagram" role="img" aria-label="Blueprint spine: trigger, inputs, AI steps, human check, system of record, outcome">
+          <div class="flow">
+            <div class="flow__node flow__node--start"><strong>Trigger</strong><span>What starts the work: a TMS event, a carrier email, a customer call.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--data"><strong>Inputs</strong><span>Shipment event, carrier email, customer tier, SOP.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--model"><strong>AI step(s)</strong><span>Classify severity, extract the ETA, retrieve the rule, draft the update.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>Human check</strong><span>Dispatcher reviews evidence, edits, sends; Tier 1 approval.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--tool"><strong>System of record</strong><span>TMS exception note and status; sent message in email.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--end"><strong>Outcome</strong><span>Customer hears before they call; dispatcher closes the exception.</span></div>
+          </div>
+        </div>
+
+        <p>Below the line sit the things that make the spine operational. The first is the <strong>data source and access path</strong> for every input. The second is the <strong>tools</strong> the AI step can call and whether each is read or write. The third is the <strong>guardrails</strong>: what the model may not do, what must be cited, what requires approval. The fourth is the <strong>metrics</strong> that will show whether the blueprint works. The fifth is the <strong>owner</strong> for each component and each failure. The sixth is the <strong>exception path</strong>: what happens when the input is missing, the model is unsure, a system is down, or the customer is angry.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Layer</th><th>Question it answers</th><th>Harborline O1 example</th><th>If it is missing</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Spine</strong></td><td>How does the work start, what does it produce, and where does it land?</td><td>TMS event or carrier email → draft update → dispatcher sends → TMS note</td><td>The demo has no beginning or end</td></tr>
+              <tr><td><strong>Data sources and access</strong></td><td>What does it read, from where, under whose permission?</td><td>D1 TMS events, D2 exception mailbox (the de facto integration layer), D5 customer tier, D9 SOP</td><td>The pilot assumes a data dump</td></tr>
+              <tr><td><strong>Tools</strong></td><td>What can it look up or change?</td><td>Read-only TMS and CRM; no write-back in the pilot</td><td>Scope expands into a different security review</td></tr>
+              <tr><td><strong>Human authority</strong></td><td>Who approves, overrides, or signs off?</td><td>Dispatcher approves a Tier 1 send; a customs specialist approves any tariff code</td><td>A regulated output bypasses review</td></tr>
+              <tr><td><strong>Guardrails</strong></td><td>What must it never do, and what must it cite?</td><td>No send without a human; every ETA cites a source; PII redaction</td><td>The model becomes the policy</td></tr>
+              <tr><td><strong>Metrics</strong></td><td>How will we know it works?</td><td>Proactive update rate, first-update time, rework, CSAT</td><td>The pilot is judged on vibes</td></tr>
+              <tr><td><strong>Owners</strong></td><td>Who is accountable for each component and failure?</td><td>Tasha for workflow, Sam for integration, Marcus for customer escalation</td><td>Everyone owns it, so no one does</td></tr>
+              <tr><td><strong>Exception path</strong></td><td>What happens when the happy path fails?</td><td>Low confidence → dispatcher queue; angry customer → Marcus; outage → manual process</td><td>The first variation becomes an incident</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Walk one case end to end</h3>
+        <p>Use O1 and a single Tier 1 reefer exception. The trigger is a carrier email at 4:12 a.m. saying the trailer is down with a coolant leak, or a TMS event showing a missed milestone. The inputs are the TMS shipment record, the carrier email with its reference number, the customer tier and SLA from the CRM, and the escalation SOP. The AI steps classify the severity, extract the carrier's ETA and reference, retrieve the escalation rule for a Tier 1 temperature-sensitive load, and draft a customer update. The human check is the dispatcher: they see the source email, the TMS timestamp, the customer tier, and the draft; they edit and send, or escalate if the ETA is uncertain. The system of record is the TMS; the sent message lives in the email system; the dispatch note records the action. The outcome is a customer update before the 30-minute Tier 1 SLA, and a dispatcher who does not have to reconcile three systems by hand.</p>
+        <p>Now add the exception path. If the carrier email and TMS disagree, the draft must show both and the dispatcher decides. If the model cannot extract a reference number, it must not invent one; it routes to the dispatcher with the missing field flagged. If the customer is angry or the shipment involves a claim, the dispatcher escalates to Marcus's team rather than sending a drafted update. If the TMS is down, the workflow falls back to the shared mailbox and a manual note. If the model is unavailable, the dispatcher sees the queue as it is today. Every one of those is a design decision, not an implementation detail.</p>
+
+        <h3>How to use the blueprint</h3>
+        <ol>
+          <li><strong>Walk one real case, not the average case.</strong> Pick a messy exception with a carrier email, a stale TMS ETA, and a Tier 1 customer. Draw the spine for that case.</li>
+          <li><strong>Mark the system of record for each data element.</strong> Shipment event, customer tier, SLA, draft, send, disposition. If two systems claim ownership, decide which one is authoritative for the pilot.</li>
+          <li><strong>Name the human authority before the consequence.</strong> Who can approve a send, override a priority, correct a field, or stop the workflow? What do they see, and how long do they have?</li>
+          <li><strong>Write the exception path before the happy path.</strong> Missing data, low confidence, conflicting sources, system outage, angry customer, PII. Each needs a route and an owner.</li>
+          <li><strong>Convert each box into a testable requirement.</strong> A requirement names an actor, a behavior, a condition, and an observable result. “The draft must cite the source email and TMS timestamp for every ETA claim” is testable. “The draft should be accurate” is not.</li>
+          <li><strong>Add the non-functional requirements and the exit.</strong> Latency, availability, audit, privacy, support, rollback, and data deletion. These are not appendix material; they are why the pilot can be approved.</li>
+        </ol>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">The demo-architecture trap</span>
+          <p><strong>A diagram with a model box and an arrow to “customer” is not a blueprint.</strong> If it does not show the trigger, the system of record, the human authority, and the failure path, it cannot be built or tested safely. The missing boxes are where the incidents live.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="concepts">
+        <h2>Key concepts</h2>
+        <dl class="concept-grid">
+          <div class="concept">
+            <dt>Blueprint</dt>
+            <dd>A one-page socio-technical design of the work: trigger, inputs, AI steps, human check, system of record, outcome, and the controls below the line. It is not an architecture diagram or a vendor solution.</dd>
+          </div>
+          <div class="concept">
+            <dt>Trigger</dt>
+            <dd>The event that starts the work: a TMS milestone, a carrier email, a customer call, a customs hold. It is not “the user opens the app”; the trigger exists before the tool.</dd>
+          </div>
+          <div class="concept">
+            <dt>System of record</dt>
+            <dd>The authoritative system for a data element or decision. It is not the system that is easiest to write to; it is the one the business trusts and audits.</dd>
+          </div>
+          <div class="concept">
+            <dt>Trust boundary</dt>
+            <dd>The line where data, identity, or authority changes hands — Harborline to a vendor, one system to another, a model to a human. It is not a network diagram; it is where controls and accountability must be explicit.</dd>
+          </div>
+          <div class="concept">
+            <dt>Human role</dt>
+            <dd>A designed review, approval, correction, override, or escalation with authority, information, and time. It is not a disclaimer or a rubber stamp; the role must be able to change the outcome.</dd>
+          </div>
+          <div class="concept">
+            <dt>Exception path</dt>
+            <dd>The route when the happy path fails: missing data, low confidence, conflicting sources, outage, angry customer, or PII. It is not error handling in code; it is a business process with an owner.</dd>
+          </div>
+          <div class="concept">
+            <dt>User story</dt>
+            <dd>A short statement of who needs what and why: “As a dispatcher, I need to see the carrier email behind the proposed ETA so that I can defend the update.” It is not a feature list.</dd>
+          </div>
+          <div class="concept">
+            <dt>Acceptance criteria</dt>
+            <dd>Testable conditions that define whether a story is done, usually in given/when/then form. They are not wishes; each must have an observable pass or fail.</dd>
+          </div>
+          <div class="concept">
+            <dt>Non-functional requirement</dt>
+            <dd>A requirement about how the system behaves: latency, availability, audit, privacy, support, or rollback. It is not optional polish; it is often the reason a pilot is approved or blocked.</dd>
+          </div>
+          <div class="concept">
+            <dt>Rollback and exit</dt>
+            <dd>The pre-agreed way to stop the workflow, restore the manual process, revoke access, and delete or return data. It is not a failure of the project; it is a condition of starting it.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="foundry">
+        <h2>Where this fits in Microsoft Foundry</h2>
+        <p>Foundry is the platform an engineering team may use to compose the model, knowledge, tools, identity, evaluation, and tracing that your blueprint specifies. The <a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">Foundry overview</a> and the <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">product and capability map</a> are the right references for capability names. They do not replace the blueprint; they tell you what the build team can use to implement it.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Blueprint component</th><th>Foundry capability to discuss</th><th>Question to ask an engineer</th></tr></thead>
+            <tbody>
+              <tr><td>Trigger and input integration</td><td>Connections; API or event integration; project endpoint</td><td>Is the trigger a push or a poll, and what happens when the source is unavailable?</td></tr>
+              <tr><td>AI step and structured output</td><td>Foundry Models with structured output; Agent Service for orchestration</td><td>What schema constrains the output, and what happens when the model cannot fill it?</td></tr>
+              <tr><td>Knowledge and citations</td><td>Foundry IQ — knowledge bases, agentic retrieval, citations</td><td>Where does the knowledge live, how fresh is it, and can every claim cite a source?</td></tr>
+              <tr><td>Tools and actions</td><td>Agent Service; Toolbox / MCP; workflows</td><td>Which tools are read-only, which can write, and who approves a write?</td></tr>
+              <tr><td>Identity and access</td><td>RBAC; identity and access controls; networking and policy</td><td>What identity does the service use, how is access scoped, and how is it revoked?</td></tr>
+              <tr><td>Human approval gate</td><td>Workflow and application layer; approval before send or commit</td><td>Can the system enforce “no send without human approval,” or is that a UI convention?</td></tr>
+              <tr><td>Logging and tracing</td><td>Foundry Observability; traces; monitoring</td><td>Can we reconstruct which sources produced a draft, who edited it, and when it was sent?</td></tr>
+              <tr><td>Evaluation and rollback</td><td>Foundry Evaluations; environment and deployment controls</td><td>What test set will you run, and how do we disable the workflow without breaking the manual process?</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--foundry">
+          <span class="callout__label">You specify the contract; the engineer builds it</span>
+          <p><strong>Do not provision a Foundry resource for this module.</strong> Your job is to write the blueprint and requirements so precisely that an engineer can say “yes, this is buildable,” “no, this needs a different access path,” or “this requirement is not testable.” The platform can supply identity, retrieval, evaluation, tracing, and policy. It cannot decide which system is authoritative, who approves a customer send, or what the business does when the model is wrong. Those are the blueprint.</p>
+        </div>
+
+        <p>Two references are worth reading before the engineering conversation: the <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview">Foundry Agent Service overview</a> for how agents, tools, and knowledge fit together, and <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/what-is-foundry-iq">What is Foundry IQ?</a> for retrieval and citations. Read them for the questions they enable, not a product decision.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="check">
+        <h2>Check your understanding</h2>
+        <p>Answer these before you draw the blueprint. If you cannot answer one, reread the section rather than asking an agent for the answer.</p>
+        <div class="quiz">
+          <details>
+            <summary>1. What are the six boxes of the blueprint spine, and why does the order matter?</summary>
+            <p>Trigger, inputs, AI step(s), human check, system of record, outcome. The order forces you to start with the event that begins the work and end with the result the business sees. Starting with the model produces a demo that cannot explain how the work starts or where it lands.</p>
+          </details>
+          <details>
+            <summary>2. Why name a system of record for each data element?</summary>
+            <p>Because a data element with two owners has no owner. The system of record determines what the business trusts, what gets audited, and where a correction lands. For O1, the TMS is authoritative for shipment events; the email system holds the sent message; the customer portal is not authoritative.</p>
+          </details>
+          <details>
+            <summary>3. What makes a requirement testable?</summary>
+            <p>It names an actor, a behavior, a condition, and an observable result. “The draft must cite the source email and TMS timestamp for every ETA claim” can be tested. “The draft should be accurate” cannot, because accuracy has no defined case or threshold.</p>
+          </details>
+          <details>
+            <summary>4. What belongs in the exception path?</summary>
+            <p>Missing or conflicting data, low model confidence, system outage, angry or high-value customer, PII exposure, and model unavailability. Each needs a route, an owner, and a response the frontline can actually perform at 2 a.m.</p>
+          </details>
+          <details>
+            <summary>5. What is a trust boundary, and why does it matter?</summary>
+            <p>It is where data, identity, or authority changes hands — for example, between Harborline and a vendor or between the model and a human approver. Controls, logging, and accountability must be explicit at that line; otherwise the pilot has a data path nobody can defend.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="project">
+        <h2>Project: the blueprint and requirements brief</h2>
+
+        <h3>Scenario</h3>
+        <p>Elena Ruiz has approved the pattern from Module 05 for a blueprint. Tasha Brooks will run the workflow in the Pacific Northwest; Sam Patel will review the integration; Marcus Chen owns the customer escalation path. They have one question: what exactly are we building, and how will we know it is built?</p>
+        <p>You will produce a one-page blueprint plus a requirements brief for the chosen opportunity. The default is <strong>O1 — exception triage and response copilot</strong>, read-only, human review and send, no write-back to the TMS in the pilot. If Module 05 chose another opportunity, use it and keep the same structure.</p>
+
+        <h3>What you will produce</h3>
+        <p>A one-page blueprint diagram and a four-to-six-page requirements brief, plus a source log and an assumption log. The artifact lives in <code>project/solution-blueprint.md</code>. Start from <a href="project/TEMPLATE.md"><code>project/TEMPLATE.md</code></a> and check your work against <a href="project/RUBRIC.md"><code>project/RUBRIC.md</code></a>.</p>
+
+        <pre><code>project/
+├── README.md
+├── solution-blueprint.md    # the artifact
+├── sources.md               # every claim traced to a case source
+└── assumptions.md           # every number or belief not yet verified</code></pre>
+
+        <h3>Requirements</h3>
+        <div class="req">
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A trigger-to-outcome diagram.</strong><p>Six boxes in order, plus the exception path drawn as a branch. Name the trigger, the inputs, the AI step(s), the human check, the system of record, and the outcome for one real case.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A component and data-flow table with a system of record for every data element.</strong><p>Shipment event, customer tier, SLA, draft, send, disposition. Where the TMS, CRM, mailbox, and portal disagree, say which one is authoritative for the pilot and why.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Human roles with authority and timing.</strong><p>Who reviews, approves, overrides, and escalates? What do they see, how long do they have, and can they stop the workflow? Tier 1 sends require explicit approval; uncertain ETAs require a decision, not a guess.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Eight user stories with acceptance criteria.</strong><p>Each story uses “As a ___, I need ___, so that ___.” Each has given/when/then acceptance criteria that a tester could run without asking you what you meant.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Five non-functional requirements.</strong><p>Latency, availability, audit, privacy, and support. Each has a target or constraint, a measurement method, and an owner. “Fast” and “secure” are not requirements.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A failure-mode table and a rollback.</strong><p>At least six failure modes with detection, response, and owner. The rollback names how to stop the workflow, restore the manual process, revoke access, and delete or return data.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A trust-boundary table.</strong><p>Show every place data or authority changes hands — mailbox to model, model to dispatcher, draft to customer, vendor to Harborline. Name the control and the owner at each line.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Five open questions for engineering.</strong><p>Each question names why it matters, who can answer it, and the date you need the answer. “Can the workflow read the mailbox without exporting it?” is a question; “security” is not.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>A 2 a.m. walkthrough.</strong><p>Walk one exception at 2 a.m. with a carrier PDF, no account manager, and a Tier 1 customer. Show every step, every delay, and the escalation.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>A testability review.</strong><p>Give every requirement a test method, an evidence source, and a pass condition. Flag any requirement that a tester could not run without asking you what you meant.</p></div>
+          </div>
+        </div>
+
+        <h3>Milestones</h3>
+        <ul class="timeline">
+          <li><span class="timeline__time">0:45</span><strong>Read the pattern memo.</strong> Re-read your Module 05 choice, the human check, and the failure modes. Mark what the blueprint must make true.</li>
+          <li><span class="timeline__time">1:00</span><strong>Walk one case.</strong> Pick a Tier 1 reefer exception with a carrier email and a stale TMS ETA. Write the six spine boxes from memory, then check them against the process notes.</li>
+          <li><span class="timeline__time">1:15</span><strong>Draw the diagram.</strong> Add the exception branch, the trust boundaries, and the system of record for each element. Keep it to one page.</li>
+          <li><span class="timeline__time">1:30</span><strong>Define the human roles.</strong> Review, approve, override, escalate. Specify what each role sees, how long they have, and what authority they hold.</li>
+          <li><span class="timeline__time">1:30</span><strong>Write eight user stories.</strong> Use the story format and given/when/then acceptance criteria. Make each one testable by someone who was not in the workshop.</li>
+          <li><span class="timeline__time">1:30</span><strong>Write the five NFRs and the failure table.</strong> Add detection, response, owner, and rollback. Mark every assumption.</li>
+          <li><span class="timeline__time">1:00</span><strong>Challenge the design.</strong> Run the security-architect prompt. Fix the uncontrolled data copy, the missing identity, or the untestable requirement.</li>
+          <li><span class="timeline__time">0:45</span><strong>Review as Sam and Tasha.</strong> Answer the five hardest questions. Record what you changed.</li>
+          <li><span class="timeline__time">0:45</span><strong>Package the artifact.</strong> Final proofread, source and assumption logs, and a one-page summary for Elena.</li>
+        </ul>
+
+        <h3>Acceptance criteria</h3>
+        <ul class="checklist">
+          <li>The one-page blueprint shows trigger, inputs, AI step(s), human check, system of record, outcome, and the exception branch.</li>
+          <li>Every data element has a named system of record, and conflicting sources have a stated rule.</li>
+          <li>The human roles name authority, information, and timing; Tier 1 sends require explicit approval.</li>
+          <li>All eight user stories have given/when/then acceptance criteria that a tester can run.</li>
+          <li>The five NFRs cover latency, availability, audit, privacy, and support, each with a measurement and owner.</li>
+          <li>The failure-mode table has at least six rows with detection, response, and owner.</li>
+          <li>The rollback and exit plan covers stopping the workflow, restoring the manual process, revoking access, and deleting data.</li>
+          <li>Five open questions for engineering name an owner and a date, and the trust-boundary table names a control at every handoff.</li>
+          <li>No write-back to the TMS is assumed; every number is sourced or labeled <code>[assumption]</code>; no vendor names appear.</li>
+        </ul>
+
+        <h3>Proof it works</h3>
+        <p>A strong one-page blueprint reads like this excerpt (not a full answer):</p>
+        <div class="callout callout--tip">
+          <span class="callout__label">Example blueprint excerpt</span>
+          <p><strong>Trigger:</strong> a TMS exception event or a carrier email to the exception mailbox for a Tier 1 shipment. <strong>Inputs:</strong> TMS shipment event and dispatch notes, carrier email and attachments, CRM customer tier and SLA, escalation SOP. <strong>AI steps:</strong> classify severity, extract ETA and reference, retrieve the Tier 1 rule, draft an update. <strong>Human check:</strong> the dispatcher sees the source email, TMS timestamp, customer tier, and confidence; edits and sends; escalates any conflicting ETA. <strong>System of record:</strong> TMS for the shipment event and dispatch note; email for the sent message; CRM is read-only for tier and SLA. <strong>Outcome:</strong> Tier 1 customer receives an update within 30 minutes of the known exception, and the dispatcher closes the exception without re-keying. <strong>Out of scope:</strong> write-back to the TMS, automatic send, and any change to the customer portal. <strong>Exception:</strong> low confidence routes to the dispatcher queue; a model outage falls back to today's manual process.</p>
+        </div>
+        <p>It includes the systems, the authority, the boundary, and the failure. It does not name a model or a vendor, and it does not pretend the pilot is a platform migration.</p>
+
+        <h3>If you get stuck</h3>
+        <ul>
+          <li><strong>Your diagram looks like a cloud architecture.</strong> Remove every box that is not a trigger, input, AI step, human check, system of record, or outcome. Put the rest below the line as controls.</li>
+          <li><strong>You cannot name the system of record.</strong> Ask who corrects the data when it is wrong and who audits it. The system they open is the system of record, regardless of where the data originated.</li>
+          <li><strong>Your requirements sound like wishes.</strong> Add an actor, a condition, and an observable result. If you cannot imagine the test, rewrite the requirement.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="agent">
+        <h2>Working with your AI analyst</h2>
+        <p>You will use an AI assistant as an analyst's apprentice: to interrogate the workflow, extract systems and roles, red-team the design as a security architect, draft the brief, build the testability matrix, and review it as Sam and Tasha. You are still responsible for the design. Every prompt below has a source boundary and a verification step because an AI analyst that invents a system of record is worse than no analyst at all.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Before you prompt</span>
+          <p><strong>Give the assistant the case pack and your blueprint, not a vague request.</strong> Tell it which files are in scope, whether it may edit, and that it must label missing data as <code>[assumption]</code>. Do not paste real customer, driver, or employee data into any tool. This case is synthetic; keep it that way.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Frame</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Act as the process owner for Harborline exception handling. I am designing a blueprint for [opportunity]. Ask me to walk one real exception end to end, and make me name the trigger, inputs, AI step, human check, system of record, outcome, and exception path. Do not design the model or propose a vendor. Do not invent data or case facts. If a number or system is missing, label it [assumption] and tell me how to validate it. End with the one box I am most likely to have skipped.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It forces the blueprint to be grounded in a case rather than a generic architecture, and the final question surfaces the missing control.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Every answer should map to a box in your one-page diagram. If a box has no case evidence, it is an assumption, not a design fact.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Research</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Using only the Harborline case pack files process-notes.md, data-inventory.md, interview-transcripts.md, stakeholders.md, and company-brief.md, build a systems-and-roles table for O1 exception triage. Columns: data element, source system, owner, access path, read or write, sensitivity, system of record, human role, and evidence. Add a source log with one row per claim: claim, file, section or quote, type (fact / estimate / opinion). Include at least three contradictions between sources. Do not add any fact that is not in the files. Do not invent data. If a number or owner is missing, mark it [assumption] with a validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It separates systems from owners and access paths, which is exactly where blueprints usually fail. The contradictions are the design decisions.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Pick five rows and open the cited file. If the system, owner, or access path is not there, reject the table and rerun with a stricter instruction.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Challenge</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Act as Sam Patel, Harborline's CIO. Argue against my blueprint. Find the uncontrolled data copy, the missing system of record, the identity gap, the support gap, the vendor lock-in, the latency assumption, and the exit cost. Give seven objections, each tied to a specific line in the attached blueprint or a case-pack fact. Rank them by how likely they are to block the pilot. For each, state the evidence or design change that would satisfy you. Do not invent vendor limits or platform guarantees. Do not invent data. Label any missing number [assumption] with a validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It applies the veto holder's actual concerns — data path, identity, support, exit — to the design instead of a generic security checklist.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each objection should point to a line in the blueprint or a case file. If it cannot, it is a generic risk, not a review finding.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Draft</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Draft a one-page blueprint and a requirements brief for O1 exception triage using this structure: trigger; inputs; AI steps; human check; system of record; outcome; exception path; trust boundaries; eight user stories with given/when/then acceptance criteria; five non-functional requirements; failure-mode table; rollback and exit. Use only the attached pattern memo and case pack. Every number must carry a source tag; every missing number must be labeled [assumption] with a validation step. Do not name a model or a commercial vendor. Do not invent data or Foundry limits. Do not assume write-back to the TMS. After the draft, list the five requirements you are least confident are testable.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> The structure enforces the spine and the controls, while the final list turns the draft into a testability review queue.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Give the draft to someone who was not in the workshop. If they cannot run the acceptance criteria without asking you a question, the requirement is not testable.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Model</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Build a requirements/testability matrix for the attached blueprint. Columns: requirement, actor, trigger or condition, observable result, test method, evidence source, pass/fail, owner. Flag every requirement that cannot be tested as written and propose a testable rewrite. Then run a coverage check against the spine: trigger, inputs, AI steps, human check, system of record, exception path, rollback. List any spine box with no requirement. Do not invent data. If a number or test result is missing, label it [assumption] and say how to validate it. Do not recommend a vendor or a model.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It converts the brief into a coverage model and exposes the requirements that are really wishes. The coverage check catches the missing exception path that diagrams often hide.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Recompute the coverage by hand. If a spine box has no requirement, the blueprint has a gap, not just a documentation gap.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Review this blueprint as two people in one room: Sam Patel, the CIO, and Tasha Brooks, the dispatch team lead. Give the five hardest questions each would ask, and mark which parts of the blueprint fail to answer them. Then argue against the design: what would you remove, what would you add, and what would you refuse to approve? Name the evidence that would change your mind. Do not rewrite the blueprint for me. Do not invent data or vendor limits. Label any missing number [assumption] with a validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It puts the technical gate and the frontline voice in the same review, which is where the real trade-offs appear. The “refuse to approve” clause makes the critique decisive.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each question should point to a blueprint line. If the critique could apply to any AI project, it is not specific enough.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="ship">
+        <h2>Ship it</h2>
+        <ul class="checklist">
+          <li><code>project/solution-blueprint.md</code> opens with a one-page trigger-to-outcome diagram and a clear scope boundary.</li>
+          <li>Every data element has a named system of record, and conflicting sources have a stated rule.</li>
+          <li>The human roles name authority, information, and timing; Tier 1 sends require explicit approval.</li>
+          <li>Eight user stories have given/when/then acceptance criteria that a tester can run.</li>
+          <li>Five NFRs cover latency, availability, audit, privacy, and support, each with a measurement and owner.</li>
+          <li>The failure-mode table has at least six rows with detection, response, and owner.</li>
+          <li>The rollback and exit plan is specific enough to execute on the last day of the pilot.</li>
+          <li><code>project/sources.md</code> and <code>project/assumptions.md</code> are complete; no write-back to the TMS is assumed; no vendor names appear.</li>
+        </ul>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What good looks like</span>
+          <p><strong>A contract, not a concept.</strong> A good blueprint fits on one page, names every system and owner, shows the human authority before the consequence, and answers “what happens when it is wrong?” before anyone asks. An engineer should be able to estimate the build from it, and a compliance reviewer should be able to find the control.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="reflect">
+        <h2>Reflect &amp; defend</h2>
+        <h3>Questions a stakeholder will ask</h3>
+        <ol>
+          <li>What starts the workflow, and what happens if that trigger never fires or fires twice?</li>
+          <li>Which system is authoritative for each data element, and who corrects it when it is wrong?</li>
+          <li>What does the dispatcher see, and how many clicks does the human check add?</li>
+          <li>What happens when the model is uncertain, the carrier email conflicts with the TMS, or the TMS is down?</li>
+          <li>Where does data cross a trust boundary, and what control and owner sit at that line?</li>
+          <li>How do we stop the pilot, restore the manual process, and delete the data?</li>
+          <li>Which requirement is not testable yet, and who is going to make it testable?</li>
+        </ol>
+
+        <h3>Your 90-second readout</h3>
+        <p>Record yourself or present to a friend. Cover: the trigger, the six-box spine, the system of record, the human authority, one failure and its exception path, and the rollback. Do not read the diagram aloud. Practice saying “the pilot is read-only, the dispatcher sends, and here is how we turn it off” without hedging.</p>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Interview connection</span>
+          <p><strong>“Walk me through a solution you specified” is a blueprint question.</strong> Most candidates describe a model or a tool. You can describe the trigger, the system of record, the human approval, the exception path, and the rollback. That answer proves you can hand work to engineers without losing the business constraints — the core skill of an AI-analyst internship.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="resources">
+        <h2>Resources</h2>
+        <ul class="resource-list">
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">What is Microsoft Foundry?</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">Foundry product and capability map</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview">What is Microsoft Foundry Agent Service?</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/what-is-foundry-iq">What is Foundry IQ?</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/observability">Observability in generative AI</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/architecture/guide/responsible-innovation/">Responsible innovation in AI</a><span>Microsoft Learn · 20 min</span></li>
+          <li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI Risk Management Framework</a><span>NIST · reference</span></li>
+          <li><a href="../../case-pack/data-inventory.md">Harborline data inventory</a><span>Local · 15 min</span></li>
+        </ul>
+      </section>
+
+      <div data-status-mount></div>
+
+      <nav class="lesson-nav" aria-label="Module navigation">
+        <a class="lesson-nav__link" href="../../index.html">
+          <span>Back to</span>
+          <strong>Curriculum overview</strong>
+        </a>
+        <a class="lesson-nav__link lesson-nav__link--next" href="../07-evidence-and-evaluation/lesson.html">
+          <span>Next module</span>
+          <strong>07 · Evidence &amp; Evaluation Design</strong>
+        </a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <span>From Opportunity to Pilot · Module 06 of 13</span>
+    <span><a href="../../index.html">Curriculum home</a> · <a href="../../index.html#progress">Progress</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/progress.js"></script>
+<script>
+  AnalystProgress.mountLesson({
+    id: '06',
+    title: 'Solution Blueprint & Requirements',
+    hours: 10
+  });
+</script>
+</body>
+</html>

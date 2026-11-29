@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en" data-lesson-id="04" data-lesson-hours="9">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 04 · Your First Model Call · Foundry Foundations</title>
+<meta name="description" content="Make a real model call to a local Ollama endpoint, then measure tokens, latency, cost, streaming, and failure behavior in a CLI summarizer.">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body class="phase-2">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand__mark" aria-hidden="true">F</span>
+      <span>Foundry Foundations</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="../../index.html#pathway">Pathway</a>
+      <a href="../../index.html#schedule">Schedule</a>
+      <a href="../../index.html#lessons">Lessons</a>
+      <a href="../../index.html#setup">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="lesson-shell">
+
+  <header class="lesson-hero phase-2">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="../../index.html">Curriculum</a> <span>/</span>
+        <span>Phase 2 · First systems</span> <span>/</span>
+        <span>Lesson 04</span>
+      </div>
+      <div class="lesson-hero__meta">
+        <span class="phase-tag">Phase 2 · First systems</span>
+        <span class="pill">9 hours</span>
+        <span class="status-chip" data-lesson-chip>Not started</span>
+      </div>
+      <h1>Your First Model Call</h1>
+      <p class="lede">A model call is a stateless request with a budget: context in, tokens out, and a price for both. This lesson makes the call real, then measures everything around it.</p>
+      <div class="lesson-hero__facts">
+        <div><span>Project</span><strong>brief</strong></div>
+        <div><span>Prerequisites</span><strong>Lessons 01–03, Ollama installed</strong></div>
+        <div><span>Stack</span><strong>Python, openai SDK, local Ollama</strong></div>
+        <div><span>You will ship</span><strong>A measured summarizer CLI</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap lesson-layout">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#why">Why this lesson exists</a></li>
+        <li><a href="#model">The mental model</a></li>
+        <li><a href="#concepts">Key concepts</a></li>
+        <li><a href="#foundry">Where Foundry fits</a></li>
+        <li><a href="#check">Check your understanding</a></li>
+        <li><a href="#project">Project: brief</a></li>
+        <li><a href="#agent">Driving your coding agent</a></li>
+        <li><a href="#ship">Ship it</a></li>
+        <li><a href="#reflect">Reflect &amp; demo</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ol>
+    </aside>
+
+    <article class="lesson-body">
+
+      <!-- ================================================================ -->
+      <section id="why">
+        <h2>Why this lesson exists</h2>
+        <p>The first successful model call feels like magic and teaches almost nothing. You sent text, got text, and the button worked. The failure mode this lesson prevents is the developer who ships that call without a timeout, cannot explain the bill, and does not know what the prompt contained.</p>
+        <p>A model call is an HTTP request with a budget. You pay for input tokens and output tokens, you wait for a response, and you get no memory between calls. Treat those facts as design constraints and the rest of the curriculum becomes easier: prompts are context budgets, streaming is a latency decision, and cost is a number you can compute before deployment.</p>
+        <div class="callout callout--tip">
+          <span class="callout__label">The one idea</span>
+          <p><strong>Context in, tokens out, pay for both.</strong> Every call is independent, every call has a cap, and every call can fail. A production call names its endpoint, model, budget, timeout, and retry policy before it sends a byte.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="model">
+        <h2>The mental model: a packaged request with a meter</h2>
+
+        <h3>What goes into a call</h3>
+        <p>Five things travel with a chat request: an <strong>endpoint</strong>, <strong>authentication</strong>, a <strong>model</strong> or deployment name, the <strong>messages</strong>, and <strong>generation parameters</strong>. The response adds text and, when the server reports it, a <strong>usage</strong> record with token counts.</p>
+
+        <figure class="diagram">
+          <div class="flow">
+            <div class="flow__node flow__node--data"><strong>Config</strong>endpoint, key, model</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>Request</strong>roles + parameters</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--model"><strong>Model</strong>input tokens</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--tool"><strong>Response</strong>text + usage</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>Meter</strong>latency + cost</div>
+          </div>
+          <figcaption>The model sees only the request. Configuration, roles, and parameters are part of the context budget, not metadata that disappears.</figcaption>
+        </figure>
+
+        <h3>Endpoint, authentication, and the local path</h3>
+        <p>For this lesson the endpoint is <code>http://localhost:11434/v1</code>, Ollama’s OpenAI-compatible interface. The SDK requires an API key argument even though the local server does not validate one; this curriculum uses the string <code>"ollama"</code>. There is no cloud credential and no per-token bill. Foundry uses a project endpoint and Microsoft Entra ID, which you meet in Lesson 09.</p>
+
+        <pre><code>import os
+from openai import OpenAI
+
+client = OpenAI(
+    base_url=os.environ["OLLAMA_BASE_URL"],
+    api_key="ollama",
+    max_retries=0,   # the explicit loop below owns the retry count
+)
+response = client.chat.completions.create(
+    model=os.environ["OLLAMA_MODEL"],
+    messages=[
+        {"role": "system", "content": "Summarize documents in plain language."},
+        {"role": "user", "content": "Summarize: &lt;document&gt;...&lt;/document&gt;"},
+    ],
+    temperature=0,
+    max_tokens=300,
+    timeout=60,
+)
+print(response.choices[0].message.content)
+if response.usage:
+    print(response.usage.prompt_tokens, response.usage.completion_tokens)</code></pre>
+
+        <h3>Model name versus deployment name</h3>
+        <p>Locally, <code>model</code> is the tag of a downloaded model. Confirm it with <code>ollama list</code> and choose one that fits your RAM. In Foundry you deploy a model and call it by <strong>deployment name</strong>; that name is what the request expects, even when it resembles the model name. The distinction matters when two deployments of one model serve different applications.</p>
+
+        <h3>Message roles and statelessness</h3>
+        <p>A chat request carries a list of messages with roles. The <strong>system</strong> message sets behavior and constraints; the <strong>user</strong> message carries the task and data; the <strong>assistant</strong> role holds earlier model turns when you resend a conversation. There is no hidden memory. If you want the model to know the previous turn, you include it in the list again. This is why context is a budget: history competes with the document for the same window.</p>
+
+        <h3>Tokens, the context window, and output caps</h3>
+        <p>A <strong>token</strong> is the unit models read and bill. The <strong>context window</strong> is the maximum tokens the model can consider on one call, covering input plus generated output. <strong>Max output tokens</strong> caps the response, which bounds latency and spend but can truncate an answer mid-sentence. Set it deliberately and check whether the response hit the cap.</p>
+
+        <h3>Temperature and sampling</h3>
+        <p><strong>Temperature</strong> controls how much randomness the model applies when choosing the next token. Low values make output more predictable; high values increase variety. Temperature 0 is the right default for extraction, classification, and summaries that must be compared. It reduces variation; it does not guarantee identical output across runs, machines, or model versions.</p>
+
+        <h3>Streaming, latency, and what the user feels</h3>
+        <p><strong>Streaming</strong> delivers the answer in chunks as it is generated. Total generation time may not improve, but <strong>time to first token</strong> drops, which changes how the tool feels. Streaming complicates token accounting: the final usage record may be absent, so you accumulate the text and label any token count computed from it as an estimate.</p>
+
+        <pre><code>stream = client.chat.completions.create(
+    model=model,
+    messages=messages,
+    stream=True,
+)
+parts = []
+for chunk in stream:
+    if not chunk.choices:
+        continue
+    delta = chunk.choices[0].delta.content
+    if delta:
+        parts.append(delta)
+        print(delta, end="", flush=True)
+text = "".join(parts)</code></pre>
+
+        <h3>The cost formula</h3>
+        <p>Hosted models publish a price per million input tokens and a price per million output tokens. The formula is:</p>
+        <pre><code>cost = (input_tokens / 1_000_000) * input_price
+     + (output_tokens / 1_000_000) * output_price</code></pre>
+        <p>If a model costs $3 per million input tokens and $15 per million output tokens — hypothetical numbers for the arithmetic, not a quote — then 1,200 input tokens and 300 output tokens cost $0.0036 + $0.0045 = $0.0081. Output tokens usually cost more, which is why a verbose prompt that produces a long answer can surprise you. A local model costs $0 in metered fees, but you still count tokens because the same CLI will point at a priced endpoint later.</p>
+
+        <h3>Timeouts, one retry, and configuration</h3>
+        <p>A call without a timeout can hang until the user gives up. Set a bounded timeout, disable automatic retries you did not design, and add exactly one retry for transient failures: a timeout or a dropped connection. Do not retry an authentication error or a malformed request; the same input will fail again. Put the endpoint, model, and timeout in <strong>environment variables</strong> so the same code can move between machines without edits — and keep the local <code>.env</code> out of Git.</p>
+
+        <pre><code>import time
+from openai import APIConnectionError, APITimeoutError
+
+for attempt in range(2):
+    try:
+        response = client.chat.completions.create(
+            model=model, messages=messages, timeout=60
+        )
+        break
+    except (APITimeoutError, APIConnectionError):
+        if attempt == 1:
+            raise
+        time.sleep(1)</code></pre>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="concepts">
+        <h2>Key concepts</h2>
+        <dl class="concept-grid">
+          <div class="concept">
+            <dt>Endpoint and API key</dt>
+            <dd>The URL a request is sent to and the credential identifying the caller. Local Ollama accepts any non-empty key.</dd>
+          </div>
+          <div class="concept">
+            <dt>Model vs deployment</dt>
+            <dd>The model is the predictor; the deployment is the hosted resource you call by name. Foundry requests use the deployment name.</dd>
+          </div>
+          <div class="concept">
+            <dt>Message roles</dt>
+            <dd><code>system</code> sets behavior, <code>user</code> carries the task, and <code>assistant</code> holds prior model turns you resend.</dd>
+          </div>
+          <div class="concept">
+            <dt>Token</dt>
+            <dd>The unit of text models read, generate, and bill. Pricing is quoted per million tokens.</dd>
+          </div>
+          <div class="concept">
+            <dt>Context window and max output tokens</dt>
+            <dd>The tokens allowed on a call and the cap on output. Both bound cost and latency.</dd>
+          </div>
+          <div class="concept">
+            <dt>Temperature</dt>
+            <dd>A sampling control. Low values reduce variation; zero does not guarantee identical output.</dd>
+          </div>
+          <div class="concept">
+            <dt>Streaming and latency</dt>
+            <dd>Receiving chunks as they generate. It improves time to first token, not necessarily total time.</dd>
+          </div>
+          <div class="concept">
+            <dt>Cost per token</dt>
+            <dd>Price per million input and output tokens. Multiply by usage and sum; local inference has no metered fee.</dd>
+          </div>
+          <div class="concept">
+            <dt>Timeout and retry</dt>
+            <dd>A bounded wait plus one deliberate retry for transient failures. Never retry a request error by default.</dd>
+          </div>
+          <div class="concept">
+            <dt>Environment variable</dt>
+            <dd>Configuration supplied by the shell or a local <code>.env</code> file rather than hardcoded in source.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="foundry">
+        <h2>Where this fits in Microsoft Foundry</h2>
+        <p>This is Foundry pathway step 1: make your first model call. The <a href="https://learn.microsoft.com/en-us/azure/foundry/quickstarts/get-started-code">Foundry quickstart</a> uses the same OpenAI client shape, with a different endpoint, credential, and API surface. Install with <code>pip install "azure-ai-projects&gt;=2.3.0"</code> when you reach Lesson 09.</p>
+
+        <pre><code>import os
+from azure.identity import DefaultAzureCredential
+from azure.ai.projects import AIProjectClient
+
+project = AIProjectClient(
+    endpoint=os.environ["FOUNDRY_PROJECT_ENDPOINT"],
+    credential=DefaultAzureCredential(),
+)
+openai = project.get_openai_client()
+
+response = openai.responses.create(
+    model=os.environ["FOUNDRY_MODEL_DEPLOYMENT"],
+    input="Summarize this document in five bullets.",
+)
+print(response.output_text)</code></pre>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Concern</th><th>Local Ollama</th><th>Microsoft Foundry</th></tr></thead>
+            <tbody>
+              <tr><td>Endpoint</td><td><code>http://localhost:11434/v1</code></td><td>Project endpoint from the portal or CLI</td></tr>
+              <tr><td>Auth</td><td><code>api_key="ollama"</code></td><td><code>DefaultAzureCredential</code></td></tr>
+              <tr><td>Model</td><td>Local tag from <code>ollama list</code></td><td>Deployment name in the project</td></tr>
+              <tr><td>Call</td><td><code>client.chat.completions.create(...)</code></td><td><code>openai.responses.create(...)</code></td></tr>
+              <tr><td>Price</td><td>No metered fee</td><td>Published input and output token prices</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>The local endpoint is OpenAI-compatible for chat completions. It is not the same protocol as a Foundry project endpoint, and the two APIs are not interchangeable. What carries over is the shape: assemble messages, send a model name and budget, inspect usage, and measure latency. Lesson 09 ports the CLI to <code>responses.create</code> and replaces the local key with an Entra credential.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Reality check</span>
+          <p><strong>SDK versions, model availability, parameter names, and prices change.</strong> The official <a href="https://learn.microsoft.com/en-us/azure/foundry/quickstarts/get-started-code">quickstart</a> and each model’s pricing page are the current source. Check the Ollama compatibility page for the parameters its endpoint accepts, including that tool calling is supported while <code>tool_choice</code> is not.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="check">
+        <h2>Check your understanding</h2>
+        <p>Answer these before the project.</p>
+        <div class="quiz">
+          <details>
+            <summary>1. The model answered your last question. Why must you resend that exchange for the next one?</summary>
+            <p>Inference is stateless. The server keeps no memory, so the next call sees only the messages you include. Resending history costs input tokens and competes with the document for the context window.</p>
+          </details>
+          <details>
+            <summary>2. Which tokens do you pay for, and why can a long answer cost more than a long prompt?</summary>
+            <p>You pay for input and output tokens, often at different prices. Output frequently costs more per million, so a rambling answer can cost more than a verbose prompt with a short answer.</p>
+          </details>
+          <details>
+            <summary>3. What does <code>max_tokens</code> protect you from, and what can it break?</summary>
+            <p>It caps output length, bounding latency and spend. It can also truncate the answer mid-sentence, so the application must detect a “length” finish reason and decide whether to retry with a larger cap.</p>
+          </details>
+          <details>
+            <summary>4. Does temperature 0 guarantee the same output every run?</summary>
+            <p>No. It reduces sampling randomness, but model versions, hardware, and batching can still change results. Treat zero as “more repeatable,” not “deterministic.”</p>
+          </details>
+          <details>
+            <summary>5. When should the CLI retry, and when should it fail immediately?</summary>
+            <p>Retry once on a timeout or dropped connection. Fail immediately on auth errors, malformed requests, and missing files; the same input repeats the failure. Print a clear message and return non-zero.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="project">
+        <h2>Project: <code>brief</code></h2>
+
+        <h3>Scenario</h3>
+        <p>A consultant needs a short, reliable summary of long Markdown briefs before meetings: comparable across runs, cheap to repeat, and honest about tokens and latency. The tool runs locally and moves to Foundry in Lesson 09.</p>
+
+        <h3>What you will build</h3>
+        <pre><code>python -m brief summarize &lt;file&gt; [--style executive|bullets|eli5]
+                                  [--max-words N] [--stream]
+                                  [--dry-run] [--model NAME]</code></pre>
+        <p>The command reads a <code>.md</code> or <code>.txt</code> file, builds messages, calls the local model, and prints a summary plus a token, latency, and cost footer. <code>executive</code> asks for three to five sentences, <code>bullets</code> for a list, and <code>eli5</code> for plain language. <code>--max-words</code> is an instruction; count the output and warn when exceeded. <code>--dry-run</code> prints the messages without a request.</p>
+
+        <pre><code>brief/
+├── README.md
+├── .env.example           # OLLAMA_BASE_URL, OLLAMA_MODEL, no secrets
+├── .gitignore             # .env, .venv/, __pycache__/
+├── brief/
+│   ├── __init__.py
+│   ├── __main__.py
+│   ├── cli.py
+│   ├── config.py
+│   ├── prompt.py
+│   ├── client.py
+│   └── usage.py
+└── tests/
+    ├── test_prompt.py
+    └── test_client.py</code></pre>
+
+        <p>Configuration lives in <code>.env</code>: <code>OLLAMA_BASE_URL</code> and <code>OLLAMA_MODEL</code>. Commit <code>.env.example</code> with placeholders and no secrets. Load the file or export the variables; the code reads <code>os.environ</code> and fails clearly when a value is missing.</p>
+
+        <h3>Requirements</h3>
+        <div class="req">
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>File handling and prompt construction.</strong><p>Reject missing, non-UTF-8, and wrong-extension files with a clear message and non-zero exit. Delimit the document and instruct the model to treat it as data.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Timeout plus one retry.</strong><p>Set a bounded timeout. Retry once on timeout or connection failure, then fail with an actionable message. Do not retry file, auth, or request-format errors.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Streaming mode.</strong><p><code>--stream</code> prints chunks as they arrive and assembles the full text for the footer. Non-streaming mode keeps working and produces the same contract.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Token, latency, and cost footer.</strong><p>Report input and output tokens, latency, and estimated cost. Use usage when present; otherwise estimate from characters, label it, and document the method. Local cost is $0.00.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A real dry run.</strong><p><code>--dry-run</code> prints the exact messages and makes no request. It must work with the model server stopped.</p></div>
+
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Tests and a README.</strong><p>Tests use a fake client and never touch the network. Cover missing files, delimiters, one retry, and footer formatting. Document configuration, commands, and failure behavior.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>Output and comparison.</strong><p>Add <code>--out</code> to write Markdown, and compare two prompt styles on one document. Record which prompt produced which output.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>Cost projections.</strong><p>Run three documents and write <code>docs/cost.md</code> with 100-run and 1,000-run projections. State tokens per document, output length, retry rate, and price assumptions.</p></div>
+          </div>
+        </div>
+
+        <h3>Milestones</h3>
+        <ul class="timeline">
+          <li><span class="timeline__time">0:45</span><strong>Read and set up.</strong> Confirm <code>ollama list</code> shows a model that fits your RAM and record its tag in <code>.env</code>.</li>
+          <li><span class="timeline__time">1:00</span><strong>First call.</strong> Send one request and print text, usage, and elapsed time. Change temperature and output cap once.</li>
+          <li><span class="timeline__time">1:30</span><strong>CLI and file handling.</strong> Build <code>summarize</code>, three styles, <code>--dry-run</code>, and clear errors for bad files.</li>
+          <li><span class="timeline__time">1:15</span><strong>Streaming and errors.</strong> Implement <code>--stream</code>, the timeout, and one retry. Confirm non-stream still works.</li>
+          <li><span class="timeline__time">1:30</span><strong>Instrumentation.</strong> Build the footer from usage or an estimate. Measure latency around the call.</li>
+          <li><span class="timeline__time">1:00</span><strong>Tests with a fake client.</strong> Simulate success, missing usage, timeout then success, and two timeouts.</li>
+          <li><span class="timeline__time">2:00</span><strong>Cost projections and README.</strong> Write the 100-run and 1,000-run math, document assumptions, and record the demo.</li>
+        </ul>
+
+        <h3>Acceptance criteria</h3>
+        <ul class="checklist">
+          <li><code>summarize docs/intro.md</code> prints a summary and a tokens, latency, and cost footer.</li>
+          <li><code>--dry-run</code> prints the prompt with the server stopped.</li>
+          <li><code>--stream</code> prints chunks before the answer is complete.</li>
+          <li>A missing file exits non-zero with a message, not a traceback.</li>
+          <li>A simulated timeout produces one retry; a second fails cleanly.</li>
+          <li>Tests pass with no network and no real model.</li>
+          <li><code>.env</code> is untracked; <code>.env.example</code> has no secrets.</li>
+        </ul>
+
+        <h3>Proof it works</h3>
+        <pre><code>$ python -m brief summarize docs/intro.md --style bullets --max-words 120
+- The brief proposes a three-week pilot...
+- Success is measured by...
+tokens: 1,240 in / 118 out (estimated) · 2.4 s · est. $0.0000 (local)
+
+$ python -m brief summarize docs/intro.md --dry-run
+[system]
+You are an editor. Summarize only the text inside &lt;document&gt;...
+[user]
+&lt;document&gt;
+...
+&lt;/document&gt;
+Instruction: produce 5 bullets, at most 120 words.</code></pre>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What good looks like</span>
+          <p><strong>Measured, bounded, and honest.</strong> The prompt is inspectable without a network call. The footer separates measured tokens from estimates. The retry is explicit policy, not a hidden SDK default. Failures produce actionable messages.</p>
+        </div>
+
+        <h3>If you get stuck</h3>
+        <ul>
+          <li><strong>Connection refused.</strong> The server is not running or the base URL is wrong. Print the configured URL; do not hardcode a second one.</li>
+          <li><strong>The first call is slow.</strong> A local model may load on first use. Keep the timeout bounded and measure the second call separately.</li>
+          <li><strong>Streaming has no usage record.</strong> That is expected on many servers. Accumulate the text, estimate tokens, label the number, and use the non-stream path for exact counts.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="agent">
+        <h2>Driving your coding agent</h2>
+        <p>Give the agent the SDK version, the endpoint shape, and the failure you observed. “The model call does not work” is not a bug report; a traceback, a request shape, and the expected behavior are.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Type this yourself</span>
+          <p><strong>Write the request construction, the streaming accumulator, and the retry loop yourself.</strong> Those are the skills being assessed. The agent may explain SDK types, propose tests, and review error handling; it should not be the first author of the call path.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Explain</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Compare chat completions and the Responses API for my brief CLI. Quote the exact lines in brief/client.py where I build messages, call the model, and read the response. Explain what would change in each line if I moved to Foundry with openai.responses.create, and what would not change. Do not edit files.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> The comparison is anchored to your code, so the mapping stays concrete.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Point to each line and state its Foundry equivalent.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Build</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Add --stream to brief/client.py without breaking the non-streaming path. The function must return the same result object in both modes: text, usage or None, and elapsed seconds. Print chunks only in streaming mode. Show the diff before applying it, and name one edge case the tests must cover.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> Fixing the shared contract first prevents two divergent code paths.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Run both modes; only the token source should differ.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Build</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Instrument brief/client.py with token counts and latency. Use response.usage when it exists; otherwise estimate from characters and set an estimated flag. Measure latency around the network call with time.perf_counter. Return a typed result object. Do not print inside the client; the CLI owns presentation.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It separates measurement from presentation, so tests can assert numbers without capturing stdout.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> A fake response with no usage yields an estimate flag; one with usage yields exact counts.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Test</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Before implementing the retry, write a failing test in tests/test_client.py with a fake client that raises a timeout on the first call and succeeds on the second. Assert exactly two attempts and a successful result. Then add a second test where both calls time out and assert a clear error after two attempts. Run both, show the failures, and stop.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> The tests encode the retry policy, and the failing runs prove they detect a missing implementation.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Break the retry count and confirm both tests fail for the right reason.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Review brief/client.py and brief/config.py for failure-path bugs. Check: what happens when .env is missing, when the model returns no usage, when the stream ends early, and when the timeout fires twice. Classify each finding as bug, risk, or style. Do not edit anything. End with the one change you would make before shipping.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> Naming the failure cases produces a focused review.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Reproduce one finding with a test.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Design</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Compute the cost of 1,000 runs of brief from these measured numbers: average input tokens, average output tokens, one retry on 5 percent of calls, and a stated price per million input and output tokens. Show the formula, the total, and the per-run cost. List every assumption separately. Do not claim a real model price; label it as an assumption for planning.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It separates arithmetic from pricing claims and makes the assumptions reviewable.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Recompute the total by hand and confirm each assumption appears in docs/cost.md.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="ship">
+        <h2>Ship it</h2>
+        <ul class="checklist">
+          <li>Repository <code>brief</code> with <code>.env.example</code>, <code>.gitignore</code>, README, and tests.</li>
+          <li>Both streaming and non-streaming modes work and share one result contract.</li>
+          <li>Footer reports tokens, latency, and cost with estimates labeled.</li>
+          <li>Missing file, timeout, and second timeout each produce a clear message and a non-zero exit.</li>
+          <li><code>docs/cost.md</code> shows the 100-run and 1,000-run projections with assumptions.</li>
+          <li>No secret or real endpoint credential is committed.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="reflect">
+        <h2>Reflect &amp; demo</h2>
+        <h3>Write these down</h3>
+        <ol>
+          <li>Where does your CLI decide to retry, and what condition makes it stop? Quote the line.</li>
+          <li>Which footer numbers are measured and which are estimated? How would you make the estimated ones credible?</li>
+          <li>What changes when the code points at a Foundry project in Lesson 09, and what stays?</li>
+        </ol>
+
+        <h3>Your 90-second demo</h3>
+        <p>Run <code>--dry-run</code> first, then a real summary, then <code>--stream</code>. Show the footer and explain one measured value and one estimated value. Stop the model server and show the timeout message. End with the cost projection and its assumptions.</p>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Interview connection</span>
+          <p><strong>“Walk me through what happens on a model call” is a systems question.</strong> Answer with the request package, the stateless context, the token budget, the latency path, the failure policy, and the cost formula. You now have measured numbers for every part.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="resources">
+        <h2>Resources</h2>
+        <ul class="resource-list">
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/quickstarts/get-started-code">Quickstart: Get started with Microsoft Foundry</a><span>Microsoft Learn · 15 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/foundry-models-overview">Foundry Models overview</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/develop/sdk-overview">Foundry SDK overview</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://docs.ollama.com/api/openai-compatibility">Ollama: OpenAI compatibility</a><span>Ollama docs · reference</span></li>
+          <li><a href="https://github.com/openai/openai-python">openai-python SDK</a><span>GitHub · README and examples</span></li>
+        </ul>
+      </section>
+
+      <div data-status-mount></div>
+
+      <nav class="lesson-nav" aria-label="Lesson navigation">
+        <a class="lesson-nav__link" href="../03-git-and-agentic-coding/lesson.html">
+          <span>Previous lesson</span>
+          <strong>03 · Git, GitHub &amp; Directing a Coding Agent</strong>
+        </a>
+        <a class="lesson-nav__link lesson-nav__link--next" href="../05-prompt-engineering/lesson.html">
+          <span>Next lesson</span>
+          <strong>05 · Prompting as Engineering</strong>
+        </a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <span>Foundry Foundations · Lesson 04 of 15</span>
+    <span><a href="../../index.html">Curriculum home</a> · <a href="../../index.html#progress">Progress</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/progress.js"></script>
+<script>
+  FoundryProgress.mountLesson({
+    id: '04',
+    title: 'Your First Model Call',
+    hours: 9
+  });
+</script>
+</body>
+</html>

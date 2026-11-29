@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en" data-lesson-id="13" data-lesson-hours="30">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 13 · Pilot Shadow (optional) · From Opportunity to Pilot</title>
+<meta name="description" content="Instrument a three-week, five-user pilot simulation at Harborline: learning questions, metrics and guardrails, weekly readouts, issue and decision logs, feedback synthesis, and a scale, extend, or stop recommendation.">
+<link rel="icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body class="phase-5">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand__mark" aria-hidden="true">A</span>
+      <span>From Opportunity to Pilot</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="../../index.html#pathway">Pathway</a>
+      <a href="../../index.html#schedule">Schedule</a>
+      <a href="../../index.html#lessons">Modules</a>
+      <a href="../../index.html#setup">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="lesson-shell">
+
+  <header class="lesson-hero phase-5">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="../../index.html">Curriculum</a> <span>/</span>
+        <span>Phase 5 · Extend</span> <span>/</span>
+        <span>Module 13</span>
+      </div>
+      <div class="lesson-hero__meta">
+        <span class="phase-tag">Phase 5 · Extend</span>
+        <span class="pill">30 hours</span>
+        <span class="status-chip" data-lesson-chip>Not started</span>
+      </div>
+      <h1>Pilot Shadow (optional)</h1>
+      <p class="lede">A pilot is where the case meets the floor. Plans collide with data delays, night-shift workarounds, vendor surprises, and metrics that move for the wrong reason. This module teaches you to instrument a pilot, read its evidence honestly, and write the scale, extend, or stop decision.</p>
+      <div class="lesson-hero__facts">
+        <div><span>Artifact</span><strong>Pilot observatory</strong></div>
+        <div><span>Case</span><strong>Harborline Logistics</strong></div>
+        <div><span>Decision</span><strong>Given what the pilot is teaching us, do we scale, extend, or stop?</strong></div>
+        <div><span>Prerequisites</span><strong>Module 12 capstone package</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap lesson-layout">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#why">Why this module exists</a></li>
+        <li><a href="#model">The pilot learning model</a></li>
+        <li><a href="#concepts">Key concepts</a></li>
+        <li><a href="#foundry">Where Foundry fits</a></li>
+        <li><a href="#check">Check your understanding</a></li>
+        <li><a href="#project">Project: pilot observatory</a></li>
+        <li><a href="#agent">Working with your AI analyst</a></li>
+        <li><a href="#ship">Ship it</a></li>
+        <li><a href="#reflect">Reflect &amp; defend</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ol>
+    </aside>
+
+    <article class="lesson-body">
+
+      <!-- ================================================================ -->
+      <section id="why">
+        <h2>Why this module exists</h2>
+        <p>The exception-triage pilot had a good story and a bad ending. At the midpoint readout, the team reported that dispatchers sent almost every draft without editing it. The room heard “success.” No one asked whether dispatchers were reading the drafts or simply clicking send. The metric measured non-edit, not acceptance, and it was moving for the wrong reason.</p>
+        <p>By the final readout, rework had risen above the 22% baseline, most use came from the day shift, and the night shift had built a workaround that bypassed the tool. The pilot had no pre-agreed threshold for any of it, so no one could say whether it had passed or failed. The 12-week period ended without a decision. The tool stayed live because no one owned the stop, and the organization got the permanent science project Elena had explicitly said she would not approve.</p>
+        <p>The team did not lack data. It lacked a learning system: questions chosen before the pilot, metrics defined before the first user, guardrails that could overrule a good headline, and a decision rule agreed before the results were known. That is the difference between running a pilot and watching one happen.</p>
+
+        <div class="callout callout--why">
+          <span class="callout__label">The one idea</span>
+          <p><strong>A pilot is a learning system, not a launch.</strong> You instrument it, observe users, track metrics, manage issues, and write the go/no-go. Bad news early is a gift: it gives you time to change the pilot or stop it cheaply. A final readout that reveals the problem for the first time is a failure of instrumentation, not a surprise.</p>
+        </div>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What you will be able to do</span>
+          <p>After this module, you can write a pilot charter with learning questions and decision rules; build an instrumentation plan with metrics, guardrails, sources, and owners; run three weekly readouts that lead with bad news; manage an issue log and a decision log; synthesize feedback with verbatim evidence; distinguish signal from noise; and recommend scale, extend with conditions, or stop with the evidence to defend it. In an internship, this is how you earn a reputation for evidence rather than optimism.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="model">
+        <h2>The pilot learning model: question, instrument, read, decide</h2>
+
+        <blockquote>A pilot is a learning system that exists to answer a small number of questions with evidence, under conditions honest enough to change the decision.</blockquote>
+
+        <p>The capstone gave you a pilot charter and an evaluation plan. The pilot shadow turns that plan into a weekly operating rhythm. The rhythm is a loop, not a report: each week's evidence should sharpen the next question, and the final decision should be recognizable from the thresholds you set at the start.</p>
+
+        <div class="diagram" role="img" aria-label="The pilot learning loop: learning question, instrumentation, weekly readout, interpretation, decision, next question or scale extend stop">
+          <div class="flow flow--loop">
+            <div class="flow__node flow__node--start"><strong>1. Learning question</strong><span>What must we know to decide?</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--data"><strong>2. Instrument</strong><span>Metric, definition, source, owner.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--model"><strong>3. Weekly readout</strong><span>Bad news first; evidence, not status.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>4. Interpret</strong><span>Signal or noise? For whom? Why?</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--tool"><strong>5. Decide</strong><span>Continue, change, extend, or stop.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--end"><strong>6. Next question</strong><span>What did this week change?</span></div>
+          </div>
+        </div>
+
+        <h3>Start with the questions, not the dashboard</h3>
+        <p>A pilot should have three to five learning questions, written before the first user touches the tool. For O1 they are concrete. Does the draft raise the proactive update rate for Tier 1 shipments? Does it reduce the median time to first update without increasing rework? Do dispatchers trust it enough to use it on the night shift? Does the customer experience improve, or do repeat calls simply move? Can the workflow produce an audit trail that compliance accepts?</p>
+        <p>Each question needs a metric, a definition, a source, a cadence, and an owner. “Proactive update rate” is not a metric until you define the start (exception detected in the TMS) and the end (outbound customer message), the population (Tier 1 shipments in the pilot region), and the source (TMS timestamp and sent-mail timestamp). Ambiguity in the definition becomes an argument in the final readout.</p>
+
+        <h3>Instrument the work, not the person</h3>
+        <p>Instrumentation is how the pilot produces evidence: system timestamps, draft and send events, override records, correction notes, a short user survey, and structured observation. It is not keystroke monitoring. Tasha's fear is explicit: “If it watches my keystrokes and my manager uses that in my review.” The instrumentation plan should say what is collected, why, who can see it, and how long it is retained. If a metric exists only to rank a dispatcher, it will be gamed or resisted, and the pilot will learn the wrong thing.</p>
+        <p>Use the system of record wherever possible. A timer that a dispatcher starts by hand is a self-report, not a measurement. A sent-mail timestamp is evidence. A survey is useful for trust and workload, but it is not a substitute for behavior. The strongest pilot evidence combines what the system recorded, what the user did, and what the user said, and then checks whether those three agree.</p>
+
+        <h3>Signal, noise, and the metric that moves for the wrong reason</h3>
+        <p>A metric is a signal only if you can explain why it moved and rule out the obvious alternatives. Adoption can rise because training was mandatory. Handle time can fall because dispatchers are skipping steps. CSAT can rise because fewer unhappy customers answered the survey. Proactive updates can rise because the timestamp is recorded after the customer calls. “Drafts accepted without edits” can rise because dispatchers are accepting without reading.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>What the readout shows</th><th>Why it might be noise</th><th>What to check before believing it</th></tr></thead>
+            <tbody>
+              <tr><td>Adoption rises after training</td><td>Compliance, not value; the tool is used because attendance is tracked.</td><td>Voluntary use after training, override rate, and use on the night shift.</td></tr>
+              <tr><td>Handle time falls</td><td>Steps are being skipped or work is pushed to customer service.</td><td>Rework, repeat calls, and the full process time, not just the dispatch task.</td></tr>
+              <tr><td>CSAT rises</td><td>Fewer surveys, different respondents, or a happier Customer tier.</td><td>Response rate, survey mix, and repeat calls within 48 hours.</td></tr>
+              <tr><td>Proactive update rate rises</td><td>The timestamp starts after the customer call or excludes some channels.</td><td>The timestamp source, the population, and a sample of raw cases.</td></tr>
+              <tr><td>Drafts are accepted without edits</td><td>Automation bias: dispatchers click send without reading.</td><td>Reading time, sample audit, and the error rate in accepted drafts.</td></tr>
+              <tr><td>Escalations fall</td><td>Issues are being closed unresolved or hidden in the handoff.</td><td>Reopen rate, customer replies, and the shift handoff accuracy.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>The weekly readout should state the interpretation, not just the number: “Adoption is above threshold, but most use is on the day shift; the night shift is barely using it and has built a workaround. The adoption number is real, but it is not the adoption we need.” That sentence is worth more than a dashboard of green tiles.</p>
+
+        <h3>Guardrails outrank the headline</h3>
+        <p>A pilot can hit its primary metric while damaging the business. The primary metric for O1 is the proactive update rate, but the guardrails are rework (baseline 22%; threshold 24%), CSAT (4.1), and handle time (12 minutes). If proactive updates rise while rework climbs above the agreed threshold, the pilot has moved the cost, not removed it. The guardrail is what stops a team from declaring success on a metric that flatters the tool.</p>
+        <p>Set the guardrail thresholds before the pilot and write down what happens if one is breached: a review, a pause, a change, or a stop. A guardrail that can be waived in the meeting is not a guardrail; it is a preference.</p>
+
+        <h3>Plans meet politics, delays, and workarounds</h3>
+        <p>The pilot will not go to plan. Data access will arrive late. The mailbox will be noisier than the sample. The night shift will not have coverage. A vendor will change a model, a limit, or the latency at peak. Dispatchers will build a workaround that bypasses the tool because it is faster. A Tier 2 draft will sound too formal, and the dispatcher will rewrite it. These are not distractions from the pilot; they are the pilot's actual conditions, and they belong in the issue log with an owner and a date.</p>
+        <p>Change control is part of the pilot. If the model, prompt, workflow, or metric definition changes mid-pilot, record when and why. A pilot that silently changes its prompt in week four and compares the result to a week-one baseline is not measuring the same thing. The decision log should show the change, the reason, and the effect on the evidence.</p>
+
+        <h3>Bad news early is a gift</h3>
+        <p>The first weekly readout is the most valuable one because it is the cheapest moment to change course. Lead with the miss. If adoption is below threshold, say so before the metric that looks good. If the night shift is unsupported, say so before the CSAT slide. The committee can forgive a pilot that discovers a problem early; it will not forgive a team that hides one until the final readout.</p>
+        <p>This is also a career skill. The analyst who brings bad news with a proposed response earns more trust than the analyst who brings only good news. The pilot is where that reputation is built or spent.</p>
+
+        <h3>How to use this model</h3>
+        <ol>
+          <li><strong>Write three to five learning questions</strong> before the first user. Each must be answerable with evidence and tied to the scale, extend, or stop decision.</li>
+          <li><strong>Define the metrics and guardrails.</strong> For each: definition, population, source, cadence, owner, threshold, and what happens if it is breached.</li>
+          <li><strong>Instrument the workflow.</strong> Use system timestamps and event logs where possible; use surveys for trust and workload; observe users with consent. Document privacy and retention.</li>
+          <li><strong>Run a weekly readout.</strong> Bottom line, metrics against baseline, guardrails, issues, user feedback with verbatim quotes, decisions, and next week's question. Bad news first.</li>
+          <li><strong>Keep an issue log and a decision log.</strong> Every issue has a severity, owner, status, and date. Every decision has a rationale, an owner, and the evidence that triggered it.</li>
+          <li><strong>Synthesize feedback by theme, not by volume.</strong> Six quotes that reveal a pattern are worth more than sixty that repeat the same complaint. Separate what users say from what they do.</li>
+          <li><strong>Interpret before you recommend.</strong> For each metric, write the plausible alternative explanation and the check you ran. A number without an interpretation is not evidence.</li>
+          <li><strong>Decide against the pre-agreed criteria.</strong> Scale, extend with conditions, or stop. If you extend, name the conditions, the new evidence date, and the new kill criteria.</li>
+        </ol>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">The “success” trap</span>
+          <p><strong>“Users liked it” is not a pilot result.</strong> Neither is “accuracy was high,” “the demo went well,” or “the team is excited.” A result compares a defined metric against a baseline, over a defined population and window, with guardrails and an interpretation. If the pilot cannot produce that, it has produced a story, not evidence.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="concepts">
+        <h2>Key concepts</h2>
+        <dl class="concept-grid">
+          <div class="concept">
+            <dt>Learning question</dt>
+            <dd>The small set of questions the pilot exists to answer, written before it starts and tied to the decision. It is not a feature list or a status question.</dd>
+          </div>
+          <div class="concept">
+            <dt>Instrumentation</dt>
+            <dd>The planned collection of evidence: timestamps, events, overrides, corrections, surveys, and observation, with definitions and privacy rules. It is not surveillance or a dashboard added at the end.</dd>
+          </div>
+          <div class="concept">
+            <dt>Guardrail metric</dt>
+            <dd>A measure that must not degrade while the primary metric improves: rework, CSAT, handle time, error rate. It is not a secondary nice-to-have.</dd>
+          </div>
+          <div class="concept">
+            <dt>Signal vs noise</dt>
+            <dd>A signal is a movement you can explain and attribute; noise is a movement caused by the measurement, the population, or the process. It is not the same as statistical significance.</dd>
+          </div>
+          <div class="concept">
+            <dt>Adoption threshold</dt>
+            <dd>The minimum share of intended users who must use the tool as designed for the pilot to answer its question. It is not the count of licenses or training completions.</dd>
+          </div>
+          <div class="concept">
+            <dt>Workaround</dt>
+            <dd>A user-built path that bypasses the intended workflow because it is faster, clearer, or safer. It is evidence about the design, not evidence of user resistance.</dd>
+          </div>
+          <div class="concept">
+            <dt>Issue log</dt>
+            <dd>A running record of problems with severity, owner, status, and date. It is not a complaint list; it is the pilot's operating queue.</dd>
+          </div>
+          <div class="concept">
+            <dt>Decision log</dt>
+            <dd>A record of what was decided, why, by whom, and on what evidence, including mid-pilot changes. It is not meeting minutes.</dd>
+          </div>
+          <div class="concept">
+            <dt>Change control</dt>
+            <dd>The discipline of recording changes to the model, prompt, workflow, data, or metric definition and assessing their effect on the evidence. It is not a freeze on all change.</dd>
+          </div>
+          <div class="concept">
+            <dt>Go/no-go</dt>
+            <dd>A decision point with pre-agreed criteria: scale, extend with conditions, or stop. It is not a status update or a request for more time by default.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="foundry">
+        <h2>Where this fits in Microsoft Foundry</h2>
+        <p>Microsoft Foundry is the platform layer that can make the pilot observable: evaluation runs, traces, monitoring, approval records, and access control. The pilot shadow is where those capabilities stop being architecture slides and become weekly evidence. The <a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">Foundry overview</a> and the <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">capability map</a> describe what can be observed; they do not tell you which observation matters.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Pilot question</th><th>Foundry capability that may answer it</th><th>Question to ask an engineer</th></tr></thead>
+            <tbody>
+              <tr><td>“Is quality drifting week to week?”</td><td>Foundry Evaluations and monitoring</td><td>What is re-run weekly, on what sample, and where is the trend stored?</td></tr>
+              <tr><td>“Can we trace a bad draft to its source?”</td><td>Foundry Observability: traces of model calls, retrieval, and tools</td><td>Does the trace include the source document, the model version, and the human approval?</td></tr>
+              <tr><td>“Did a model or prompt change alter behavior?”</td><td>Model versioning and evaluation comparison</td><td>How do we pin a version and compare it with the previous one?</td></tr>
+              <tr><td>“Who used it, and what did they see?”</td><td>Logging, RBAC, and the control plane</td><td>What is logged, who can read it, how long is it retained, and how is access revoked?</td></tr>
+              <tr><td>“Can a user override, and is it recorded?”</td><td>Agent Service approval gate or draft-only workflow</td><td>Where is the override stored, and can the send step be bypassed?</td></tr>
+              <tr><td>“What does it cost per case at pilot volume?”</td><td>Usage monitoring and model selection</td><td>What is the cost per call at 1,200 exceptions a day and 1,800 at peak?</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--foundry">
+          <span class="callout__label">The Foundry pathway, from the analyst's seat</span>
+          <p><strong>Observability is evidence, not surveillance.</strong> The analyst specifies the learning questions and the minimum data needed to answer them; the engineer instruments the platform and explains its limits. You do not provision a resource or write SDK code, and you do not treat a trace as proof of value. You ask whether the trace can answer the question a dispatcher, a compliance reviewer, or the committee will actually ask — and what privacy, retention, and worker-trust constraints apply.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="check">
+        <h2>Check your understanding</h2>
+        <p>Answer these before you run the first week. If you cannot answer one, reread the section rather than asking an agent.</p>
+        <div class="quiz">
+          <details>
+            <summary>1. Why is “users liked it” not a pilot result?</summary>
+            <p>It is an opinion without a baseline, population, metric, or window. A result compares a defined measure against the baseline, with guardrails and an interpretation. Liking the tool is useful feedback, but it does not answer whether the workflow improved or whether the pilot should scale.</p>
+          </details>
+          <details>
+            <summary>2. What is a guardrail metric, and why must it be set before the pilot?</summary>
+            <p>A guardrail is a measure that must not degrade while the primary metric improves, such as rework, CSAT, or handle time. Setting it before the pilot prevents the team from choosing a forgiving threshold after seeing the results, and it forces the pilot to confront a trade-off instead of claiming a win.</p>
+          </details>
+          <details>
+            <summary>3. Give an example of a Harborline metric moving for the wrong reason.</summary>
+            <p>Proactive updates can rise because the timestamp is recorded after the customer calls, or drafts accepted without edits can rise because dispatchers are accepting without reading. Adoption can rise because training was mandatory. In each case, the number moves but the behavior the pilot cares about does not.</p>
+          </details>
+          <details>
+            <summary>4. What is the difference between scale, extend with conditions, and stop?</summary>
+            <p>Scale commits to broader use on the evidence. Extend with conditions keeps the pilot bounded while a specific gap is fixed, with a new evidence date and new kill criteria. Stop ends the work and releases the data and the team. “Extend” without conditions is a deferral disguised as a decision.</p>
+          </details>
+          <details>
+            <summary>5. Why keep an issue log and a decision log during the pilot?</summary>
+            <p>The issue log turns problems into owned work with dates, so the pilot's conditions are visible and managed. The decision log records what changed, why, and on what evidence, so the final readout can distinguish learning from drift. Without them, the pilot becomes a story reconstructed from memory.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="project">
+        <h2>Project: the pilot observatory</h2>
+
+        <h3>Scenario</h3>
+        <p>The O1 pilot has been approved: 12 dispatchers in the Pacific Northwest, 12 weeks, read-only TMS, draft-only customer updates, human send. For this module, you will run or simulate a <strong>three-week, five-user shadow</strong> of that pilot. You may use a simple prototype, a wireframe, a spreadsheet, or a tabletop simulation with five personas. The point is not to build software. The point is to generate evidence, manage the pilot as a learning system, and write the recommendation.</p>
+        <p>Use the case baseline throughout: 47-minute median first update, 30-minute Tier 1 SLA, 22% rework, 4.1 CSAT, about 40% proactive updates (contested; validate in week one), 1,200 exceptions a day. If you simulate, say so. Every number you generate must be labeled as simulated data, and every new threshold must be labeled <code>[assumption]</code> with a validation method. Do not present fiction as observation.</p>
+
+        <h3>What you will produce</h3>
+        <p>A pilot observatory: the charter, the instrumentation plan, three weekly readouts, the issue and decision logs, the feedback synthesis, the metric tracker, the final go/no-go, the lessons learned, and the 90-day scale or stop plan. Start from <a href="project/TEMPLATE.md"><code>project/TEMPLATE.md</code></a> and check your work against <a href="project/RUBRIC.md"><code>project/RUBRIC.md</code></a>.</p>
+
+        <pre><code>project/
+├── README.md
+├── pilot-observatory.md    # charter, instrumentation, readouts, logs, synthesis, decision
+├── metric-tracker.csv      # or a Markdown table in the observatory
+├── sources.md              # every case number traced
+└── assumptions.md          # simulated data and thresholds, with validation</code></pre>
+
+        <h3>Requirements</h3>
+        <div class="req">
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A charter with learning questions and decision rules.</strong><p>Three to five learning questions, five users, three weeks, the scope, the roles, the synthetic data, the primary metric, the guardrails, and the scale/extend/stop rules agreed before week one.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>An instrumentation plan.</strong><p>Three to six metrics, each with a definition, population, source, cadence, owner, and threshold. At least one guardrail. A privacy and retention note. A description of what is observed versus self-reported.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Three weekly readouts.</strong><p>Each opens with the bottom line, leads with bad news, compares metrics to baseline and threshold, reports guardrails, summarizes user feedback with verbatim quotes, lists issues and decisions, and states next week's question.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>An issue log with at least eight issues.</strong><p>Each has a severity, owner, status, date, and the decision it forced. Include at least one data delay, one night-shift gap, one workaround, and one model error on a reefer or customs case.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A feedback synthesis with verbatim quotes.</strong><p>At least six quotes from your synthetic sessions, grouped into themes, with what you changed because of each theme. Separate what users said from what they did.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A metric tracker and a signal-versus-noise interpretation.</strong><p>Baseline, weekly values, threshold, and a written interpretation for each metric. For every green metric, name the alternative explanation you ruled out and how.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A decision log and a final go/no-go.</strong><p>At least five decisions with rationale, owner, and evidence. The final recommendation is scale, extend with conditions, or stop, with the evidence, the conditions, and what would change your mind.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A 90-day scale or stop plan and lessons learned.</strong><p>If scale: scope, owners, training, support, data, and the next decision date. If stop: data deletion, communication, team release, and what was learned. Lessons separate the pilot's evidence from the team's opinion.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>A tabletop simulation with five personas.</strong><p>Run the five users as characters: a day-shift dispatcher, a night-shift dispatcher, a Tier 1 account lead, a compliance reviewer, and a customer-service agent. Record what each does, not just what each says.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>A change-control entry and a second-cycle plan.</strong><p>Change one variable (prompt, tier segmentation, or night-shift support), record the change, and design a second three-week cycle that would test whether the fix worked. State the new kill criteria.</p></div>
+          </div>
+        </div>
+
+        <h3>Milestones</h3>
+        <ul class="timeline">
+          <li><span class="timeline__time">2:00</span><strong>Read and frame.</strong> Reread the capstone charter, evaluation plan, and process notes. Write three to five learning questions and the decision each one informs.</li>
+          <li><span class="timeline__time">3:00</span><strong>Write the pilot charter.</strong> Five users, three weeks, scope, roles, synthetic data, primary metric, guardrails, and the scale/extend/stop rules.</li>
+          <li><span class="timeline__time">3:00</span><strong>Build the instrumentation plan.</strong> Metrics, definitions, sources, cadence, owners, thresholds, privacy, retention, and the observation method.</li>
+          <li><span class="timeline__time">2:00</span><strong>Build the simulation materials.</strong> Five personas, synthetic exception cases (including a reefer and a customs case), a wireframe or spreadsheet, and the session script.</li>
+          <li><span class="timeline__time">4:00</span><strong>Week 1: run and read out.</strong> Collect evidence, update the metric tracker, log issues, and write the readout with bad news first.</li>
+          <li><span class="timeline__time">4:00</span><strong>Week 2: run and read out.</strong> Test the night shift and a Tier 2 draft. Synthesize feedback, update the logs, and record the decisions.</li>
+          <li><span class="timeline__time">4:00</span><strong>Week 3: run and read out.</strong> Complete the metric tracker, close the feedback themes, and prepare the evidence pack for the decision.</li>
+          <li><span class="timeline__time">3:00</span><strong>Final analysis.</strong> Separate signal from noise, compare against the pre-agreed thresholds, and write the scale, extend, or stop recommendation.</li>
+          <li><span class="timeline__time">2:00</span><strong>Decision log and lessons.</strong> Record the five or more decisions, the rationale, and what the team would do differently.</li>
+          <li><span class="timeline__time">2:00</span><strong>Write the 90-day plan.</strong> Scale or stop, with owners, dates, data handling, communication, and the next decision point.</li>
+          <li><span class="timeline__time">1:00</span><strong>Package and rehearse.</strong> Assemble the observatory, run one committee review, and time the readout.</li>
+        </ul>
+
+        <h3>Acceptance criteria</h3>
+        <ul class="checklist">
+          <li>The charter names three to five learning questions, five users, three weeks, and the decision rules.</li>
+          <li>The instrumentation plan defines each metric's population, source, cadence, owner, and threshold, and includes a privacy note.</li>
+          <li>Three weekly readouts open with the bottom line and lead with bad news.</li>
+          <li>The issue log has at least eight owned issues, including a data delay, a night-shift gap, a workaround, and a model error on a reefer or customs case.</li>
+          <li>The feedback synthesis has at least six verbatim quotes, themes, and the change each theme produced.</li>
+          <li>The metric tracker shows baseline, weekly values, thresholds, and a signal-versus-noise interpretation for every green metric.</li>
+          <li>The decision log has at least five decisions with rationale, owner, and evidence.</li>
+          <li>The final recommendation is scale, extend with conditions, or stop — not “continue to monitor” — with conditions, a date, and what would change your mind.</li>
+          <li>All simulated data is labeled as simulated; every new threshold is labeled <code>[assumption]</code> with a validation method.</li>
+        </ul>
+
+        <h3>Proof it works</h3>
+        <p>A strong weekly readout reads like this excerpt. The values are illustrative simulated data, not case facts:</p>
+        <div class="callout callout--tip">
+          <span class="callout__label">Example week-two readout</span>
+          <p><strong>Bottom line:</strong> Adoption is 4 of 5 users, but the night-shift user is not active and has built a workaround. Proactive updates rose from about 40% to 52%, median first update fell from 47 to 41 minutes, and rework rose from 22% to 25%, breaching the 24% guardrail. <strong>Recommendation:</strong> continue with conditions: pause new Tier 2 users, fix the draft tone and the night-shift support, and review at week three. <strong>Stop if</strong> rework exceeds 26% for two consecutive weeks <code>[assumption: simulated values — replace with your observed synthetic pilot data; validate thresholds with the process owner]</code>.</p>
+        </div>
+        <p>Notice the structure: the miss comes first, the headline is contextualized, the guardrail is named, and the decision is bounded. The readout does not say “the pilot is going well.” It says what is working, what is not, and what would change the recommendation.</p>
+
+        <h3>If you get stuck</h3>
+        <ul>
+          <li><strong>You cannot find five users.</strong> Simulate five personas and say so. The evidence standard is the same: what did each persona do, what did the system record, and what did they say?</li>
+          <li><strong>The data access is late.</strong> That is a finding, not a blocker. Log it, quantify the delay, and state what the pilot can and cannot conclude without it.</li>
+          <li><strong>Every metric is green.</strong> Look for the metric that moved for the wrong reason. Check the definition, the population, the timestamp, and the workaround. A pilot with no bad news is usually a pilot with no instrumentation.</li>
+          <li><strong>The feedback is generic.</strong> Ask for a specific case: “Show me the last draft you edited and tell me why.” A verbatim quote about a real case is worth more than a survey average.</li>
+          <li><strong>The recommendation is “extend.”</strong> Extend is a decision only with conditions, a new evidence date, and new kill criteria. Otherwise it is a deferral, and the committee will treat it as one.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="agent">
+        <h2>Working with your AI analyst</h2>
+        <p>Use an AI assistant as a pilot analyst: to frame the learning questions, synthesize feedback, challenge a metric that looks good, draft the weekly readout, model signal versus noise, and rehearse the committee review. You are still the person who observes the users and owns the recommendation. Every prompt has a source boundary and a verification step because an assistant that invents a user quote or a weekly value would corrupt the pilot's evidence.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Before you prompt</span>
+          <p><strong>Give the assistant the case pack and your own pilot notes, and mark simulated data as simulated.</strong> Tell it which files are in scope, whether it may edit, and that it must label missing data as <code>[assumption]</code>. Do not paste real customer, driver, or employee data into any tool. This case is synthetic; keep it that way. The assistant may synthesize themes, but it may not invent a quote or a number.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Frame</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Act as the pilot lead for Harborline's O1 exception-triage shadow. I have five users, three weeks, and the case baseline: 47-minute median first update, 30-minute Tier 1 SLA, 22% rework, 4.1 CSAT, about 40% proactive updates. Ask me seven questions that turn this into a learning system: what we must know, what would make us scale, what would make us extend, and what would make us stop. For each question, name the metric and the decision it informs. Do not propose a dashboard. Do not invent data; label missing numbers as [assumption] with a validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It starts from the decision rules rather than the metrics, so the pilot collects evidence that can actually change a recommendation instead of a dashboard that documents activity.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each question should map to a section of the charter. If a question cannot be answered in three weeks with five users, cut it or mark it as a scale question.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Research</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Using only my attached weekly notes, session transcripts, issue log, and the Harborline case pack, synthesize the user feedback into themes. For each theme: the pattern, at least two verbatim quotes with the speaker and session, how many users it affected, what it implies for the workflow, and what we changed because of it. Then produce a source log that traces every quote and every case number to the file it came from. Do not invent a quote, a user, or a number; label any inference as [assumption] with a validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It separates what users said from what the analyst concluded, and the source log makes a fabricated quote easy to detect before it reaches a readout.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Open three quotes in the original notes. If the wording or speaker differs, reject the synthesis and rerun with a stricter boundary.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Challenge</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Act as a skeptical operations analyst. My pilot readout says the primary metric improved and adoption is above threshold. Argue that the pilot is not working. Give five alternative explanations grounded in Harborline's process: the timestamp definition, mandatory training, skipped steps, work moved to customer service, or a night-shift workaround. For each, name the check I should run and the result that would change your mind. Then name the one metric I am most likely over-trusting. Do not invent numbers; label missing data as [assumption] with a validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It attacks the most dangerous moment in a pilot — a good headline — and forces the analyst to rule out the boring explanations before celebrating.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Run at least three of the checks against your raw data. If a check cannot be run, the readout should say so and lower its confidence.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Draft</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Draft week [1/2/3] of the pilot readout using this structure: bottom line; primary metric against baseline and threshold; guardrails; adoption by shift and customer tier; issues and owners; user feedback with verbatim quotes; decisions made; next week's question. Lead with the bad news. Use only the attached metric tracker and notes. Do not invent a quote, a number, or an observation. Every number must carry a source; every simulated value must be labeled simulated; every missing number must be labeled [assumption] with a validation method. Do not smooth over a miss. After the draft, list every sentence that is more optimistic than the evidence.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> The structure enforces bad-news-first and guardrails, and the optimism check catches the drift toward a status report that flatters the team.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Compare every number to the tracker. If a claim is not in the tracker or the notes, cut it or label it. Check that the bottom line names the miss, not just the win.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Model</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Build a signal-versus-noise table for the O1 pilot. Rows: proactive update rate, median first update, rework, CSAT, adoption, override rate, night-shift use. Columns: baseline, week 1, week 2, week 3, threshold, trend, plausible alternative explanation, check performed, verdict (signal / noise / inconclusive). Then model the adoption threshold: at what share of the five users does the pilot still answer the business question, and what happens to the evidence if the night shift is excluded? Use case-pack numbers; do not invent data; label simulated or missing values as [assumption] with a validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It turns the readout into an interpretation rather than a table of numbers, and the adoption model exposes whether the pilot's sample can support the conclusion.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Recompute the adoption math by hand. If the verdict for a green metric has no alternative explanation, the analysis is not skeptical enough.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Act as Harborline's investment committee reviewing my pilot observatory. Argue against scaling. Identify: the metric that moved for the wrong reason, the guardrail that was waived, the issue without an owner, the user voice that is missing, the decision that was made without evidence, the change that was not recorded, and the recommendation that is really a deferral. Return a seven-item list ordered by how likely it is to change the committee's vote, with the evidence I would need to answer each. Do not rewrite the observatory. Do not invent data; label missing data as [assumption].</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It rehearses the exact challenge the pilot will face at the scale decision and asks for the evidence that would answer it, not a generic critique.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each item should point to a readout, log entry, or missing section. Fix the top four before the final readout, and record the fixes in the decision log.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="ship">
+        <h2>Ship it</h2>
+        <ul class="checklist">
+          <li><code>project/pilot-observatory.md</code> includes the charter, instrumentation, three readouts, issue log, feedback synthesis, metric tracker, decision log, go/no-go, lessons, and 90-day plan.</li>
+          <li>The charter has three to five learning questions, five users, three weeks, and pre-agreed scale/extend/stop rules.</li>
+          <li>Every metric has a definition, population, source, cadence, owner, and threshold; at least one guardrail is enforced.</li>
+          <li>Each weekly readout opens with the bottom line and leads with the miss.</li>
+          <li>The issue log has at least eight owned issues, including a data delay, a night-shift gap, a workaround, and a model error on a reefer or customs case.</li>
+          <li>The feedback synthesis has at least six verbatim quotes, themes, and the change each theme produced.</li>
+          <li>The final recommendation is scale, extend with conditions, or stop, with evidence, conditions, a date, and what would change your mind.</li>
+          <li>All simulated data is labeled simulated; every new threshold is labeled <code>[assumption]</code> with a validation method.</li>
+        </ul>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What good looks like</span>
+          <p><strong>Bad news first, evidence over adjectives, and a decision that was pre-agreed.</strong> A good observatory lets a reader see what the pilot learned, what it could not learn, who was affected, what changed, and why the recommendation follows. It does not hide a miss in an appendix or call a deferral an extension. It makes the next decision cheaper than the last one.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="reflect">
+        <h2>Reflect &amp; defend</h2>
+        <h3>Questions a stakeholder will ask</h3>
+        <ol>
+          <li><strong>Elena, COO:</strong> What did the pilot prove, what did it fail to prove, and do we scale, extend, or stop?</li>
+          <li><strong>Karen, CFO:</strong> What happened to cost per exception, rework, and payback, and which number is still an assumption?</li>
+          <li><strong>Priya, Compliance:</strong> What did the audit trail show, who overrode the model, and was any customer data exposed?</li>
+          <li><strong>Sam, CIO:</strong> What failed operationally, what did we learn about integration and support, and what is the exit cost now?</li>
+          <li><strong>Tasha, Dispatch:</strong> Did the night shift use it, what workaround did they build, and what would you fix before asking them to keep using it?</li>
+          <li><strong>Marcus, Customer Service:</strong> Did repeat calls fall, did CSAT hold, and did any customer receive a wrong update?</li>
+          <li><strong>The committee:</strong> If you extend, what are the conditions, the new evidence date, and the new kill criteria?</li>
+        </ol>
+
+        <h3>Your 90-second readout</h3>
+        <p>Cover: the learning question, the primary metric against baseline, the guardrail that mattered, the biggest miss, the user evidence, and the recommendation with its condition and date. Lead with the miss. Practice saying “The pilot did not prove X” without immediately softening it. Then say what you would do next and what would stop you.</p>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Interview connection</span>
+          <p><strong>“Tell me about a pilot that did not go to plan” is a stronger interview story than a success story.</strong> Keep the observatory. In an interview, describe the week you found the workaround, the metric that looked good for the wrong reason, the decision you made, and what you changed. That story demonstrates evidence discipline, stakeholder honesty, and the ability to operate under uncertainty — the three things a pilot analyst is hired to do.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="resources">
+        <h2>Resources</h2>
+        <ul class="resource-list">
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">What is Microsoft Foundry?</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">Foundry product and capability map</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai/">AI adoption framework</a><span>Microsoft Learn · 20 min</span></li>
+          <li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI Risk Management Framework</a><span>NIST · reference</span></li>
+          <li><a href="https://oecd.ai/en/ai-principles">OECD AI Principles</a><span>OECD · 10 min</span></li>
+          <li><a href="../../case-pack/process-notes.md">Harborline process notes and baseline metrics</a><span>Local · 20 min</span></li>
+          <li><a href="../../case-pack/example-evidence.md">Example evidence: strong pilot readout</a><span>Local · 15 min</span></li>
+          <li><a href="../../case-pack/stakeholder-simulations.md">Stakeholder simulations and observer scorecard</a><span>Local · 20 min</span></li>
+        </ul>
+      </section>
+
+      <div data-status-mount></div>
+
+      <nav class="lesson-nav" aria-label="Module navigation">
+        <a class="lesson-nav__link" href="../12-capstone/lesson.html">
+          <span>Previous module</span>
+          <strong>12 · Capstone: The Investment Committee</strong>
+        </a>
+        <a class="lesson-nav__link lesson-nav__link--next" href="../../index.html#portfolio">
+          <span>Back to</span>
+          <strong>Portfolio &amp; capstone review</strong>
+        </a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <span>From Opportunity to Pilot · Module 13 of 13</span>
+    <span><a href="../../index.html">Curriculum home</a> · <a href="../../index.html#progress">Progress</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/progress.js"></script>
+<script>
+  AnalystProgress.mountLesson({
+    id: '13',
+    title: 'Pilot Shadow (optional)',
+    hours: 30
+  });
+</script>
+</body>
+</html>

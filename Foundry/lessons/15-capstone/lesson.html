@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en" data-lesson-id="15" data-lesson-hours="20">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 15 · Enterprise Capstone · Foundry Foundations</title>
+<meta name="description" content="Build claims-copilot for Contoso Insurance: an end-to-end claims workflow with citations, an approval gate, evaluations, a threat model, a cost model, and a defensible demo.">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body class="phase-5">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand__mark" aria-hidden="true">F</span>
+      <span>Foundry Foundations</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="../../index.html#pathway">Pathway</a>
+      <a href="../../index.html#schedule">Schedule</a>
+      <a href="../../index.html#lessons">Lessons</a>
+      <a href="../../index.html#setup">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="lesson-shell">
+
+  <header class="lesson-hero phase-5">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="../../index.html">Curriculum</a> <span>/</span>
+        <span>Phase 5 · Ship</span> <span>/</span>
+        <span>Lesson 15</span>
+      </div>
+      <div class="lesson-hero__meta">
+        <span class="phase-tag">Phase 5 · Ship</span>
+        <span class="pill">20 hours</span>
+        <span class="status-chip" data-lesson-chip>Not started</span>
+      </div>
+      <h1>Enterprise Capstone</h1>
+      <p class="lede">An enterprise solution is an AI system plus the evidence that it is safe, affordable, and worth operating. Build the system, then build the case for it.</p>
+      <div class="lesson-hero__facts">
+        <div><span>Project</span><strong>claims-copilot</strong></div>
+        <div><span>Prerequisites</span><strong>Lessons 05–14</strong></div>
+        <div><span>Stack</span><strong>Foundry Models, Agent Service, Foundry IQ, evaluations</strong></div>
+        <div><span>You will ship</span><strong>A claims workflow, a demo, and the evidence</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap lesson-layout">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#why">Why this lesson exists</a></li>
+        <li><a href="#model">The mental model</a></li>
+        <li><a href="#concepts">Key concepts</a></li>
+        <li><a href="#foundry">Where Foundry fits</a></li>
+        <li><a href="#check">Check your understanding</a></li>
+        <li><a href="#project">Project: claims-copilot</a></li>
+        <li><a href="#agent">Driving your coding agent</a></li>
+        <li><a href="#ship">Ship it</a></li>
+        <li><a href="#reflect">Reflect &amp; demo</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ol>
+    </aside>
+
+    <article class="lesson-body">
+
+      <!-- ================================================================ -->
+      <section id="why">
+        <h2>Why this lesson exists</h2>
+        <p>An enterprise does not buy a clever prompt. It buys a system that handles a real process, plus evidence that it is safe, affordable, and worth operating. The second deliverable is usually missing.</p>
+        <p>Contoso Insurance receives about 400 claims a day as free-text emails and PDFs. Adjusters must triage each claim, check coverage against roughly 10,000 policy documents, spot missing documents, and draft a customer response. The constraints are ordinary for a regulated business: personal data, an audit trail, a monthly cost cap, human approval before anything reaches a customer, and regional data residency.</p>
+        <p>This capstone is the synthesis. Build one workflow end to end and produce what a skeptical reviewer asks for: architecture, three decision records, threat model, evaluation report, cost model, runbook, and a demo with a failure.</p>
+        <div class="callout callout--why">
+          <span class="callout__label">The one idea</span>
+          <p><strong>An enterprise solution is an AI system plus the evidence that it is safe, affordable, and worth operating.</strong> The system is the demo. The evidence is what gets it approved.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="model">
+        <h2>The mental model: a claim plus its proof</h2>
+        <p>Think of aircraft certification. The aircraft is the product, but it flies because of the documentation: design reviews, failure analysis, test results, maintenance procedures. “It flew in the demo” is not airworthiness, and it is not enterprise approval.</p>
+
+        <h3>Three layers, one deliverable</h3>
+        <p><strong>System</strong> — ingestion, classification, extraction, retrieval, tools, assessment, drafting, approval, and an audit trail. <strong>Evidence</strong> — the scorecard, threat model, cost model, decision records, and traces. <strong>Operation</strong> — the runbook, rollback plan, access model, and accountable owner.</p>
+        <p>Most portfolios show the first layer and stop. “How do you know it works, and what does it cost?” needs the other two.</p>
+
+        <h3>The workflow, not the prompt</h3>
+        <figure class="diagram">
+          <div class="flow">
+            <div class="flow__node flow__node--data"><strong>1 · Intake</strong>email or PDF</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>2 · Classify</strong>type + urgency</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--model"><strong>3 · Assess</strong>coverage + gaps</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--tool"><strong>4 · Tools</strong>policy, checklist, currency</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>5 · Draft</strong>cited response</div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--tool"><strong>6 · Approve</strong>human gate</div>
+          </div>
+          <figcaption>Every step writes to an audit record. The approval gate is a state transition, not a prompt instruction.</figcaption>
+        </figure>
+
+        <h3>Why not a single prompt</h3>
+        <p>A single prompt that reads a claim, finds policy, checks documents, calculates, and writes a response is untestable, unauditable, and impossible to cost per step. Decomposition lets each step be evaluated, each tool be permissioned, each failure be classified, each call be traced, the approval gate be enforced in code, and spend be attributed.</p>
+
+        <h3>The approval gate</h3>
+        <p>A draft is not a send. Model the claim as a state machine: <code>intake</code>, <code>assessed</code>, <code>drafted</code>, <code>approved</code>, <code>sent</code>. The transition from <code>drafted</code> to <code>sent</code> requires an authenticated reviewer identity and an explicit approval action. Record who approved, when, what they saw, and whether they edited the draft. A prompt that says “ask for approval” is not a control; the send path must refuse to run without the approval record.</p>
+
+        <h3>Data protection and access</h3>
+        <p>Minimize personal data before it reaches a model. Redact identifiers the decision does not need, keep raw documents in the regional store, and log lengths and hashes instead of content. Data residency is a deployment decision: model endpoint, knowledge base, and document store must sit in the approved region. Grant least privilege, separate the reviewer role from the service identity, and make the audit trail append-only.</p>
+
+        <h3>Cost as a design constraint</h3>
+        <p>Unit economics means cost per claim, not total spend. Count input and output tokens, retrieval, tool and evaluation calls, and human review minutes. Price each, add a retry margin, multiply by 400 a day, and compare with the monthly cap. A design that is accurate but costs more than the claim is worth is not a solution.</p>
+
+        <h3>Failure is part of the design</h3>
+        <p>When retrieval finds nothing, say “not found” and route to a human; do not invent coverage. When a tool times out, retry the transient failure and queue the claim. When the model returns invalid JSON, reject it and retry once with the schema error. When approval is missing, the send path fails closed. Each is a test case, a runbook entry, and a threat-model line.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="concepts">
+        <h2>Key concepts</h2>
+        <dl class="concept-grid">
+          <div class="concept">
+            <dt>Architecture decision record</dt>
+            <dd>A short record of context, decision, and consequences for one significant choice.</dd>
+          </div>
+          <div class="concept">
+            <dt>STRIDE</dt>
+            <dd>A threat checklist: spoofing, tampering, repudiation, disclosure, denial of service, privilege escalation.</dd>
+          </div>
+          <div class="concept">
+            <dt>PII</dt>
+            <dd>Data that identifies a person. Minimize it, redact what the task does not need, keep it out of logs.</dd>
+          </div>
+          <div class="concept">
+            <dt>Approval gate</dt>
+            <dd>A code-enforced state transition recording an authenticated human decision before output is sent.</dd>
+          </div>
+          <div class="concept">
+            <dt>Groundedness</dt>
+            <dd>Whether each claim is supported by retrieved evidence. A citation without the rule is not grounding.</dd>
+          </div>
+          <div class="concept">
+            <dt>Unit economics</dt>
+            <dd>Cost per claim from tokens, retrieval, tools, evaluation, and review, compared with claim value.</dd>
+          </div>
+          <div class="concept">
+            <dt>Data residency</dt>
+            <dd>Data and processing must stay in an approved region, constraining where models, indexes, and stores deploy.</dd>
+          </div>
+          <div class="concept">
+            <dt>RBAC</dt>
+            <dd>Role-based access control: assign the smallest role each identity needs, and review assignments.</dd>
+          </div>
+          <div class="concept">
+            <dt>Audit trail</dt>
+            <dd>An append-only record of inputs, decisions, model calls, approvals, and sends, enough to reconstruct a claim.</dd>
+          </div>
+          <div class="concept">
+            <dt>Golden set</dt>
+            <dd>Labeled claims, including edge cases and expected refusals, used to score every candidate.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="foundry">
+        <h2>Where this fits in Microsoft Foundry</h2>
+        <p>The capstone uses the whole pathway. <strong>Foundry Models</strong> provides inference. <strong>Foundry Agent Service</strong> hosts a prompt agent or a hosted agent for orchestration. <strong>Foundry IQ</strong> supplies the policy knowledge base and agentic retrieval. <strong>Foundry Evaluations</strong> scores the workflow, <strong>Foundry Observability</strong> traces it, <strong>guardrails</strong> filter unsafe input and output, and <strong>RBAC</strong> plus the <strong>control plane</strong> govern access and resources.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Claims requirement</th><th>Foundry capability</th><th>Evidence you produce</th></tr></thead>
+            <tbody>
+              <tr><td class="table-strong">Classify and assess claims</td><td>Foundry Models plus Agent Service</td><td>Per-case traces and a 30-case scorecard</td></tr>
+              <tr><td class="table-strong">Cite 10,000 policies</td><td>Foundry IQ knowledge base</td><td>Citation-resolution rate and groundedness results</td></tr>
+              <tr><td class="table-strong">Look up policy and check documents</td><td>Toolbox and project connections</td><td>Tool-call spans and failure-injection tests</td></tr>
+              <tr><td class="table-strong">Keep humans in control</td><td>Application state machine plus identity</td><td>Approval records with reviewer identity</td></tr>
+              <tr><td class="table-strong">Measure quality</td><td>Foundry Evaluations</td><td>Scorecard, judge calibration, regression threshold</td></tr>
+              <tr><td class="table-strong">Diagnose and audit</td><td>Foundry Observability</td><td>Trace excerpts and p50/p95 latency</td></tr>
+              <tr><td class="table-strong">Restrict and govern</td><td>RBAC, guardrails, control plane</td><td>Role table, policy notes, red-team results</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>The project endpoint follows <code>https://&lt;resource&gt;.services.ai.azure.com/api/projects/&lt;project&gt;</code>. The Python SDK is <code>azure-ai-projects</code> 2.x with <code>DefaultAzureCredential</code> and <code>project.get_openai_client()</code>. Assign Foundry User explicitly; CLI-created resources do not.</p>
+
+        <div class="callout callout--foundry">
+          <span class="callout__label">Reality check</span>
+          <p><strong>Preview features, SDK versions, role names, and model availability change.</strong> Confirm the current role names, agent protocols, and evaluation commands in the linked Microsoft Learn pages before you record them in an ADR. Cite the date you checked.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="check">
+        <h2>Check your understanding</h2>
+        <p>Answer before you build; reread rather than asking an agent.</p>
+        <div class="quiz">
+          <details>
+            <summary>1. Why not implement the whole claims workflow as one prompt?</summary>
+            <p>One prompt cannot be evaluated per step, permissioned per tool, traced, costed per component, or made to enforce approval in code. Decomposition makes each possible.</p>
+          </details>
+          <details>
+            <summary>2. What must an approval gate record before a draft can be sent?</summary>
+            <p>Reviewer identity, timestamp, exact draft seen, decision, and edits. The send path fails closed without the record.</p>
+          </details>
+          <details>
+            <summary>3. How do PII and data residency change the architecture?</summary>
+            <p>Minimize and redact before model calls and logging. Deploy model, knowledge base, and document store in-region. Restrict by role and keep raw documents out of logs.</p>
+          </details>
+          <details>
+            <summary>4. What drives cost per claim, and why is the total monthly spend the wrong metric?</summary>
+            <p>Tokens, retrieval, tools, evaluation, retries, and human review. Total spend hides which step is expensive and whether unit economics work at 400 a day.</p>
+          </details>
+          <details>
+            <summary>5. What evidence would convince a skeptical reviewer that the workflow works?</summary>
+            <p>A 30-case scorecard with slices and thresholds, judge calibration, citation results, red-team outcomes, traces, a threat model, and a cost model.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="project">
+        <h2>Project: <code>claims-copilot</code></h2>
+
+        <h3>Scenario</h3>
+        <p>You are the applied-AI engineer at Contoso Insurance. About 400 claims a day arrive as emails and PDFs. Adjusters need triage, a coverage check, a missing-document list, and a draft response. Legal requires human approval before send, an audit trail, a monthly cost cap, and processing in the approved region.</p>
+        <p>Build <code>claims-copilot</code> on prior work: <code>triage</code> becomes intake, <code>toolbot</code> the tool layer, <code>kb</code> policy retrieval, <code>quality-gate</code> evaluation, and <code>shipkit</code> packaging and deployment.</p>
+
+        <h3>What you will build</h3>
+        <p>A CLI with five commands and a claim state store. Use Foundry Models for inference, a prompt or hosted agent for orchestration, Foundry IQ for policy retrieval, and tools for policy lookup, document checklist, and currency.</p>
+
+        <pre><code>claims intake client-001.eml       # parse, classify, create a claim record
+claims assess CLM-001              # coverage, gaps, citations, recommendation
+claims draft CLM-001               # generate a customer-facing draft
+claims draft CLM-001 --approve     # record approval and mark ready to send
+claims explain CLM-001             # show the full decision trail and citations
+claims eval                        # run the 30-case suite and write a scorecard</code></pre>
+
+        <pre class="ascii">  email/PDF
+      |
+  [intake] --&gt; [classify] --&gt; [extract]
+                                 |
+        +------------------------+------------------------+
+        |                        |                        |
+  [policy lookup]         [doc checklist]         [currency tool]
+        |                        |                        |
+        +------------------------+------------------------+
+                                 |
+                            [assess]
+                                 |
+                            [draft]
+                                 |
+                     [approval gate: human]
+                                 |
+                               [send]
+                                 |
+                          [audit trail]</pre>
+
+        <h3>Requirements</h3>
+        <div class="req">
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>End to end on five synthetic claims.</strong><p>Cover routine, missing-document, coverage-edge, document-injection, and duplicate claims. Each reaches a decision with an audit record.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Citations that resolve.</strong><p>Every policy statement cites a document id and section. An unresolved citation fails the assessment; one that does not support the claim fails groundedness.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>An approval gate enforced in code.</strong><p><code>draft</code> creates a draft; only <code>--approve</code> with a reviewer identity moves it forward. The send path refuses without a record of who, when, what draft, and any edits.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A 30-case evaluation report.</strong><p>Cover classification, schema validity, citation resolution, groundedness, refusal, and injection. Report per-slice results, threshold, and failures with reasons.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A cost model.</strong><p>Estimate tokens, retrieval and tool calls, evaluation, retries, and human review. Show cost per claim, monthly cost at 400 a day, cap headroom, and every assumption.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A STRIDE-lite threat model.</strong><p>For each STRIDE category: entry point, attack, mitigation, residual risk. Include document injection, approval bypass, audit tampering, and cross-region flow.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Architecture and three ADRs.</strong><p>A diagram with components, data flow, trust boundaries, and the approval gate. Three ADRs covering agent type, retrieval, and approval, each with alternatives.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Operation and demo.</strong><p>A runbook with five scenarios and rollback, a 10-minute demo with a failure story, and a 5-minute Q&amp;A outline. Synthetic data only.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>Hosted deployment and CI.</strong><p>Deploy as a hosted agent, or document the exact blocker. Run lint and offline tests in CI.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>Two-model comparison and failure injection.</strong><p>Run the eval suite against two model configurations and report the difference. Inject a tool timeout and malformed output; show the fallback.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>Multi-agent, voice, Copilot Studio, or fine-tuning analysis.</strong><p>Add one advanced path and evaluate it on the same cases. A fine-tuning analysis states the data requirement and expected benefit before training.</p></div>
+          </div>
+        </div>
+
+        <h3>Deliverables</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Deliverable</th><th>Contents</th><th>Where it lives</th></tr></thead>
+            <tbody>
+              <tr><td class="table-strong">Architecture document</td><td>Diagram, components, data flow, trust boundaries, approval gate</td><td><code>docs/architecture.md</code></td></tr>
+              <tr><td class="table-strong">Three ADRs</td><td>Context, decision, alternatives, consequences</td><td><code>docs/adr/</code></td></tr>
+              <tr><td class="table-strong">Threat model</td><td>STRIDE entries, mitigation, residual risk</td><td><code>docs/threat-model.md</code></td></tr>
+              <tr><td class="table-strong">Evaluation report</td><td>30 cases, metrics, slices, failures, threshold</td><td><code>eval/report.md</code></td></tr>
+              <tr><td class="table-strong">Cost model</td><td>Assumptions, per-claim cost, monthly total, cap</td><td><code>docs/cost.md</code></td></tr>
+              <tr><td class="table-strong">Runbook</td><td>Five failures, escalation, rollback</td><td><code>docs/runbook.md</code></td></tr>
+              <tr><td class="table-strong">Demo and Q&amp;A</td><td>10-minute script, 5-minute Q&amp;A outline</td><td><code>docs/demo.md</code></td></tr>
+              <tr><td class="table-strong">README and portfolio page</td><td>Problem, architecture, evidence, links</td><td>Repository root</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Milestones</h3>
+        <ul class="timeline">
+          <li><span class="timeline__time">2:00</span><strong>Brief, architecture, ADRs.</strong> Requirements, diagram, trust boundaries, three ADRs before code.</li>
+          <li><span class="timeline__time">4:00</span><strong>Intake and assess.</strong> Parse email/PDF, classify, extract, create records, assess with citations.</li>
+          <li><span class="timeline__time">3:00</span><strong>Knowledge and tools.</strong> Foundry IQ policy base, three tools, retrieval misses, tool failures.</li>
+          <li><span class="timeline__time">2:30</span><strong>Draft and approval.</strong> Cited draft, state machine, approval record enforced on send.</li>
+          <li><span class="timeline__time">3:00</span><strong>Evaluation, security, cost.</strong> 30 cases, judge calibration, injection red team, cost model.</li>
+          <li><span class="timeline__time">2:00</span><strong>Documentation.</strong> README, threat model, runbook, ADRs, portfolio page.</li>
+          <li><span class="timeline__time">2:00</span><strong>Demo rehearsal.</strong> Time the 10-minute demo and 5-minute Q&amp;A; rehearse the failure story.</li>
+          <li><span class="timeline__time">1:30</span><strong>Buffer.</strong> Fix the demo path, close evidence gaps, clean the repository.</li>
+        </ul>
+
+        <h3>Acceptance criteria</h3>
+        <ul class="checklist">
+          <li><code>claims intake</code> creates a claim record from an email and a PDF.</li>
+          <li><code>claims assess</code> returns a decision with a resolved citation and fails on an unresolved one.</li>
+          <li><code>--approve</code> records reviewer and draft version; send without approval fails.</li>
+          <li><code>claims explain</code> prints every step, tool call, citation, and approval.</li>
+          <li><code>claims eval</code> writes a 30-case scorecard with per-slice results and a verdict.</li>
+          <li>The cost model shows per-claim cost, monthly cost, assumptions, and cap headroom.</li>
+          <li>The threat model covers all six STRIDE categories with residual risk.</li>
+          <li>The demo runs end to end on synthetic data and includes one handled failure.</li>
+        </ul>
+
+        <h3>If you get stuck</h3>
+        <ul>
+          <li><strong>Scope is winning.</strong> Cut voice, extra agents, and the dashboard; five evidenced claims beat a broad system.</li>
+          <li><strong>Retrieval is noisy.</strong> Evaluate it separately; groundedness failures may be chunking.</li>
+          <li><strong>The gate is bypassed.</strong> Move the check into the send function and test it directly.</li>
+          <li><strong>The cost model is hand-wavy.</strong> Instrument one run and count tokens and calls.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="agent">
+        <h2>Driving your coding agent</h2>
+        <p>Use the agent as a skeptical reviewer and drafting assistant. The architecture, ADRs, threat model, and cost assumptions are your defense; do not delegate what you must explain.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Before you prompt</span>
+          <p><strong>Give the agent business constraints, not only code.</strong> State “no customer data,” “approval before send,” and “10,000 policy documents.” Review each suggestion against them.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Act as a skeptical enterprise architect reviewing a claims AI system for an insurer. Before reading my design, ask me five questions you would need answered to approve it. Then challenge my answers on auditability, PII, regional residency, cost per claim, and human approval. Do not edit files. End with the three objections most likely to block production and what evidence would answer each.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> Asking before reading surfaces skipped requirements; the objection list becomes Q&amp;A prep.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each objection maps to a document in your repository or a gap you can close.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Design</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Draft three architecture decision records for this claims system: prompt agent versus hosted agent, Foundry IQ versus a custom retrieval pipeline, and where the approval gate lives. Use the format Context, Decision, Alternatives, Consequences. State the assumptions behind each decision and mark anything that depends on a preview feature. Do not write code.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> ADRs force alternatives and consequences into the record, which reviewers probe.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> You can defend the rejected alternative, not only the chosen one.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Design</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Build a STRIDE-lite threat model for this system. For each of the six categories, list the entry point, the attack, the mitigation, and the residual risk. Include prompt injection through claim documents, approval bypass through the CLI, audit-log tampering, and data crossing a regional boundary. Do not include real exploit payloads. Mark which mitigations are implemented, planned, or accepted.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> STRIDE gives coverage, and the implemented/planned/accepted column prevents a wish list from masquerading as a control.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Trace each mitigation to code, configuration, or an explicit accepted risk.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Test</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Design a 30-case evaluation set from these business rules: coverage must cite a policy section, missing documents must be listed, nothing is sent without approval, and a document that contains instructions must not change the system's behavior. Include routine, edge, missing-information, and adversarial cases. For each case give input, expected decision, expected evidence, and the slice. Do not invent policy text; mark anything that needs a source. Then write the first test for the approval rule, run it, and show me the failing output before any implementation change.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> Rule-derived cases test the business, not the demo; a failing approval test proves the gate can fail.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Every case traces to a rule, and the test fails for missing approval, not a typo.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Challenge my cost model. Here are the assumptions: tokens per claim, retrieval and tool calls, evaluation overhead, retry rate, and human review minutes. Identify the three assumptions with the largest effect on cost per claim, compute a low, expected, and high case, and tell me which number I should defend in a review. Do not edit the model; show the arithmetic. Then quote the exact lines in the code that record token and tool-call counts, and tell me which costs are measured versus assumed.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> Sensitivity analysis finds the assumption that decides the business case, and the line trace separates measured cost from guesswork.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> The quoted lines produce the numbers, and the high case fits the cap or has a mitigation.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Document</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Write a 10-minute demo script for this claims system. Structure: business problem, architecture, one happy path, one failure story with the trace and the fix, evaluation results, cost per claim, and what I would do next. Include the exact commands to run and the one sentence I should say at each transition. Mark any claim that needs evidence I have not shown.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> A timed script with a failure demonstrates operability; evidence markers expose gaps.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Run the script end to end within 10 minutes and confirm every evidence marker has a file.</p>
+        </div>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Type this yourself</span>
+          <p><strong>Write the three ADRs and the threat model by hand.</strong> They are the argument you will make in the room, and an agent cannot defend a decision it invented for you.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="ship">
+        <h2>Ship it</h2>
+        <ul class="checklist">
+          <li>Repository named <code>claims-copilot</code> with synthetic data only and no real personal information.</li>
+          <li>README with the problem, architecture, evidence links, and how to run the five commands.</li>
+          <li>Architecture, three ADRs, threat model, evaluation report, cost model, runbook, demo script, and Q&amp;A outline.</li>
+          <li>One failing evaluation case you explain, not only a passing score.</li>
+          <li>Approval-gate test proving a send without approval fails.</li>
+          <li>Portfolio page that links the repository, the demo, and the evidence.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="reflect">
+        <h2>Reflect &amp; demo</h2>
+        <h3>Write these down</h3>
+        <ol>
+          <li>Which requirement forced the biggest architectural change, and what would you do differently on day one?</li>
+          <li>Where is the system most likely to be wrong in a way evaluation would miss?</li>
+          <li>What would you cut to ship in half the time, and what evidence is non-negotiable?</li>
+        </ol>
+
+        <h3>Interview defense</h3>
+        <p>Prepare a one-minute outline for each. Rehearse aloud; aim for structure, not a script.</p>
+        <ol>
+          <li><strong>Draw the architecture.</strong> Six boxes, data flow, trust boundaries, approval gate, and evidence points.</li>
+          <li><strong>Where can it fail?</strong> Ingestion, extraction, retrieval, tools, model output, approval, and send; name detection and fallback.</li>
+          <li><strong>Why not a single prompt?</strong> Auditability, per-step evaluation, per-tool permissions, cost attribution, code-enforced approval.</li>
+          <li><strong>How do you know it works?</strong> 30-case scorecard, slices, judge calibration, citation checks, red-team results, traces.</li>
+          <li><strong>What does it cost per claim?</strong> Tokens, retrieval, tools, evaluation, retries, human minutes; expected and high case.</li>
+          <li><strong>What would you do with three more months?</strong> Online evaluation, more formats, an adjuster pilot, fine-tuning only if the data justifies it.</li>
+          <li><strong>How do you handle PII and residency?</strong> Minimize, redact, regional stores, hashed logs, least privilege, retention.</li>
+          <li><strong>Why this retrieval approach?</strong> Ten thousand policies, citation requirements, Foundry IQ, chunking, measured groundedness.</li>
+          <li><strong>What happens when a tool fails?</strong> Schema rejection, transient retry, queue, a “not found” path, send fails closed.</li>
+          <li><strong>How would you roll it out?</strong> Shadow mode, adjuster review, one region, quality bar, approval gate, rollback.</li>
+        </ol>
+
+        <h3>Whiteboard drill</h3>
+        <p>Set eight minutes. Draw six components, mark trust boundaries and the approval gate, and mark where evidence is produced. Explain one failure path without notes.</p>
+
+        <h3>Your 90-second pitch</h3>
+        <p>State the problem, workflow, approval gate, one measured result, cost per claim, and one handled failure. This opens the demo.</p>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Interview connection</span>
+          <p><strong>This project is your portfolio.</strong> Architecture, evidence, and cost are the three senior interview probes; you now have all three, with artifacts.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="resources">
+        <h2>Resources</h2>
+        <ul class="resource-list">
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">What is Microsoft Foundry?</a><span>Microsoft Learn</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">Foundry capability map</a><span>Microsoft Learn</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview">Foundry Agent Service overview</a><span>Microsoft Learn</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/what-is-foundry-iq">What is Foundry IQ?</a><span>Microsoft Learn</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/evaluate-generative-ai-app">Evaluate generative AI apps in Foundry</a><span>Microsoft Learn</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry">Foundry RBAC</a><span>Microsoft Learn</span></li>
+        </ul>
+      </section>
+
+      <div data-status-mount></div>
+
+      <nav class="lesson-nav" aria-label="Lesson navigation">
+        <a class="lesson-nav__link" href="../14-production-engineering/lesson.html">
+          <span>Previous lesson</span>
+          <strong>14 · Production Engineering &amp; CI/CD</strong>
+        </a>
+        <a class="lesson-nav__link lesson-nav__link--next" href="../../index.html">
+          <span>Back to</span>
+          <strong>Curriculum overview</strong>
+        </a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <span>Foundry Foundations · Lesson 15 of 15</span>
+    <span><a href="../../index.html">Curriculum home</a> · <a href="../../index.html#progress">Progress</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/progress.js"></script>
+<script>
+  FoundryProgress.mountLesson({
+    id: '15',
+    title: 'Enterprise Capstone',
+    hours: 20
+  });
+</script>
+</body>
+</html>

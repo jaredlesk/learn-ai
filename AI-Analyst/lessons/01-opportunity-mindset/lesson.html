@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en" data-lesson-id="01" data-lesson-hours="10">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 01 · The Opportunity Mindset · From Opportunity to Pilot</title>
+<meta name="description" content="Learn to find and frame an AI opportunity as a business decision, not a technology demo. Build an opportunity thesis for Harborline Logistics.">
+<link rel="icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body class="phase-1">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand__mark" aria-hidden="true">A</span>
+      <span>From Opportunity to Pilot</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="../../index.html#pathway">Pathway</a>
+      <a href="../../index.html#schedule">Schedule</a>
+      <a href="../../index.html#lessons">Modules</a>
+      <a href="../../index.html#setup">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="lesson-shell">
+
+  <header class="lesson-hero phase-1">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="../../index.html">Curriculum</a> <span>/</span>
+        <span>Phase 1 · Discover</span> <span>/</span>
+        <span>Module 01</span>
+      </div>
+      <div class="lesson-hero__meta">
+        <span class="phase-tag">Phase 1 · Discover</span>
+        <span class="pill">10 hours</span>
+        <span class="status-chip" data-lesson-chip>Not started</span>
+      </div>
+      <h1>The Opportunity Mindset</h1>
+      <p class="lede">Most AI projects fail before anyone writes code. They start with a technology and go looking for a problem. This module teaches you to start with a decision, a user, and a baseline — and to say no when AI is not the right intervention.</p>
+      <div class="lesson-hero__facts">
+        <div><span>Artifact</span><strong>Opportunity thesis</strong></div>
+        <div><span>Case</span><strong>Harborline Logistics</strong></div>
+        <div><span>Decision</span><strong>Which opportunity deserves a discovery?</strong></div>
+        <div><span>Prerequisites</span><strong>None</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap lesson-layout">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#why">Why this module exists</a></li>
+        <li><a href="#model">The opportunity model</a></li>
+        <li><a href="#concepts">Key concepts</a></li>
+        <li><a href="#foundry">Where Foundry fits</a></li>
+        <li><a href="#check">Check your understanding</a></li>
+        <li><a href="#project">Project: opportunity thesis</a></li>
+        <li><a href="#agent">Working with your AI analyst</a></li>
+        <li><a href="#ship">Ship it</a></li>
+        <li><a href="#reflect">Reflect &amp; defend</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ol>
+    </aside>
+
+    <article class="lesson-body">
+
+      <!-- ================================================================ -->
+      <section id="why">
+        <h2>Why this module exists</h2>
+        <p>In 2025, Harborline Logistics launched a driver-support chatbot. The pitch was simple: drivers ask 600 questions a day, the policy knowledge base has 120 articles, and a language model can answer faster than a human. The company bought a tool, connected it to SharePoint, and announced it. Six weeks later, drivers had abandoned it. It had answered 31% of policy questions incorrectly, cited no sources, and told at least one driver the wrong per-diem rate. The tool stayed on the invoice for a year.</p>
+        <p>The failure was not the model. The failure was the absence of an opportunity thesis. Nobody had defined the decision the chatbot would improve, the user who would trust it, the baseline it would beat, the evidence that would prove it, or the conditions under which it should be killed. The team had a capability and a demo. It did not have a case.</p>
+        <p>This module is the antidote. You will learn to treat an AI opportunity as a <strong>decision proposal</strong>, not a product idea. You will choose one opportunity at Harborline, write a two-page thesis, and recommend whether it deserves a discovery — or whether a process change, a rules engine, or a human-only fix is the better answer.</p>
+
+        <div class="callout callout--why">
+          <span class="callout__label">The one idea</span>
+          <p><strong>Start with the decision, not the model.</strong> A business does not buy a model. It buys a better decision, a faster process, a lower cost, or a reduced risk. If you cannot name the decision and the person who makes it, you do not yet have an AI opportunity — you have a demo idea.</p>
+        </div>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What you will be able to do</span>
+          <p>After this module, you can write a one-page opportunity thesis that a COO, CFO, or compliance lead would read; distinguish AI-shaped work from rules-shaped work; name the evidence you do not have; and recommend a next step with conditions. That is the first artifact in your portfolio.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="model">
+        <h2>The opportunity model: decision first, technology last</h2>
+
+        <h3>A model predicts. A business decides.</h3>
+        <p>A language model is a prediction machine. It takes context and produces a likely next token, a label, or a structured output. A business, by contrast, is a system of decisions: approve the claim, dispatch the truck, escalate the exception, release the shipment, hire the driver. The value of AI comes from improving a decision or the work that feeds it — not from the model's existence.</p>
+        <p>This distinction changes the first question you ask. “What can AI do?” is a capability question. “Which decision is expensive, frequent, and uncertain enough to improve?” is an opportunity question. The second question produces a business case. The first produces a demo.</p>
+
+        <blockquote>An opportunity is a decision with a cost of error. If the decision is cheap, infrequent, or already perfect, AI is not the answer.</blockquote>
+
+        <h3>The suitability ladder</h3>
+        <p>Before you choose a model, choose the cheapest intervention that can work. Most business problems are not generative-AI problems. They are process, data, or rules problems. The ladder has five rungs, and you should start at the bottom:</p>
+
+        <div class="diagram" role="img" aria-label="The suitability ladder: process change, rules or RPA, classical machine learning, generative AI, agentic workflow">
+          <div class="flow">
+            <div class="flow__node flow__node--start"><strong>1. Process change</strong><span>Remove the handoff, simplify the form, clarify ownership.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>2. Rules or RPA</strong><span>Stable logic, structured inputs, deterministic exceptions.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>3. Classical ML</strong><span>Prediction or classification with labeled data and stable features.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>4. Generative AI</strong><span>Unstructured language, extraction, summarization, drafting, Q&amp;A.</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--end"><strong>5. Agentic workflow</strong><span>Multiple steps, tools, and judgment across systems.</span></div>
+          </div>
+        </div>
+
+        <p>Move up the ladder only when the rung below cannot handle the variation. A rules engine is better than a model when the rules are stable and the inputs are structured. A process change is better than both when the work is only complicated because two teams own half of it. The analyst's credibility comes from recommending the simplest rung that works — not the most impressive one.</p>
+
+        <h3>Four tests of an AI-shaped opportunity</h3>
+        <p>Generative AI is a good fit when the work has four properties. It is not a fit when any one of them is missing.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Test</th><th>Good sign</th><th>Bad sign</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Variation</strong></td><td>Every case is a little different; the rules have exceptions.</td><td>The same inputs always produce the same answer.</td></tr>
+              <tr><td><strong>Unstructured input</strong></td><td>Email, PDFs, call notes, free text, images, messy documents.</td><td>Clean fields in a structured database.</td></tr>
+              <tr><td><strong>Tolerance for error</strong></td><td>A human reviews the output; a wrong draft is cheap to correct.</td><td>A wrong answer creates a safety, legal, or financial event with no review.</td></tr>
+              <tr><td><strong>Measurable outcome</strong></td><td>A baseline exists and a pilot can compare against it.</td><td>Success is “people like it” or “it feels faster.”</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Harborline's exception process passes all four. The work is variable, the inputs are emails and free-text notes, a dispatcher can review a draft, and there is a baseline: 47-minute median first update, 22% rework, and a 30-minute Tier 1 SLA. That does not prove AI will work. It proves the opportunity is worth investigating.</p>
+
+        <h3>The opportunity thesis</h3>
+        <p>An opportunity thesis is a two-page argument with six parts:</p>
+        <ol>
+          <li><strong>Decision and user.</strong> What decision improves, who makes it, and how often?</li>
+          <li><strong>Current state and baseline.</strong> How is the work done today, and what does it cost in time, money, errors, or risk?</li>
+          <li><strong>Why AI might help.</strong> Which of the four tests does it pass, and which pattern is plausible?</li>
+          <li><strong>Why AI might not help.</strong> What simpler intervention could work? What data, trust, or regulatory constraint could block it?</li>
+          <li><strong>Evidence gaps.</strong> What do you not know, and how would you find out cheaply?</li>
+          <li><strong>Recommendation.</strong> Proceed to discovery, defer, or reject — with conditions and a kill criterion.</li>
+        </ol>
+
+        <p>The thesis is not a business case yet. It is a decision about whether to spend the next 20 hours learning more. That is why it can be short. It is also why it must be honest: a thesis that hides the evidence gaps will produce a discovery that cannot answer the question.</p>
+
+        <h3>Augmentation before automation</h3>
+        <p>Most successful enterprise AI starts as augmentation: the model drafts, the human decides. The dispatcher gets a suggested priority and a draft customer update; the dispatcher edits and sends. The compliance specialist gets extracted fields and a list of inconsistencies; the specialist approves the classification. This is not a compromise. It is a design choice that reduces the cost of error, builds trust, and produces the labeled data needed for later automation.</p>
+        <p>Automation is a later decision. It requires evidence that the model is reliable on the cases that matter, that the human review is not just a rubber stamp, and that the failure mode is contained. An opportunity thesis that starts with “remove the human” is usually a thesis that has not met the human.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">The solutionism trap</span>
+          <p><strong>If your thesis can be written without the business, it is not a thesis.</strong> “Use an LLM to summarize documents” is a capability. “Reduce customs review time from 25 to 15 minutes while keeping a human sign-off on tariff codes” is an opportunity. The difference is the decision, the user, and the evidence.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="concepts">
+        <h2>Key concepts</h2>
+        <dl class="concept-grid">
+          <div class="concept">
+            <dt>Opportunity thesis</dt>
+            <dd>A short argument for or against investing discovery time in an AI opportunity. It names the decision, user, baseline, fit, evidence gaps, and recommendation. It is not a solution design.</dd>
+          </div>
+          <div class="concept">
+            <dt>Decision</dt>
+            <dd>A choice with a consequence: prioritize this exception, approve this shipment, escalate this customer. A task is work; a decision is where the value and the risk land.</dd>
+          </div>
+          <div class="concept">
+            <dt>Baseline</dt>
+            <dd>The current performance before a change: time, cost, error rate, volume, or customer outcome. Without a baseline, “improvement” is an opinion.</dd>
+          </div>
+          <div class="concept">
+            <dt>AI-shaped work</dt>
+            <dd>Work with high variation, unstructured input, tolerance for review, and a measurable outcome. The opposite is stable, structured, deterministic work that rules handle better.</dd>
+          </div>
+          <div class="concept">
+            <dt>Suitability ladder</dt>
+            <dd>The order of interventions: process change, rules/RPA, classical ML, generative AI, agentic workflow. Start at the lowest rung that can work.</dd>
+          </div>
+          <div class="concept">
+            <dt>Augmentation</dt>
+            <dd>The model assists a human who retains the decision. It is often the right first design because it contains error and generates evidence.</dd>
+          </div>
+          <div class="concept">
+            <dt>Human-in-the-loop</dt>
+            <dd>A designed review, approval, correction, or override step. It is a control, not a disclaimer. It must have authority, time, and information.</dd>
+          </div>
+          <div class="concept">
+            <dt>System of record</dt>
+            <dd>The authoritative system for a decision or data element. If the AI output does not land in the system of record, the work is not finished.</dd>
+          </div>
+          <div class="concept">
+            <dt>Cost of error</dt>
+            <dd>What happens when the output is wrong: a corrected draft, a delayed shipment, a service credit, a compliance penalty, or a safety event. It determines how much human review is required.</dd>
+          </div>
+          <div class="concept">
+            <dt>Evidence gap</dt>
+            <dd>A question the thesis cannot answer with the available evidence. Naming it is a strength; hiding it produces a pilot that cannot decide.</dd>
+          </div>
+          <div class="concept">
+            <dt>Kill criterion</dt>
+            <dd>A pre-agreed condition under which the opportunity stops. It protects the organization from sunk-cost thinking and protects the analyst from defending a bad idea.</dd>
+          </div>
+          <div class="concept">
+            <dt>Solutionism</dt>
+            <dd>The belief that a technology must be the answer. It shows up as a demo in search of a problem, a vendor in search of a use case, or a pilot with no baseline.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="foundry">
+        <h2>Where this fits in Microsoft Foundry</h2>
+        <p>Microsoft Foundry is a platform for composing AI applications from models, agents, tools, and knowledge, with evaluation, observability, and governance around them. It is not a use-case generator. The <a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">Foundry overview</a> describes the capabilities; it does not tell you which decision is worth improving.</p>
+        <p>That is your job. The thesis determines which Foundry capabilities matter — or whether you need Foundry at all.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>If the opportunity is…</th><th>Foundry capability you may need</th><th>Question to ask an engineer</th></tr></thead>
+            <tbody>
+              <tr><td>Classify or triage unstructured input</td><td>Foundry Models with structured output; Agent Service for orchestration</td><td>What labels exist, and how will we measure accuracy by severity?</td></tr>
+              <tr><td>Extract fields from documents</td><td>Foundry Models; document-processing pattern; human review</td><td>Can every extracted value cite the source page?</td></tr>
+              <tr><td>Answer questions over policy or knowledge</td><td>Foundry IQ — knowledge bases, agentic retrieval, citations</td><td>Is the knowledge base current, and can access be permission-aware?</td></tr>
+              <tr><td>Take multiple steps with tools</td><td>Foundry Agent Service; Toolbox / MCP; workflows</td><td>What tools can it call, and what approval gate exists before a write?</td></tr>
+              <tr><td>Draft customer communication</td><td>Foundry Models; Agent Service; guardrails</td><td>Who reviews and sends? What happens when the ETA is uncertain?</td></tr>
+              <tr><td>Prove it works</td><td>Foundry Evaluations; Observability; red teaming</td><td>What is the test set, the baseline, and the pass threshold?</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--foundry">
+          <span class="callout__label">The Foundry pathway, from the analyst's seat</span>
+          <p><strong>The pathway starts with understanding the platform, then models, agents, tools, knowledge, evaluation, and governance.</strong> You will not provision a Foundry resource in this curriculum. You will learn to recognize which capability a solution needs, what to ask the engineer who builds it, and what evidence the platform can produce. That is enough to compose, evaluate, and challenge a solution without pretending to be the builder.</p>
+        </div>
+
+        <p>Read the overview before you continue: <a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">What is Microsoft Foundry?</a> and the <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">product and capability map</a>. Notice how much of the platform is about operating the loop — identity, evaluation, tracing, policy — rather than the model itself. That is the part an analyst must be able to question.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="check">
+        <h2>Check your understanding</h2>
+        <p>Answer these before you write the thesis. If you cannot answer one, reread the section rather than asking an agent for the answer.</p>
+        <div class="quiz">
+          <details>
+            <summary>1. Why is “What can AI do?” the wrong first question?</summary>
+            <p>It starts with a capability and searches for a use. A better question starts with a decision, a user, and a baseline: “Which decision is expensive, frequent, and uncertain enough to improve?” Capability matters later, when you choose a pattern.</p>
+          </details>
+          <details>
+            <summary>2. What are the four tests of AI-shaped work?</summary>
+            <p>Variation, unstructured input, tolerance for error with human review, and a measurable outcome with a baseline. If one is missing, a simpler intervention may be better, or the opportunity is not ready.</p>
+          </details>
+          <details>
+            <summary>3. When should you choose a rules engine over a language model?</summary>
+            <p>When the inputs are structured, the rules are stable, the exceptions are predictable, and the decision must be deterministic. A rules engine is cheaper, faster, easier to audit, and easier to test. Use a model only when variation or unstructured input defeats the rules.</p>
+          </details>
+          <details>
+            <summary>4. Why is augmentation often the right first design?</summary>
+            <p>It contains the cost of error, keeps a human accountable, builds trust with the frontline, and produces correction data. Automation is a later decision that requires evidence of reliability and a contained failure mode.</p>
+          </details>
+          <details>
+            <summary>5. What makes an evidence gap different from an assumption?</summary>
+            <p>An assumption is a number or belief you use to proceed; it should be labeled and tested. An evidence gap is a question you cannot answer with the available evidence; it should be named, prioritized, and assigned a cheap way to learn. Both are honest; hiding either is not.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="project">
+        <h2>Project: the opportunity thesis</h2>
+
+        <h3>Scenario</h3>
+        <p>Elena Ruiz, Harborline's COO, has asked for a one-page answer to a simple question: “Where should we spend the next 20 hours of discovery?” She has a longlist of 12 ideas, a failed chatbot, and a Q4 peak coming. She does not want a technology pitch. She wants a decision.</p>
+        <p>You will choose one opportunity from the case pack and write a two-page thesis. The default is <strong>O1 — exception triage and response copilot</strong>, because the rest of the curriculum uses it. If you choose another opportunity, use the same structure and the equivalent evidence from the case pack. You may narrow O1 to one region, one customer tier, or one exception type.</p>
+
+        <h3>What you will produce</h3>
+        <p>A two-page opportunity thesis, plus a source log and an assumption log. The artifact lives in <code>project/opportunity-thesis.md</code>. Start from <a href="project/TEMPLATE.md"><code>project/TEMPLATE.md</code></a> and check your work against <a href="project/RUBRIC.md"><code>project/RUBRIC.md</code></a>.</p>
+
+        <pre><code>project/
+├── README.md
+├── opportunity-thesis.md     # the artifact
+├── sources.md                # every claim traced to a case source
+└── assumptions.md            # every number or belief not yet verified</code></pre>
+
+        <h3>Requirements</h3>
+        <div class="req">
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>One decision and one user.</strong><p>Name the decision the opportunity improves, the person who makes it, and the frequency. “Improve operations” is not a decision. “Help a dispatcher decide whether a Tier 1 exception needs a proactive customer update within 30 minutes” is.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>A sourced baseline.</strong><p>Use at least three numbers from the case pack, each with a source: volume, time, cost, error rate, or customer outcome. Label any number you invent as <code>[assumption]</code> and say how you would validate it.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Both sides of the case.</strong><p>Give three reasons AI might help and three reasons it might not. The “might not” section must include a simpler alternative: process change, rules/RPA, classical ML, or human-only.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Evidence gaps and a recommendation.</strong><p>List at least three things you do not know, how you would learn them cheaply, and whether you recommend proceeding to discovery, deferring, or rejecting. Include a kill criterion.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>A suitability comparison.</strong><p>Compare the opportunity across the five rungs: process change, rules/RPA, classical ML, generative AI, agentic workflow. Say why the rung you chose is the lowest one that can work.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>A pre-mortem.</strong><p>Imagine the pilot failed six months from now. Write five plausible reasons, ranked by likelihood, and one early signal for each. Add a non-AI intervention that could be tested in parallel.</p></div>
+          </div>
+        </div>
+
+        <h3>Milestones</h3>
+        <ul class="timeline">
+          <li><span class="timeline__time">0:45</span><strong>Read and draw.</strong> Read the company brief, the process notes, and the first two transcripts. Draw the exception process from memory. Mark the decision, the systems, and the human check.</li>
+          <li><span class="timeline__time">1:00</span><strong>Choose the opportunity.</strong> Pick one idea from the longlist. Write a one-sentence decision statement and the user. If you cannot, the opportunity is too broad.</li>
+          <li><span class="timeline__time">1:30</span><strong>Build the evidence table.</strong> Extract baseline numbers and verbatim quotes. Tag every row as fact, estimate, or opinion, and note the source.</li>
+          <li><span class="timeline__time">2:00</span><strong>Draft the thesis.</strong> Write the six sections. Keep it to two pages. Put the recommendation on the first page.</li>
+          <li><span class="timeline__time">1:30</span><strong>Challenge it.</strong> Write the strongest case against your own thesis. Identify the simpler alternative and the evidence that would change your mind.</li>
+          <li><span class="timeline__time">1:00</span><strong>Revise.</strong> Cut every sentence that does not support the decision. Add the source and assumption logs.</li>
+          <li><span class="timeline__time">1:00</span><strong>Run a stakeholder review.</strong> Use the CFO or COO simulation. Record the three hardest questions and your answers.</li>
+          <li><span class="timeline__time">1:15</span><strong>Package the artifact.</strong> Final proofread, two-page PDF or Markdown, and a 90-second readout. Update the project README.</li>
+        </ul>
+
+        <h3>Acceptance criteria</h3>
+        <ul class="checklist">
+          <li>The first page names the decision, the user, the baseline, and the recommendation.</li>
+          <li>At least three baseline numbers have a traceable source; every other number is labeled <code>[assumption]</code>.</li>
+          <li>At least three verbatim stakeholder quotes appear, each tied to a process step or pain point.</li>
+          <li>The thesis gives three reasons AI might help and three reasons it might not, including one simpler alternative.</li>
+          <li>At least three evidence gaps are named with a cheap way to close each one.</li>
+          <li>The recommendation is proceed, defer, or reject — not “it depends” — and includes a kill criterion.</li>
+          <li>The source log and assumption log are complete enough for a reviewer to audit every number.</li>
+          <li>The whole artifact is two pages, excluding logs.</li>
+        </ul>
+
+        <h3>Proof it works</h3>
+        <p>A strong thesis reads like this excerpt (not a full answer):</p>
+        <div class="callout callout--tip">
+          <span class="callout__label">Example opening</span>
+          <p><strong>Decision requested:</strong> Spend 20 hours of discovery on a dispatcher-assist opportunity for Tier 1 shipment exceptions in the Pacific Northwest. <strong>Decision owner:</strong> Elena Ruiz, COO. <strong>Baseline:</strong> 1,200 exceptions a day; 47-minute median first update against a 30-minute Tier 1 SLA; 22% rework; $18 estimated cost per exception. <strong>Why now:</strong> two top customers added service credits and Q4 peak begins in 10 weeks. <strong>Recommendation:</strong> proceed to discovery, conditional on read-only data access and a frontline co-design session; kill if the baseline cannot be validated in two weeks.</p>
+        </div>
+        <p>Notice what the excerpt does not do: it does not name a model, a vendor, or a platform. Those are implementation choices. The thesis is about whether the decision is worth improving and whether the evidence exists to test it.</p>
+
+        <h3>If you get stuck</h3>
+        <ul>
+          <li><strong>The opportunity feels too broad.</strong> Narrow by region, customer tier, exception type, or shift. “Exception triage” is a portfolio; “Tier 1 reefer exceptions on the night shift” is a pilot.</li>
+          <li><strong>You cannot find a baseline.</strong> That is an evidence gap, not a reason to invent one. Name the gap and propose the smallest measurement that would close it.</li>
+          <li><strong>Your thesis sounds like a vendor deck.</strong> Remove every adjective and every product name. Replace them with a decision, a number, and a user.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="agent">
+        <h2>Working with your AI analyst</h2>
+        <p>You will use an AI assistant as an analyst's apprentice: to extract evidence, challenge your framing, build a scorecard, and review the artifact. You are still responsible for the judgment. Every prompt below has a source boundary and a verification step because an AI analyst that invents a baseline is worse than no analyst at all.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Before you prompt</span>
+          <p><strong>Give the assistant the case pack and the artifact, not a vague request.</strong> Tell it which files are in scope, whether it may edit, and that it must label missing data as <code>[assumption]</code>. Do not paste real customer or driver data into any tool. This case is synthetic; keep it that way.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Frame</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Act as a skeptical program sponsor. I am considering an AI opportunity at Harborline Logistics: [one-sentence idea]. Ask me five questions that test whether this is a decision worth 20 hours of discovery. Do not propose a solution, a model, or a vendor. For each question, tell me what answer would make you say "stop."</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It forces the opportunity to survive a decision test before any solution thinking, and the "what would make you stop" clause surfaces kill criteria early.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each question maps to a section of the thesis. If a question cannot be answered from the case pack, it becomes an evidence gap.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Research</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Using only the Harborline case pack files company-brief.md, process-notes.md, interview-transcripts.md, and data-inventory.md, build an evidence table for [opportunity]. Columns: claim, exact source, type (fact / estimate / opinion), confidence (high / medium / low), and what would verify it. Include at least three contradictions between sources. Do not add any fact that is not in the files.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It separates evidence types and makes contradictions visible instead of averaging them away. The source column makes hallucination easy to spot.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Pick three rows at random and open the cited file. If the quote or number is not there, reject the table and rerun with a stricter instruction.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Challenge</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Steel-man the case against using AI for [opportunity] at Harborline. Give five arguments, each grounded in a specific case fact: a simpler alternative (process change, rules/RPA, classical ML, or human-only), a data or trust blocker, and a failure mode that would hurt a customer, driver, or regulator. Rank them by how likely they are to kill the opportunity. Do not hedge; make the strongest possible case.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It reverses the default confirmation bias and forces the analyst to confront the strongest counter-case, not a straw man.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> At least one argument should make you uncomfortable. If all five are easy to dismiss, the prompt was too gentle or the case pack was not used.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Draft</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Draft a two-page opportunity thesis for [opportunity] using this structure: decision and user; current state and baseline; why AI might help; why it might not; evidence gaps; recommendation with kill criterion. Use only the attached evidence table and case pack. Every number must carry a source tag; every missing number must be labeled [assumption] with a validation step. Do not name a model or vendor. Do not add facts. After the draft, list every sentence you are least confident in.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> The structure prevents a meandering essay, the source tags make the evidence auditable, and the confidence list turns the draft into a review queue.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Trace every number to the evidence table. If a sentence cannot be traced, cut it or label it as an assumption.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Model</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Build a suitability scorecard for three Harborline opportunities: O1 exception triage, O3 driver policy assistant, and O11 invoice discrepancy. Score each 1-5 on variation, unstructured input, tolerance for error, data availability, volume, and cost of error. Show the evidence behind each score, not just the number. Then run a sensitivity check: which single score, if changed by two points, would change the ranking? What evidence would justify that change?</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It turns a qualitative comparison into an explicit, challengeable model and tests whether the ranking is robust or an artifact of one judgment.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Recompute the ranking by hand. If the sensitivity check does not identify a plausible change, the model is probably too coarse.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Review this opportunity thesis as Elena Ruiz, the COO. She has seen a failed chatbot and will not fund another demo. Mark: (1) the weakest claim, (2) the missing baseline, (3) the sentence that sounds like a vendor pitch, (4) the evidence gap she would ask about first, and (5) the one thing she would cut. Return a five-item rewrite list, ordered by impact. Do not rewrite the thesis for me.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It uses a specific stakeholder with a specific history, and it asks for critique rather than replacement, so the analyst keeps ownership of the argument.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each critique should point to a line in the thesis. If it does not, it is generic feedback, not a review.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="ship">
+        <h2>Ship it</h2>
+        <ul class="checklist">
+          <li><code>project/opportunity-thesis.md</code> is complete, two pages excluding logs, and opens with the decision and recommendation.</li>
+          <li><code>project/sources.md</code> traces every number and quote to a case pack file and section.</li>
+          <li><code>project/assumptions.md</code> lists every unverified number or belief, with a validation method and an owner.</li>
+          <li>The thesis includes both the case for AI and the case against it, including one simpler alternative.</li>
+          <li>The recommendation is proceed, defer, or reject, with a kill criterion and a next step.</li>
+          <li>You have run one stakeholder simulation and recorded the three hardest questions and your answers.</li>
+          <li>The project README explains what the artifact is, how to read it, and what decision it supports.</li>
+          <li>No real personal data, vendor claims, or invented Foundry limits appear anywhere in the artifact.</li>
+        </ul>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What good looks like</span>
+          <p><strong>Short, sourced, and decision-ready.</strong> A good thesis fits on two pages, names the decision in the first paragraph, uses numbers a reviewer can trace, and recommends a next step with a condition. It is not a summary of the case pack. It is an argument about what to do next.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="reflect">
+        <h2>Reflect &amp; defend</h2>
+        <h3>Questions a stakeholder will ask</h3>
+        <ol>
+          <li>What decision does this improve, and who makes it today?</li>
+          <li>What is the baseline, and how do you know it is accurate?</li>
+          <li>Why is AI the right intervention? Why not a process change or a rules engine?</li>
+          <li>What is the cost of getting it wrong, and who reviews the output?</li>
+          <li>What do you not know, and how will you find out before spending real money?</li>
+          <li>What would make you kill this?</li>
+        </ol>
+
+        <h3>Your 90-second readout</h3>
+        <p>Record yourself or present to a friend. Cover: the decision, the user, one baseline number, one reason AI might help, one reason it might not, and the recommendation. Do not read the thesis aloud. Practice saying “I recommend proceeding to discovery, conditional on…” without hedging.</p>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Interview connection</span>
+          <p><strong>“Tell me about a time you decided not to use AI” is a stronger answer than most project stories.</strong> It shows judgment, cost awareness, and the ability to challenge a sponsor. Keep this thesis. In an interview, you can walk through the decision, the evidence, and the moment you would have stopped.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="resources">
+        <h2>Resources</h2>
+        <ul class="resource-list">
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">What is Microsoft Foundry?</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">Foundry product and capability map</a><span>Microsoft Learn · 10 min</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai/">AI adoption framework</a><span>Microsoft Learn · 20 min</span></li>
+          <li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI Risk Management Framework</a><span>NIST · reference</span></li>
+          <li><a href="https://oecd.ai/en/ai-principles">OECD AI Principles</a><span>OECD · 10 min</span></li>
+          <li><a href="../../case-pack/README.md">Harborline case pack</a><span>Local · reference</span></li>
+          <li><a href="../../case-pack/example-evidence.md">Example evidence: weak vs. strong</a><span>Local · 15 min</span></li>
+        </ul>
+      </section>
+
+      <div data-status-mount></div>
+
+      <nav class="lesson-nav" aria-label="Module navigation">
+        <a class="lesson-nav__link" href="../../index.html">
+          <span>Back to</span>
+          <strong>Curriculum overview</strong>
+        </a>
+        <a class="lesson-nav__link lesson-nav__link--next" href="../02-discovery-and-process/lesson.html">
+          <span>Next module</span>
+          <strong>02 · Discovery &amp; Process Mapping</strong>
+        </a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <span>From Opportunity to Pilot · Module 01 of 13</span>
+    <span><a href="../../index.html">Curriculum home</a> · <a href="../../index.html#progress">Progress</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/progress.js"></script>
+<script>
+  AnalystProgress.mountLesson({
+    id: '01',
+    title: 'The Opportunity Mindset',
+    hours: 10
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en" data-lesson-id="03" data-lesson-hours="10">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 03 · Data Readiness &amp; Constraints · From Opportunity to Pilot</title>
+<meta name="description" content="Learn to decide whether Harborline can get the data, may use it, and whether it is good enough for a bounded AI pilot. Build a data readiness scorecard and a go/no-go.">
+<link rel="icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body class="phase-1">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand__mark" aria-hidden="true">A</span>
+      <span>From Opportunity to Pilot</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="../../index.html#pathway">Pathway</a>
+      <a href="../../index.html#schedule">Schedule</a>
+      <a href="../../index.html#lessons">Modules</a>
+      <a href="../../index.html#setup">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="lesson-shell">
+
+  <header class="lesson-hero phase-1">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="../../index.html">Curriculum</a> <span>/</span>
+        <span>Phase 1 · Discover</span> <span>/</span>
+        <span>Module 03</span>
+      </div>
+      <div class="lesson-hero__meta">
+        <span class="phase-tag">Phase 1 · Discover</span>
+        <span class="pill">10 hours</span>
+        <span class="status-chip" data-lesson-chip>Not started</span>
+      </div>
+      <h1>Data Readiness &amp; Constraints</h1>
+      <p class="lede">The cheapest pilot is often blocked by data access, not model capability. This module teaches you to test whether Harborline can get the data, may use it, and has enough of it — then turn that into a go/no-go a CIO and a compliance lead can sign.</p>
+      <div class="lesson-hero__facts">
+        <div><span>Artifact</span><strong>Data readiness scorecard</strong></div>
+        <div><span>Case</span><strong>Harborline Logistics</strong></div>
+        <div><span>Decision</span><strong>Is the data ready for a pilot, and what must be true first?</strong></div>
+        <div><span>Prerequisite</span><strong>Module 02 discovery pack</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap lesson-layout">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#why">Why this module exists</a></li>
+        <li><a href="#model">The readiness model</a></li>
+        <li><a href="#concepts">Key concepts</a></li>
+        <li><a href="#foundry">Where Foundry fits</a></li>
+        <li><a href="#check">Check your understanding</a></li>
+        <li><a href="#project">Project: the readiness scorecard</a></li>
+        <li><a href="#agent">Working with your AI analyst</a></li>
+        <li><a href="#ship">Ship it</a></li>
+        <li><a href="#reflect">Reflect &amp; defend</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ol>
+    </aside>
+
+    <article class="lesson-body">
+
+      <!-- ================================================================ -->
+      <section id="why">
+        <h2>Why this module exists</h2>
+        <p>Harborline's exception analytics pilot started with the TMS because the TMS had an API and 24 months of clean structured fields. The team built a severity model and a dashboard. At the first review, Tasha said the dashboard showed the same ETA she already distrusted; the carrier email was missing. So the team went back for the exception mailbox.</p>
+        <p>Security asked where the data would live, who could see it, and how long it would be kept. The mailbox had 18 months of customer email, no retention policy, no labels, and PII throughout. No one could say whether the vendor trained on uploaded content. The pilot stopped before it tested the workflow. The model was never the hard part.</p>
+        <p>This module gives you the discipline to make a different decision: <strong>given this opportunity, can we get the data, may we use it, and is it good enough for a bounded pilot — and if not, what is the smallest remediation that changes the answer?</strong> You will learn to issue a data go/no-go with conditions, not a wish list.</p>
+        <p>In an AI-analyst internship, most proposals die in security review, not model evaluation. The analyst who can read an inventory, ask Sam Patel's five questions, and name the blocker before the build starts saves the team months. It also protects you from promising a pilot that cannot lawfully begin.</p>
+
+        <div class="callout callout--why">
+          <span class="callout__label">The one idea</span>
+          <p><strong>Data readiness is a gate, not a chore.</strong> A source can be high quality and still unusable because access is blocked, the data is restricted, the labels are weak, or the history is too short. Readiness is judged against one decision, not in the abstract.</p>
+        </div>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What you will be able to do</span>
+          <p>After this module, you can score 8-10 sources across six dimensions, name the blocker that could kill a pilot, define a minimum viable data set, and write a go/no-go with an owner and a date.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="model">
+        <h2>The readiness model: six dimensions, one decision</h2>
+
+        <blockquote>Readiness is six dimensions — availability, access, quality, sensitivity, volume, and freshness — plus ownership and retention; a source is ready only if it passes all of them for the specific decision.</blockquote>
+
+        <p>Most teams ask “do we have data?” That question hides four failures. A source may exist but be inaccessible, accessible but restricted, unrestricted but stale, or fresh but unlabeled. Each has a different owner and remediation. A scorecard tells them apart.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Dimension</th><th>Question</th><th>Harborline example</th><th>Red flag</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Availability</strong></td><td>Does the data exist for the pilot population and period?</td><td>TMS has 24 months; the exception mailbox has 18 months; call transcripts cover 30% of calls for 6 months.</td><td>“We have data somewhere.”</td></tr>
+              <tr><td><strong>Access</strong></td><td>Can the pilot read it through an approved path?</td><td>TMS API is read-only; mailbox export is restricted; the broker portal has no API.</td><td>A laptop export or an unmanaged vendor copy.</td></tr>
+              <tr><td><strong>Quality</strong></td><td>Is it accurate, complete, consistent, and labeled?</td><td>TMS structured fields are high quality; dispatch notes are low; labels are inconsistent.</td><td>“Clean enough” with no sample.</td></tr>
+              <tr><td><strong>Sensitivity</strong></td><td>What is the classification and obligation?</td><td>PII in mailbox and CRM; payment data in calls; customs financials for seven years.</td><td>“It's only a pilot.”</td></tr>
+              <tr><td><strong>Volume</strong></td><td>Are there enough cases to test the decision?</td><td>1,200 exceptions a day; 300 customs shipments a day; 600 driver contacts a day.</td><td>One month of a rare exception.</td></tr>
+              <tr><td><strong>Freshness</strong></td><td>Is it current enough for the decision?</td><td>The knowledge base was last reviewed in 2024; some SOPs are older than the process.</td><td>A five-year-old policy treated as current.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Two governance questions sit across all six dimensions. <strong>Ownership:</strong> who is accountable for the source, and who can approve access? <strong>Retention:</strong> how long is it kept, where, and how is it deleted at pilot exit? At Harborline, the exception mailbox has no retention policy and no clear taxonomy owner. That is not a technical detail; it is the reason a security review can stop the pilot.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Cross-cutting issue</th><th>Harborline reality</th><th>Effect on readiness</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Scale of the inventory</strong></td><td>23 sources, D1-D23, across shipments, customs, drivers, and maintenance.</td><td>The pilot uses 8-10; the rest are scale decisions.</td></tr>
+              <tr><td><strong>No common shipment key</strong></td><td>Reference numbers differ across email, TMS, and CRM.</td><td>Entity resolution is a real cost; the join rate must be measured.</td></tr>
+              <tr><td><strong>Weak labels</strong></td><td>“Resolved” means different things to different dispatchers.</td><td>A golden set needs human review before evaluation.</td></tr>
+              <tr><td><strong>PII everywhere</strong></td><td>Customer names, addresses, phone numbers, driver records, and payment data.</td><td>Redaction and retention are pilot conditions, not cleanup.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>The minimum viable data set</h3>
+        <p>A pilot does not need every source. It needs the smallest set that can test the decision. For O1, the case pack defines it: TMS shipment events for the pilot region and period; exception mailbox messages for the same shipments; customer tier and SLA from the CRM; a sample of historical resolutions with a human-reviewed label; a redaction and retention plan; and a read-only access path the CIO approves. Transcripts, dispatch notes as labels, customs documents, and driver data are not required for this test. Everything else is a scale decision.</p>
+
+        <div class="diagram" role="img" aria-label="Data flow from source systems through approved access, redaction, model or retrieval, human review, system of record, and logs">
+          <div class="flow">
+            <div class="flow__node flow__node--data"><strong>Sources</strong><span>TMS, mailbox, CRM, resolutions</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>Approved access</strong><span>Read-only API or query; no copy</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>Redaction</strong><span>PII removed or masked before use</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--model"><strong>Model or retrieval</strong><span>Prompt, retrieval, extraction</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>Human review</strong><span>Dispatcher checks and sends</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node flow__node--tool"><strong>System of record</strong><span>TMS note; no write in pilot</span></div>
+            <div class="flow__arrow" aria-hidden="true">→</div>
+            <div class="flow__node"><strong>Logs and exit</strong><span>Access log, retention, deletion</span></div>
+          </div>
+        </div>
+
+        <h3>How to use it</h3>
+        <ol>
+          <li><strong>Restate the decision.</strong> “Can we test a first-update assistant for Tier 1 exceptions in the Pacific Northwest?” not “assess data quality.”</li>
+          <li><strong>List the must-have sources.</strong> Start from the minimum viable set, not the full inventory.</li>
+          <li><strong>Score each dimension with evidence.</strong> Use green, amber, and red. A score without a source is an opinion.</li>
+          <li><strong>Report the worst dimension.</strong> Do not average red and green into a comfortable number.</li>
+          <li><strong>Name the blocker and the mitigation.</strong> Give each one an owner, a date, and a fallback.</li>
+          <li><strong>Decide.</strong> Go, conditional go, or no-go — with the condition that would change it.</li>
+        </ol>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Averages hide blockers</span>
+          <p><strong>A source with five greens and one red is not 83% ready.</strong> If the red is access or sensitivity on a must-have source, the pilot is not ready. Report the worst dimension and the condition that would clear it.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="concepts">
+        <h2>Key concepts</h2>
+        <dl class="concept-grid">
+          <div class="concept">
+            <dt>Data readiness</dt>
+            <dd>Fitness of a source for a specific decision across six dimensions plus ownership and retention. It is not “we have data.”</dd>
+          </div>
+          <div class="concept">
+            <dt>Availability</dt>
+            <dd>Whether the data exists for the pilot population and period. It is not the same as access; a source can exist and be unreachable.</dd>
+          </div>
+          <div class="concept">
+            <dt>Access path</dt>
+            <dd>The approved way the pilot reads the data: API, query, or governed export. It is not a spreadsheet from someone's laptop.</dd>
+          </div>
+          <div class="concept">
+            <dt>Quality</dt>
+            <dd>Accuracy, completeness, consistency, and label reliability for the decision. It is not abstract cleanliness.</dd>
+          </div>
+          <div class="concept">
+            <dt>Sensitivity</dt>
+            <dd>The classification and obligations attached to the data: PII, payment, customs, driver records. It is not a checkbox.</dd>
+          </div>
+          <div class="concept">
+            <dt>Volume</dt>
+            <dd>Enough cases to test the decision and detect a difference. It is not “big data” or total storage.</dd>
+          </div>
+          <div class="concept">
+            <dt>Freshness</dt>
+            <dd>The data is current enough for the decision. It is not “we have history”; stale policy is history too.</dd>
+          </div>
+          <div class="concept">
+            <dt>Ownership and retention</dt>
+            <dd>A named accountable owner, an access approver, a retention rule, and a deletion method. It is not “IT owns it.”</dd>
+          </div>
+          <div class="concept">
+            <dt>Minimum viable data set</dt>
+            <dd>The smallest set that can test the decision. It is not the easiest set to obtain.</dd>
+          </div>
+          <div class="concept">
+            <dt>Blocker</dt>
+            <dd>A red condition on a must-have source that stops the pilot until resolved. It is not a risk to note and proceed past.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="foundry">
+        <h2>Where this fits in Microsoft Foundry</h2>
+        <p>Foundry can provide identity, retrieval with citations, evaluation, and observability. It cannot create a retention policy, sign a data processing agreement, or invent a shipment key. Those are Harborline decisions and data-engineering work. Use the <a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">Foundry overview</a> and the <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">capability map</a> to ask better questions, not to assume the platform solves readiness.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Readiness question</th><th>Foundry capability to consider</th><th>Question to ask an engineer</th></tr></thead>
+            <tbody>
+              <tr><td>Can the model read the source without a copy?</td><td>Foundry connections; permission-aware retrieval; network controls</td><td>Is the source indexed or queried? Where is it stored? What identity does the service use?</td></tr>
+              <tr><td>PII must not land in prompts or logs</td><td>Guardrails; RBAC; Observability</td><td>What is logged by default, for how long, and who can read it?</td></tr>
+              <tr><td>Every extracted value must cite its source</td><td>Citations; tracing</td><td>Can we trace to a message ID or page and inspect the retrieval step?</td></tr>
+              <tr><td>We need to test on labeled historical cases</td><td>Foundry Evaluations; evaluation datasets</td><td>How do we build a golden set when Harborline's labels are inconsistent?</td></tr>
+              <tr><td>We need access control and an audit trail</td><td>RBAC; Observability; guardrails</td><td>Who can approve access, revoke it, and read the audit log?</td></tr>
+              <tr><td>We need to join email to TMS</td><td>No platform substitute for a shipment key</td><td>How will entity resolution work, and how will we measure match rate?</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--foundry">
+          <span class="callout__label">The analyst composes and questions; the engineer builds</span>
+          <p><strong>You will not provision a Foundry resource in this curriculum.</strong> The platform can reduce integration and governance work, but it cannot make a restricted source permissible or a weak label true. Your job is to say what the pilot must access, where it may flow, what evidence it must produce, and what would make you say no. The build team owns the implementation.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="check">
+        <h2>Check your understanding</h2>
+        <p>Answer these before you score a source. If you cannot, reread the section.</p>
+        <div class="quiz">
+          <details>
+            <summary>1. Why can a high-quality source still be unusable?</summary>
+            <p>Quality is one dimension. The source may be inaccessible, restricted, stale, too small, or unlabeled. Readiness requires all six dimensions plus ownership and retention.</p>
+          </details>
+          <details>
+            <summary>2. What is the minimum viable data set for O1, and what is it not?</summary>
+            <p>TMS events, mailbox messages, CRM tier and SLA, labeled resolutions, a redaction and retention plan, and an approved read-only path. Transcripts, dispatch notes as labels, customs documents, and driver data are not required.</p>
+          </details>
+          <details>
+            <summary>3. Why is averaging readiness scores dangerous?</summary>
+            <p>An average hides the one red that stops the pilot. Five greens and one red is not “mostly ready” if the red is access or sensitivity on a must-have source.</p>
+          </details>
+          <details>
+            <summary>4. What are Sam Patel's five data questions?</summary>
+            <p>Where does data live? Is it copied? Who can see it? How is access revoked? What is logged? These turn an inventory into a security review.</p>
+          </details>
+          <details>
+            <summary>5. What three constraints does Priya Nair add?</summary>
+            <p>No vendor training on Harborline documents; an audit trail of who changed what and why; human sign-off on high-stakes output, including tariff codes.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="project">
+        <h2>Project: the data readiness scorecard</h2>
+
+        <h3>Scenario</h3>
+        <p>Your discovery pack narrowed O1 to the first-update step for Tier 1 exceptions in the Pacific Northwest. Sam Patel will not approve a security review without a one-page data go/no-go. Priya Nair wants retention and human sign-off stated before legal sees it. You have the data inventory, discovery pack, and transcripts. Score the sources, name the blocker, and make the call.</p>
+
+        <h3>What you will produce</h3>
+        <p>A readiness memo, a scorecard table, and a data-flow sketch. Start from <a href="project/TEMPLATE.md"><code>project/TEMPLATE.md</code></a> and check <a href="project/RUBRIC.md"><code>project/RUBRIC.md</code></a>.</p>
+
+        <pre><code>project/
+├── README.md
+├── data-readiness.md        # memo and go/no-go
+├── scorecard.csv            # one row per source, six dimensions
+├── data-flow.md             # source-to-output sketch
+├── sources.md               # every fact traced to a case source
+└── assumptions.md           # every unverified number or belief</code></pre>
+
+        <h3>Requirements</h3>
+        <div class="req">
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Score 8-10 sources.</strong><p>Across six dimensions: availability, access, quality, sensitivity, volume, freshness. Use red, amber, green, with evidence beside every score.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Name owner, access, sensitivity, retention.</strong><p>For each source: accountable owner, approved access path, classification, retention rule, deletion method, and a privacy/access note.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Find three blockers and one killer.</strong><p>Three blockers with mitigation, owner, date; one must be able to stop the pilot alone.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Define the minimum viable data set.</strong><p>Each element, why needed, access condition, fallback if denied.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Make a go/no-go recommendation.</strong><p>Go, conditional go, or no-go; conditions, owner, date, what would change it. No “it depends” without a decision.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>Draw the data flow.</strong><p>Source, access, redaction, model, human review, system of record, logs, deletion. Mark copies and trust boundaries.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>Test a fallback.</strong><p>If mailbox access is denied, what is the smallest alternative test? If entity resolution fails, what is the manual sample plan?</p></div>
+          </div>
+        </div>
+
+        <h3>Milestones</h3>
+        <ul class="timeline">
+          <li><span class="timeline__time">0:45</span><strong>Restate the decision.</strong> Read the pack and inventory.</li>
+          <li><span class="timeline__time">0:45</span><strong>Choose 8-10 sources.</strong> Start with the minimum viable set.</li>
+          <li><span class="timeline__time">2:00</span><strong>Score the dimensions.</strong> Evidence per cell; mark confidence.</li>
+          <li><span class="timeline__time">1:00</span><strong>Draw the data flow.</strong> Mark copies, redaction, trust boundaries.</li>
+          <li><span class="timeline__time">1:00</span><strong>Check sensitivity and retention.</strong> Apply Sam's and Priya's constraints.</li>
+          <li><span class="timeline__time">1:30</span><strong>Name blockers.</strong> Mitigation, owner, date, fallback.</li>
+          <li><span class="timeline__time">0:45</span><strong>Define the minimum set.</strong> Include exclusions.</li>
+          <li><span class="timeline__time">1:00</span><strong>Draft the memo.</strong> Decision first, conditions, evidence.</li>
+          <li><span class="timeline__time">0:45</span><strong>Challenge it.</strong> Argue for no-go; revise the weakest score.</li>
+          <li><span class="timeline__time">0:30</span><strong>Package.</strong> Source log, proofread, readout.</li>
+        </ul>
+
+        <h3>Acceptance criteria</h3>
+        <ul class="checklist">
+          <li>Eight to ten sources scored on all six dimensions with evidence.</li>
+          <li>Each source has an owner, access path, classification, and retention rule.</li>
+          <li>Three blockers, including one pilot-killer, with owner and date.</li>
+          <li>A minimum viable data set with exclusions and fallbacks.</li>
+          <li>A go/no-go recommendation with conditions and a review date.</li>
+          <li>A data-flow sketch that marks copies and trust boundaries.</li>
+          <li>Every number sourced or labeled <code>[assumption]</code> with validation.</li>
+          <li>No real personal data or vendor capability claim appears.</li>
+        </ul>
+
+        <h3>Proof it works</h3>
+        <p>A good row explains a blocker in one line. This is an excerpt:</p>
+        <div class="callout callout--tip">
+          <span class="callout__label">Example row: D2 exception mailbox</span>
+          <p><strong>Availability</strong> green: 18 months, 1,200 messages a day. <strong>Access</strong> red: export restricted; no approved vendor path. <strong>Quality</strong> amber: duplicates, forwarded chains, no labels. <strong>Sensitivity</strong> red: customer PII throughout. <strong>Volume</strong> green. <strong>Freshness</strong> green. <strong>Owner:</strong> Operations. <strong>Retention:</strong> none. <strong>Blocker:</strong> no approved access path or retention rule. <strong>Mitigation:</strong> query in place through an approved tenant, redact PII, log access, forbid vendor training, delete at exit. <strong>If unresolved by the review date:</strong> no-go — not because the model is weak, but because the pilot cannot lawfully see the work. <strong>D1 TMS</strong> is green for read-only events; write access is out of scope.</p>
+        </div>
+        <p>It names a source, a worst dimension, a blocker, a mitigation, and the condition that changes the decision. It does not average the red away.</p>
+
+        <h3>If you get stuck</h3>
+        <ul>
+          <li><strong>Everything scores green.</strong> You are scoring the ideal. Check access and retention first.</li>
+          <li><strong>No owner.</strong> That is a finding. Name the unowned source as a blocker and propose an owner.</li>
+          <li><strong>The vendor says it is secure.</strong> Ask where data lives, whether it is copied, who sees it, how access is revoked, and what is logged.</li>
+          <li><strong>Too many sources.</strong> Score the minimum viable set first.</li>
+          <li><strong>The answer feels like no-go.</strong> Say so. A no-go with remediation is a decision; a conditional go with no owner is a delay.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="agent">
+        <h2>Working with your AI analyst</h2>
+        <p>Use an AI assistant to inventory sources, test scoring, draft the memo, and rehearse the security review. You own the judgment and the classification.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Before you prompt</span>
+          <p><strong>Give the assistant the data inventory, discovery pack, and transcripts.</strong> Tell it not to infer an access path, retention rule, or vendor term that is not in the files. Missing data becomes <code>[assumption]</code>, never a guess.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Frame</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Act as a data readiness lead at Harborline Logistics. My decision is: [for example, whether a first-update pilot for Tier 1 exceptions in the Pacific Northwest can start with read-only data access]. Using only the attached discovery pack and case-pack files, write the data questions the pilot must answer across availability, access, quality, sensitivity, volume, freshness, ownership, and retention. For each question, say what evidence would make it green, amber, or red, and which answer would stop the pilot. Do not invent data, vendors, or limits. Label missing information [assumption] with a validation method. End with the three questions Sam Patel will ask first.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It turns “assess the data” into decision rules before any source is scored.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each question maps to a scorecard column. If a question cannot change the go/no-go, cut it.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Research</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Using only case-pack/data-inventory.md, case-pack/process-notes.md, case-pack/interview-transcripts.md, and case-pack/stakeholders.md, build a source inventory for [O1 first-update pilot]. Columns: source ID, what it contains, owner, access path, volume, history, quality, sensitivity, retention, and exact source location. Then produce a source log for every row. If a field is not stated, write “not in case pack” and label the gap [assumption] with a validation question. Do not infer an access permission, retention period, or vendor term. Do not invent data.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It forces the inventory to show its gaps instead of filling them with plausible access assumptions.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Pick five rows and check the cited file. If an owner or retention rule is absent, mark it unknown.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Challenge</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Argue that the Harborline O1 pilot should not start. Using only my scorecard and the case pack, give five data constraints that could kill it, ranked by severity. For each, name the source, the dimension, the evidence, the mitigation, and the evidence that would change your mind. Then steel-man a narrower pilot that avoids the worst constraint. Do not invent data, numbers, or vendor capabilities. Label any missing fact [assumption] with a validation method. Do not hedge; make the strongest no-go case.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It reverses approval bias and tests whether the minimum viable set survives the worst constraint.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> At least one argument should be capable of stopping the pilot. If all five are manageable, the scorecard is probably too optimistic.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Draft</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Draft a one-page data readiness memo for [O1 first-update pilot] using my scorecard. Structure: decision, recommendation, the three must-have sources, the worst dimension for each, the killer blocker, mitigation with owner and date, minimum viable data set, privacy and retention conditions, and what would change the answer. Cite a source for every score. Do not invent data, access paths, or retention rules. Label gaps [assumption] with a validation method. Do not name a vendor as the solution.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> The structure matches a security review, and citations make optimistic scores easy to challenge.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Trace every score to the scorecard. If a condition has no owner or date, it is not a condition.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Model</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Build a sensitivity table from my scorecard. Test four scenarios: mailbox access is denied; the TMS-to-email match rate is 60% [assumption: validate on a 200-exception sample]; call transcripts are unavailable; the vendor refuses a no-training clause. For each, show which sources turn red, whether the minimum viable data set still works, and whether the recommendation changes from go to conditional go or no-go. Show the evidence behind each change. Do not invent data or vendor terms; label every missing fact [assumption] with a validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It tests the decision against the constraints a real security review will raise, not the happy path.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Recompute one scenario by hand. If the recommendation changes without a named source turning red, the model is arbitrary.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Review this readiness memo twice. First as Sam Patel, the CIO: where does the data live, is it copied, who can see it, how is access revoked, what is logged, and what happens during an outage? Then as Priya Nair, compliance: does the vendor train on our data, what is retained and for how long, where is the audit trail, and who signs off on a high-stakes output? For each reviewer, list the five questions that would make you withhold approval, the line in the memo that fails to answer them, and the strongest no-go argument you would make. Do not rewrite the memo. Do not invent facts, vendor terms, or limits. Label missing information [assumption] with a validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It runs the two reviews that can block the pilot and forces each objection to point at a line.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Every objection should map to a missing condition or an unsupported score. If the review is generic, the memo was not attached.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="ship">
+        <h2>Ship it</h2>
+        <ul class="checklist">
+          <li><code>project/data-readiness.md</code> opens with the decision and the go/no-go.</li>
+          <li>Eight to ten sources scored on all six dimensions with evidence.</li>
+          <li>Every source has an owner, access path, classification, and retention rule.</li>
+          <li>Three blockers, including one pilot-killer, with owner and date.</li>
+          <li>A minimum viable data set with exclusions and fallbacks.</li>
+          <li>A data-flow sketch marking copies and trust boundaries.</li>
+          <li>Every number sourced or labeled <code>[assumption]</code> with validation.</li>
+          <li>No real personal data or invented vendor term appears.</li>
+        </ul>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What good looks like</span>
+          <p><strong>A one-page answer a CIO can sign and a compliance lead can defend.</strong> It names the worst dimension, the pilot-killing blocker, the smallest data set that tests the decision, and the condition that turns a no into a yes.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="reflect">
+        <h2>Reflect &amp; defend</h2>
+        <h3>Questions a stakeholder will ask</h3>
+        <ol>
+          <li>Where does each must-have source live, and is it copied?</li>
+          <li>Who can see the data, and how is access revoked?</li>
+          <li>What is the retention period, and what happens at pilot exit?</li>
+          <li>Does the vendor train on our data, and can we prove it contractually?</li>
+          <li>What is the worst dimension on your scorecard, and why did you not average it away?</li>
+          <li>What is the smallest data set that can test the decision?</li>
+          <li>What would make you say no-go?</li>
+        </ol>
+
+        <h3>Your 90-second readout</h3>
+        <p>Cover the decision, three must-have sources, the killer blocker, the minimum viable set, and the recommendation. Practice: “I recommend a conditional go, on read-only mailbox access and a signed retention rule, and I would stop if…” without hedging.</p>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Interview connection</span>
+          <p><strong>“Tell me about a time you stopped a project because of data” is memorable.</strong> It shows you can read a security review, challenge a vendor, and protect the team from a pilot that cannot start.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="resources">
+        <h2>Resources</h2>
+        <ul class="resource-list">
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">Foundry product and capability map</a><span>Microsoft Learn</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/guardrails/guardrails-overview">Foundry guardrails overview</a><span>Microsoft Learn</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/purview/purview">Microsoft Purview</a><span>Microsoft Learn</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai/ready">AI adoption: ready</a><span>Microsoft Learn</span></li>
+          <li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI Risk Management Framework</a><span>NIST</span></li>
+          <li><a href="../../case-pack/data-inventory.md">Harborline data inventory</a><span>Local</span></li>
+          <li><a href="../../case-pack/stakeholder-simulations.md">Stakeholder simulations</a><span>Local</span></li>
+        </ul>
+      </section>
+
+      <div data-status-mount></div>
+
+      <nav class="lesson-nav" aria-label="Module navigation">
+        <a class="lesson-nav__link" href="../02-discovery-and-process/lesson.html">
+          <span>Previous module</span>
+          <strong>02 · Discovery &amp; Process Mapping</strong>
+        </a>
+        <a class="lesson-nav__link lesson-nav__link--next" href="../04-opportunity-scoring/lesson.html">
+          <span>Next module</span>
+          <strong>04 · Opportunity Scoring &amp; Portfolio</strong>
+        </a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <span>From Opportunity to Pilot · Module 03 of 13</span>
+    <span><a href="../../index.html">Curriculum home</a> · <a href="../../index.html#progress">Progress</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/progress.js"></script>
+<script>
+  AnalystProgress.mountLesson({
+    id: '03',
+    title: 'Data Readiness & Constraints',
+    hours: 10
+  });
+</script>
+</body>
+</html>

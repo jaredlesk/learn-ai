@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en" data-lesson-id="04" data-lesson-hours="10">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 04 · Opportunity Scoring &amp; Portfolio · From Opportunity to Pilot</title>
+<meta name="description" content="Learn to score twelve Harborline AI opportunities with explicit weights, run a sensitivity check, choose a shortlist, and defend a documented no for every deferred idea.">
+<link rel="icon" href="../../favicon.ico">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body class="phase-2">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand__mark" aria-hidden="true">A</span>
+      <span>From Opportunity to Pilot</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="../../index.html#pathway">Pathway</a>
+      <a href="../../index.html#schedule">Schedule</a>
+      <a href="../../index.html#lessons">Modules</a>
+      <a href="../../index.html#setup">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="lesson-shell">
+
+  <header class="lesson-hero phase-2">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="../../index.html">Curriculum</a> <span>/</span>
+        <span>Phase 2 · Define</span> <span>/</span>
+        <span>Module 04</span>
+      </div>
+      <div class="lesson-hero__meta">
+        <span class="phase-tag">Phase 2 · Define</span>
+        <span class="pill">10 hours</span>
+        <span class="status-chip" data-lesson-chip>Not started</span>
+      </div>
+      <h1>Opportunity Scoring &amp; Portfolio</h1>
+      <p class="lede">Twelve ideas, one budget, and several stakeholders who each want a different answer. This module teaches you to replace a ranked list of opinions with a weighted portfolio decision you can defend — including the ideas you say no to.</p>
+      <div class="lesson-hero__facts">
+        <div><span>Artifact</span><strong>Opportunity portfolio</strong></div>
+        <div><span>Case</span><strong>Harborline Logistics</strong></div>
+        <div><span>Decision</span><strong>Which three ideas enter the next stage, and which do not?</strong></div>
+        <div><span>Prerequisites</span><strong>Modules 01-03 artifacts</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap lesson-layout">
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#why">Why this module exists</a></li>
+        <li><a href="#model">The portfolio model</a></li>
+        <li><a href="#concepts">Key concepts</a></li>
+        <li><a href="#foundry">Where Foundry fits</a></li>
+        <li><a href="#check">Check your understanding</a></li>
+        <li><a href="#project">Project: the opportunity portfolio</a></li>
+        <li><a href="#agent">Working with your AI analyst</a></li>
+        <li><a href="#ship">Ship it</a></li>
+        <li><a href="#reflect">Reflect &amp; defend</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ol>
+    </aside>
+
+    <article class="lesson-body">
+
+      <!-- ================================================================ -->
+      <section id="why">
+        <h2>Why this module exists</h2>
+        <p>Harborline's first AI shortlist was a ranked list built in a spreadsheet. Each sponsor scored their own idea. The COO's weekly operations brief rose because the COO was in the room. The safety incident summary rose because the demo was polished. Invoice discrepancy fell because finance had not finished its data audit. The list had no criteria, no weights, no confidence, and no “no.”</p>
+        <p>The committee spent the meeting arguing about rank instead of portfolio. The slate spread across functions, each with a different data owner and definition of success, and none reached a clean scale or stop decision. The failure was not a bad idea. It was a decision process that could not tell a quick win from a strategic bet, or a rules problem from a generative-AI opportunity.</p>
+        <p>This module gives you the discipline to make a different decision: <strong>which ideas enter the next stage, in what order, which are deferred or rejected, and what evidence would change the portfolio?</strong> You will score all 12 ideas in the case pack, show your weights, test the ranking, and write a specific no for every idea you leave out.</p>
+        <p>In an AI-analyst internship, you will be asked to rank ideas. A ranking is easy; a portfolio decision is hard. The analyst who can explain why the cheaper option is the right first pilot, and why the exciting one is not yet ready, is the analyst executives trust.</p>
+
+        <div class="callout callout--why">
+          <span class="callout__label">The one idea</span>
+          <p><strong>A scorecard without weights is a ranking of opinions.</strong> If you cannot say what you traded off, your ranking is a preference. Explicit criteria, explicit weights, and a sensitivity test turn it into a decision a CFO can challenge.</p>
+        </div>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What you will be able to do</span>
+          <p>After this module, you can run a weighted portfolio, test which assumption flips the ranking, choose a balanced set of bets, and defend a documented no with a revisit trigger.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="model">
+        <h2>The portfolio model: score, weight, test, choose</h2>
+
+        <blockquote>Prioritization is a portfolio decision under uncertainty: score each idea on six explicit criteria, weight them, test which assumption flips the ranking, and choose a balanced set of bets with a documented no for the rest.</blockquote>
+
+        <p>A ranked list implies precision the evidence cannot support. A portfolio accepts uncertainty and balances three kinds of bets: quick wins that build credibility, strategic bets that move a goal, and no-regret enablers that make several bets possible. It also sequences them. The question is not “which idea is best?” It is “which set of bets should we fund now, and what are we deliberately not doing?”</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Criterion</th><th>Question</th><th>1 anchor</th><th>5 anchor</th><th>Harborline evidence</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Value</strong></td><td>If it works, how much does it move cost, service, risk, or revenue?</td><td>Marginal or soft benefit</td><td>Material hard benefit tied to a 2027 goal</td><td>O1: 12 to 9 minutes handle time, 22% to 15% rework. O2: 25 to 15 minutes review, 18% to 12% document exceptions. Sponsor estimates.</td></tr>
+              <tr><td><strong>Feasibility</strong></td><td>Can we build and operate it with available data, skills, and systems?</td><td>Blocked or unproven</td><td>Proven pattern, data ready</td><td>O1 medium-high data risk; O2 high; O5 low; O7, O10, O11 are classical or rules-heavy.</td></tr>
+              <tr><td><strong>Risk</strong></td><td>What residual customer, legal, safety, or trust risk remains after controls?</td><td>Severe or unowned</td><td>Low and controlled</td><td>O8 very high; O2 compliance-sensitive; O1 customer-facing; O3 trust deficit after the 2025 chatbot.</td></tr>
+              <tr><td><strong>Time-to-value</strong></td><td>How soon can a pilot produce a scale or stop decision?</td><td>Beyond two quarters</td><td>Within one quarter</td><td>O1 and O2 can test in a bounded region or packet sample; O8 faces legal review; O10 faces physical re-slotting.</td></tr>
+              <tr><td><strong>Strategic fit</strong></td><td>Does it advance the 2027 goals?</td><td>No clear link</td><td>Direct link to a named goal</td><td>Cost per shipment $142 to $131; OTIF 91.2% to 96.0%; CSAT 4.1 to 4.5; driver turnover 27% to under 20%; growth with less headcount.</td></tr>
+              <tr><td><strong>Change readiness</strong></td><td>Will the frontline, process owner, and support model accept it?</td><td>No owner, low trust</td><td>Co-designed, owned, resourced</td><td>O1 has a sponsor and a frontline voice but high change load; O3 has low trust; O8 has legal sensitivity; O10 has union and physical constraints.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Weight the criteria before you score. A starter set is value 30, feasibility 20, risk 15, time-to-value 15, strategic fit 10, and change readiness 10. Those are <strong>decision parameters, not measurements</strong> — record them, justify them, and test them. The CFO may want value and time-to-value higher; the COO may want change readiness and strategic fit higher. A scorecard with hidden weights is worse than one with visible, debatable weights.</p>
+
+        <p>Score every idea 1-5 and record a confidence level separately. A 5 with low confidence is a hypothesis; a 3 with high confidence is evidence. The confidence column shows that sponsor estimates are not facts. Then run the sensitivity: change the weights by ten points, change scores by one, downgrade confidence, and see whether the top three move. If a plausible change flips the shortlist, say so in the memo. The goal is not one true ranking; it is a decision that survives challenge.</p>
+
+        <h3>Portfolio balance</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Bucket</th><th>Purpose</th><th>Harborline candidates</th><th>Funding logic</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Quick wins</strong></td><td>Build credibility and learn the operating model with low risk</td><td>O5 carrier onboarding check; O6 maintenance classification</td><td>Fund small, measure fast, do not mistake for the strategy</td></tr>
+              <tr><td><strong>Strategic bets</strong></td><td>Move a 2027 goal with material value</td><td>O1 exception triage; O2 customs document check; O3 driver policy assistant</td><td>Fund a bounded pilot with a scale/stop date</td></tr>
+              <tr><td><strong>No-regret enablers</strong></td><td>Make several bets possible</td><td>Common shipment key; human-reviewed labels; retention policy; policy content cleanup</td><td>Fund once, reuse across the portfolio</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p><strong>Cost of delay</strong> belongs in the decision. Q4 peak starts in 10 weeks; two top customers require a 30-minute update; service credits are real. A cheap pilot that starts now may beat a better pilot that starts in six months. But urgency is not evidence. It changes the weight on time-to-value, not the truth of the value claim.</p>
+
+        <h3>How to use it</h3>
+        <ol>
+          <li><strong>Write the portfolio decision.</strong> How many bets, what budget, what horizon, and who decides?</li>
+          <li><strong>Set criteria and weights first.</strong> Do not score an idea and then invent the criteria it wins on.</li>
+          <li><strong>Score with evidence and confidence.</strong> Cite the longlist, process notes, data inventory, or interview.</li>
+          <li><strong>Run sensitivity.</strong> Find the weight or score that flips the top three.</li>
+          <li><strong>Choose a balanced shortlist.</strong> Quick win, strategic bet, enabler — or an explicit reason to unbalance.</li>
+          <li><strong>Write a no for every deferral.</strong> State the reason, the revisit trigger, and the owner.</li>
+        </ol>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Sponsor enthusiasm is not evidence</span>
+          <p><strong>“The COO wants it” is a political fact, not a value score.</strong> Record it in the decision log as a constraint or a tiebreaker, not as proof that the idea will work. The same applies to a polished demo.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="concepts">
+        <h2>Key concepts</h2>
+        <dl class="concept-grid">
+          <div class="concept">
+            <dt>Portfolio</dt>
+            <dd>A balanced set of bets with different risk, value, and time horizons. It is not a ranked list of every idea.</dd>
+          </div>
+          <div class="concept">
+            <dt>Weighted scorecard</dt>
+            <dd>Criteria, a common scale, explicit weights, evidence, and confidence. It is not a sum of unweighted opinions.</dd>
+          </div>
+          <div class="concept">
+            <dt>Score confidence</dt>
+            <dd>How strong the evidence behind a score is. It is not the score itself; a high score with low confidence is a hypothesis.</dd>
+          </div>
+          <div class="concept">
+            <dt>Sensitivity analysis</dt>
+            <dd>Testing whether a plausible change in a weight or score flips the ranking. It is not a second opinion.</dd>
+          </div>
+          <div class="concept">
+            <dt>Cost of delay</dt>
+            <dd>The value lost by waiting: peak, service credits, retention, or a missed window. It is not urgency as an argument.</dd>
+          </div>
+          <div class="concept">
+            <dt>Strategic fit</dt>
+            <dd>Contribution to a named goal: cost per shipment, OTIF, CSAT, driver turnover, or growth. It is not sponsor preference.</dd>
+          </div>
+          <div class="concept">
+            <dt>Change readiness</dt>
+            <dd>The frontline's trust, the process owner's capacity, and the support model. It is not a communications plan.</dd>
+          </div>
+          <div class="concept">
+            <dt>Risk-adjusted score</dt>
+            <dd>A score that reflects residual risk after controls, where 5 means low and controlled. It is not a separate risk register.</dd>
+          </div>
+          <div class="concept">
+            <dt>No-regret enabler</dt>
+            <dd>An investment that helps several bets: a shipment key, labels, retention, or clean policy content. It is not a pilot.</dd>
+          </div>
+          <div class="concept">
+            <dt>Decision log</dt>
+            <dd>What was decided, by whom, why, the dissent, and the revisit date. It is not meeting minutes.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="foundry">
+        <h2>Where this fits in Microsoft Foundry</h2>
+        <p>Foundry is a composition map, not a portfolio method. It helps you ask whether an idea needs extraction, classification, retrieval, an agent, or a simpler pattern — and what evidence a pilot could produce. Use the <a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">Foundry overview</a> and the <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">capability map</a> to test feasibility, not to rank ideas by product.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Portfolio question</th><th>Foundry capability to consider</th><th>Question to ask an engineer</th></tr></thead>
+            <tbody>
+              <tr><td>Which pattern fits each idea?</td><td>Foundry Models; Agent Service; Foundry IQ</td><td>Which capability is on the critical path, and what would a bounded test prove?</td></tr>
+              <tr><td>What evidence supports the feasibility score?</td><td>Foundry Evaluations; Observability</td><td>Can we run a historical test before committing to a pilot?</td></tr>
+              <tr><td>What data path does the pattern require?</td><td>Connections; permission-aware retrieval; RBAC</td><td>Does it require a copy? What identity does it use? Where is data stored?</td></tr>
+              <tr><td>What unit of cost should we model?</td><td>Usage and observability data</td><td>What unit of consumption should we model, and what will the platform report?</td></tr>
+              <tr><td>Which enablers must come first?</td><td>Evaluation datasets; knowledge and retrieval assets</td><td>Which enabler must exist before any idea can be tested?</td></tr>
+              <tr><td>How will we decide scale or stop?</td><td>Evaluations; Observability; guardrails</td><td>What threshold and test set would justify scale?</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--foundry">
+          <span class="callout__label">The analyst composes and questions; the engineer builds</span>
+          <p><strong>You will not provision a Foundry resource in this curriculum.</strong> You need to know which ideas are generative-AI shaped, which are classical ML or rules, and which are process changes. The portfolio memo should name the pattern and the evidence, not a product. The build team owns implementation; you own the decision about what deserves to be built.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="check">
+        <h2>Check your understanding</h2>
+        <p>Answer these before scoring. If you cannot, reread the section.</p>
+        <div class="quiz">
+          <details>
+            <summary>1. Why is a scorecard without weights a ranking of opinions?</summary>
+            <p>Without weights, the analyst implicitly decides what matters while scoring, and the reader cannot see the trade-off. Explicit weights make the decision challengeable.</p>
+          </details>
+          <details>
+            <summary>2. What is the difference between a score and confidence?</summary>
+            <p>A score is the judgment on a criterion; confidence is how strong the evidence is. A 5 with low confidence is a hypothesis; a 3 with high confidence is evidence.</p>
+          </details>
+          <details>
+            <summary>3. What does sensitivity analysis test?</summary>
+            <p>Whether a plausible change in a weight, score, or confidence flips the shortlist. If it does, the memo must say so and narrow the decision.</p>
+          </details>
+          <details>
+            <summary>4. Why might O4 not be a separate opportunity?</summary>
+            <p>O4 is proactive ETA updates, adjacent to O1. It may be a feature of the exception-triage workflow rather than a separate pilot. Test whether it has a distinct decision, user, and outcome.</p>
+          </details>
+          <details>
+            <summary>5. Why are O7, O10, and O11 not automatically generative-AI candidates?</summary>
+            <p>They are classification, optimization, or rules problems with mostly structured data. A classical model, rules engine, or optimization may be cheaper, more testable, and easier to audit. Pattern literacy is part of the score.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="project">
+        <h2>Project: the opportunity portfolio</h2>
+
+        <h3>Scenario</h3>
+        <p>Elena Ruiz and Karen Liu want a portfolio decision for next quarter. You have the 12-idea longlist, your thesis, discovery pack, and data readiness scorecard. Score every idea on six weighted criteria, test the ranking, pick three, and write a no for the other nine. Make the trade-offs visible.</p>
+
+        <h3>What you will produce</h3>
+        <p>A portfolio memo, a 12-row scorecard, and a decision log. Start from <a href="project/TEMPLATE.md"><code>project/TEMPLATE.md</code></a> and check <a href="project/RUBRIC.md"><code>project/RUBRIC.md</code></a>.</p>
+
+        <pre><code>project/
+├── README.md
+├── opportunity-portfolio.md   # memo and shortlist
+├── scorecard.csv              # 12 ideas × 6 weighted criteria
+├── decision-log.md            # decision, dissent, revisit dates
+├── sources.md                 # every fact and estimate traced
+└── assumptions.md             # every unverified number or belief</code></pre>
+
+        <h3>Requirements</h3>
+        <div class="req">
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>All 12, six criteria.</strong><p>Score 1-5 on value, feasibility, risk, time-to-value, strategic fit, change readiness. Weights explicit and sum to 100.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Evidence and confidence.</strong><p>Cite a source for every score and give each idea a confidence level. Sponsor estimates stay estimates.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Sensitivity.</strong><p>Three scenarios: weights shift, a score moves by one, confidence drops. Name the assumption that flips the top three.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Top three and nine noes.</strong><p>For each deferral: reason, disposition, revisit trigger, owner. “Lower score” is not a reason.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--must">Must</span>
+            <div><strong>Decision log.</strong><p>Decision, owner, date, rationale, dissent, revisit date, and what would change the portfolio.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--should">Should</span>
+            <div><strong>Portfolio balance.</strong><p>Quick wins, strategic bets, no-regret enablers, funding logic, sequencing.</p></div>
+          </div>
+          <div class="req__item">
+            <span class="req__badge req__badge--stretch">Stretch</span>
+            <div><strong>Second weighting scheme.</strong><p>Run CFO weights and COO weights; show how the top three change.</p></div>
+          </div>
+        </div>
+
+        <h3>Milestones</h3>
+        <ul class="timeline">
+          <li><span class="timeline__time">0:45</span><strong>Read the longlist.</strong> Sponsor, value claim, data, constraint.</li>
+          <li><span class="timeline__time">0:45</span><strong>Set criteria and weights.</strong> Before scoring.</li>
+          <li><span class="timeline__time">1:00</span><strong>Write the anchors.</strong> What a 1 and a 5 look like.</li>
+          <li><span class="timeline__time">1:00</span><strong>Score 12 ideas.</strong> Evidence and confidence.</li>
+          <li><span class="timeline__time">1:00</span><strong>Evidence notes.</strong> Mark estimates; cite sources.</li>
+          <li><span class="timeline__time">1:15</span><strong>Sensitivity.</strong> Three scenarios; find the flip.</li>
+          <li><span class="timeline__time">1:00</span><strong>Shortlist.</strong> Three bets, dependencies, next step.</li>
+          <li><span class="timeline__time">0:45</span><strong>Write nine noes.</strong> Reason and revisit trigger.</li>
+          <li><span class="timeline__time">0:45</span><strong>Balance the portfolio.</strong> Quick wins, bets, enablers.</li>
+          <li><span class="timeline__time">0:45</span><strong>Draft the memo.</strong> Decision first.</li>
+          <li><span class="timeline__time">0:30</span><strong>CFO/COO challenge.</strong> Revise the weakest score.</li>
+          <li><span class="timeline__time">0:30</span><strong>Package.</strong> Source log, proofread, readout.</li>
+        </ul>
+
+        <h3>Acceptance criteria</h3>
+        <ul class="checklist">
+          <li>All 12 scored on six criteria; weights sum to 100.</li>
+          <li>Every score has evidence; every idea has confidence.</li>
+          <li>Three sensitivity scenarios; the flip is named.</li>
+          <li>Top three with scope, dependency, next step.</li>
+          <li>Nine deferrals with reason and revisit trigger.</li>
+          <li>Balance view with quick wins, bets, enablers.</li>
+          <li>Decision log with owner, dissent, revisit date.</li>
+          <li>Numbers sourced or <code>[assumption]</code>; synthetic only.</li>
+        </ul>
+
+        <h3>Proof it works</h3>
+        <p>A shortlist is an argument about trade-offs. This is an excerpt:</p>
+        <div class="callout callout--tip">
+          <span class="callout__label">Example shortlist</span>
+          <p><strong>1. O1 exception triage.</strong> Highest strategic fit — OTIF, CSAT, cost — and the strongest baseline: 1,200 exceptions a day, 47-minute median first update against a 30-minute SLA, 22% rework. Constraint: change readiness, so one region, draft-only. <strong>2. O2 customs document check.</strong> Comparable value and a clear sponsor, but high data risk and a broker handoff that may re-key. Conditional on a packet extraction test and a no-training clause. <strong>3. O3 driver policy assistant.</strong> High volume and a plausible link to driver turnover, but the knowledge base was last reviewed in 2024 and trust is low after the 2025 chatbot. Fund content cleanup first, or substitute O5 as the quick win. <strong>Deferred:</strong> O4 is an O1 feature; O7, O10, O11 belong to a classical ML/rules track; O8 is rejected for legal and safety risk; O12 for low value. <strong>The CFO's cheaper option, O5, is a quick win, not a substitute for O1:</strong> it does not touch the 30-minute Tier 1 SLA.</p>
+        </div>
+        <p>The excerpt shows the trade-off, the dependency, and why a cheaper idea is not the same decision.</p>
+
+        <h3>If you get stuck</h3>
+        <ul>
+          <li><strong>Every score is a 3.</strong> Anchors too vague; write 1 and 5 with Harborline evidence.</li>
+          <li><strong>Weights are disputed.</strong> Show two weight sets and let the owner choose.</li>
+          <li><strong>Top three obvious.</strong> Test O4 as a duplicate, O5 as a quick win, O11 as rules.</li>
+          <li><strong>No is uncomfortable.</strong> A reason and revisit trigger beats a low rank.</li>
+          <li><strong>A sponsor pushes.</strong> Ask which criterion and what evidence. Do not change the score to keep peace.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="agent">
+        <h2>Working with your AI analyst</h2>
+        <p>Use an AI assistant to frame the portfolio, extract evidence, stress the weights, draft the memo, and rehearse the CFO and COO reviews. You own the weights and the decision.</p>
+
+        <div class="callout callout--warn">
+          <span class="callout__label">Before you prompt</span>
+          <p><strong>Give the assistant the longlist, scorecard, and prior artifacts.</strong> Tell it not to invent a value, data condition, or sponsor position. Missing evidence becomes <code>[assumption]</code>; sponsor numbers stay estimates.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Frame</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Act as a portfolio lead at Harborline Logistics. My decision is: [for example, which three of the 12 longlist ideas enter the next stage this quarter]. Using only the attached longlist and prior artifacts, define the six criteria, the 1-and-5 anchors, and the weights before any idea is scored. Then list five questions the portfolio must answer, and what evidence would change the shortlist. Do not invent values, data conditions, or sponsor positions. Label missing numbers [assumption] and give a validation method. Return a table plus one paragraph on what would make the portfolio decision wrong.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It fixes the criteria and weights before scoring, so the ranking cannot be reverse-engineered.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each criterion maps to a column. If a weight needs more than one sentence, it is not ready.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Research</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Using only case-pack/opportunity-longlist.md, case-pack/process-notes.md, case-pack/data-inventory.md, case-pack/interview-transcripts.md, and my prior artifacts, build an evidence table for all 12 Harborline opportunities. Columns: idea, value evidence, data and feasibility evidence, risk and change evidence, source location, and confidence. Mark every sponsor value as an estimate, not a fact. Produce a source log for every row. If evidence is missing, write “not in case pack” and label it [assumption] with a validation method. Do not invent numbers or quotes.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It makes every score auditable and keeps sponsor estimates out of the fact column.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Pick five rows and check the source. If a value has no sponsor or file, reject it.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Challenge</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Argue against my current top three and my weights. Give five reasons the portfolio is wrong: a cheaper quick win is being ignored, a duplicate is counted twice, a classical ML or rules idea is being treated as generative AI, a risk is underweighted, or the change load is too high. For each, name the idea, the evidence, and the weight or score that would have to change. Then steel-man a portfolio with O5 and O11 instead of my top bets. Use only the case pack and scorecard. Do not invent data or sponsor positions. Label missing facts [assumption] with a validation method. Rank the arguments by how likely they are to change the decision.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It attacks selection and weighting, and forces the cheaper-option argument the CFO will make.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> One argument should require a real change. If all five are easy, the challenge was soft.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Draft</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Draft a one-page portfolio memo for Harborline using only my scorecard and evidence notes. Structure: decision, shortlist with one paragraph per bet, why not the cheaper option, sensitivity and the assumption that flips the ranking, the nine noes with reasons and revisit triggers, portfolio balance, and the ask. Cite a source for every number. Do not invent data, sponsor positions, or vendor claims. Label missing numbers [assumption] with a validation method. Do not name a vendor or claim a platform guarantees an outcome.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It forces the noes and the cheaper-option argument into the memo — the parts executives test first.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Every shortlist claim traces to the scorecard. A deferral without a revisit trigger is incomplete.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Model</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Build the weighted scorecard and sensitivity table from my scores. Weights: value 30, feasibility 20, risk 15, time-to-value 15, strategic fit 10, change readiness 10. Compute the ranking, then test: weights shifted by 10 points toward value; weights shifted by 10 points toward feasibility and change readiness; each score moved by one; the two lowest-confidence scores downgraded. Show which scenarios change the top three and which idea moves. Do not invent scores. Label any missing evidence [assumption] with a validation method, and show the arithmetic so I can recompute it.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It makes the ranking reproducible and shows whether the shortlist is robust or one judgment.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Recompute two weighted totals. If the arithmetic differs, the table is suspect.</p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card__head">
+            <span class="prompt-card__tag">Review</span>
+            <button class="copy-btn" type="button" data-copy>Copy prompt</button>
+          </div>
+          <pre>Review this portfolio memo twice. First as Karen Liu, the CFO: why not the cheaper option, what is the cost per case, what happens at half adoption, which assumption kills the case, and what is the exit cost? Then as Elena Ruiz, the COO: what is the change load on dispatch or customs, who owns each pilot, what happens when the model is wrong, and why will the frontline use it? For each reviewer, give the five questions that would make you withhold funding, the line in the memo that fails to answer, and the strongest argument against funding the shortlist. Do not rewrite the memo. Do not invent facts or numbers. Label missing data [assumption] with a validation method.</pre>
+          <p class="prompt-card__why"><strong>Why it works.</strong> It runs the two funding reviews and forces the cheaper-option and change-load objections into the open.</p>
+          <p class="prompt-card__check"><strong>Verify.</strong> Each objection should point to a missing section or unsupported score. If generic, the memo was not attached.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="ship">
+        <h2>Ship it</h2>
+        <ul class="checklist">
+          <li><code>project/opportunity-portfolio.md</code> opens with the decision and the shortlist.</li>
+          <li>All 12 ideas scored on six criteria; weights sum to 100.</li>
+          <li>Every score has evidence; every idea has a confidence level.</li>
+          <li>Three sensitivity scenarios name the assumption that flips the top three.</li>
+          <li>Three bets have scope, dependency, owner, and next step.</li>
+          <li>Nine deferrals have a reason, disposition, and revisit trigger.</li>
+          <li>A portfolio balance view covers quick wins, strategic bets, and enablers.</li>
+          <li>A decision log records dissent and a revisit date.</li>
+        </ul>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">What good looks like</span>
+          <p><strong>A one-page portfolio a CFO can challenge and a COO can staff.</strong> It shows the weights, the evidence, the trade-off, the cheaper option, and the nine things you are not doing. It hides no soft benefit in a weighted average or duplicate bet.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="reflect">
+        <h2>Reflect &amp; defend</h2>
+        <h3>Questions a stakeholder will ask</h3>
+        <ol>
+          <li>Why is this a portfolio and not a ranked list?</li>
+          <li>Why not the cheaper option, O5 or O11?</li>
+          <li>Which weight or score would change the top three, and what evidence would justify it?</li>
+          <li>What is the change load on dispatch, customs, or customer service, and who owns it?</li>
+          <li>Which idea would compliance veto, and what would have to be true to unblock it?</li>
+          <li>What are you explicitly not doing, and when would you revisit?</li>
+          <li>What would make you stop the top bet?</li>
+        </ol>
+
+        <h3>Your 90-second readout</h3>
+        <p>Cover the decision, three bets, the cheaper option you rejected, the assumption that flips the ranking, and the no you are most confident about. Practice: “I recommend three, and the first is not the cheapest, because…” without hedging.</p>
+
+        <div class="callout callout--tip">
+          <span class="callout__label">Interview connection</span>
+          <p><strong>“Tell me about a time you said no to a project” is a portfolio question in disguise.</strong> It tests whether you can separate value from enthusiasm, name a trade-off, and give a team a reason to revisit.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section id="resources">
+        <h2>Resources</h2>
+        <ul class="resource-list">
+          <li><a href="https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai/strategy">AI strategy for business leaders</a><span>Microsoft Learn</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/well-architected/ai/">AI workloads on Azure Well-Architected</a><span>Microsoft Learn</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry">What is Microsoft Foundry?</a><span>Microsoft Learn</span></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/capabilities">Foundry product and capability map</a><span>Microsoft Learn</span></li>
+          <li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI Risk Management Framework</a><span>NIST</span></li>
+          <li><a href="../../case-pack/opportunity-longlist.md">Harborline opportunity longlist</a><span>Local</span></li>
+          <li><a href="../../case-pack/rubrics.md">Assessment rubrics</a><span>Local</span></li>
+        </ul>
+      </section>
+
+      <div data-status-mount></div>
+
+      <nav class="lesson-nav" aria-label="Module navigation">
+        <a class="lesson-nav__link" href="../03-data-readiness/lesson.html">
+          <span>Previous module</span>
+          <strong>03 · Data Readiness &amp; Constraints</strong>
+        </a>
+        <a class="lesson-nav__link lesson-nav__link--next" href="../05-solution-patterns/lesson.html">
+          <span>Next module</span>
+          <strong>05 · Solution Patterns &amp; Composition</strong>
+        </a>
+      </nav>
+
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <span>From Opportunity to Pilot · Module 04 of 13</span>
+    <span><a href="../../index.html">Curriculum home</a> · <a href="../../index.html#progress">Progress</a></span>
+  </div>
+</footer>
+
+<script src="../../assets/progress.js"></script>
+<script>
+  AnalystProgress.mountLesson({
+    id: '04',
+    title: 'Opportunity Scoring & Portfolio',
+    hours: 10
+  });
+</script>
+</body>
+</html>
